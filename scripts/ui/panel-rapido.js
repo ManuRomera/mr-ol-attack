@@ -159,7 +159,7 @@ export class PanelRapido extends OLApp {
     window: { icon: "fa-solid fa-burst", resizable: false, minimizable: false }
   };
 
-  static PARTS = { main: { template: "modules/ol-attack/templates/panel-rapido.hbs" } };
+  static PARTS = { main: { template: "modules/mr-ol-attack/templates/panel-rapido.hbs" } };
 
   static async abrir({ actor, item, isMagic, token }) {
     const id = `ol-quick-${actor.id}-${item.id}`;

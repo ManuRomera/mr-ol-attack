@@ -1,10 +1,11 @@
 /**
  * Encuadre del retrato. Cada personaje guarda qué zona de su imagen se ve y con cuánto zoom
- * (`flags.ol-attack.retrato = {x, y, z}`: centro del recorte como fracción 0-1 de la imagen y zoom 1-6).
+ * (`flags.mr-ol-attack.retrato = {x, y, z}`: centro del recorte como fracción 0-1 de la imagen y zoom 1-6).
  * El recorte es siempre cuadrado y se aplica con `object-view-box`, así que vale para cualquier
  * <img> sin envoltorios: las ventanas del módulo, el directorio de Actores y el combate.
  */
 import { MODULE_ID } from "../shared/constants.js";
+import { leerFlag } from "./flags.js";
 import { ApplicationV2, filePicker } from "../shared/compat.js";
 import { ConMemoria } from "./memoria.js";
 
@@ -12,7 +13,8 @@ const acota = (v, min, max) => Math.min(max, Math.max(min, v));
 const t = (k, d) => game.i18n.format(k, d ?? {});
 export const ZOOM_MAX = 6;
 
-export const retratoDe = (actor) => actor?.getFlag(MODULE_ID, "retrato") ?? null;
+// Con respaldo al encuadre hecho en OL Attack (ver lib/flags.js).
+export const retratoDe = (actor) => leerFlag(actor, "retrato") ?? null;
 
 /** `inset()` en píxeles naturales del cuadrado que se ve. */
 export function recorte({ x, y, z }, ancho, alto) {
@@ -184,7 +186,8 @@ export class EditorRetrato extends ConMemoria(ApplicationV2) {
   async #guardar() {
     const cambios = { [`flags.${MODULE_ID}.retrato`]: { x: Math.round(this.r.x * 1000) / 1000, y: Math.round(this.r.y * 1000) / 1000, z: this.r.z } };
     if (this.src !== this.actor.img) cambios.img = this.src;
-    if (this.r.z === 1 && this.r.x === 0.5 && this.r.y === 0.5) { cambios[`flags.${MODULE_ID}.-=retrato`] = null; delete cambios[`flags.${MODULE_ID}.retrato`]; }
+    // Encuadre por defecto: null (no borrar), para que no reaparezca el de OL Attack.
+    if (this.r.z === 1 && this.r.x === 0.5 && this.r.y === 0.5) cambios[`flags.${MODULE_ID}.retrato`] = null;
     await this.actor.update(cambios);
     this.close();
   }

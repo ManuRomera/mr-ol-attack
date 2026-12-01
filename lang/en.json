@@ -360,5 +360,6 @@
   "OLATTACK.Link.Removed": "Link removed.",
   "OLATTACK.Link.CopyAsk": "Copy the slots and items from {from} to {to} now so they start the same?",
   "OLATTACK.Link.Done": "{a} and {b} now share slots and items.",
-  "OLATTACK.Link.NoPermission": "You can't update the linked sheet {name}: you need to own both."
+  "OLATTACK.Link.NoPermission": "You can't update the linked sheet {name}: you need to own both.",
+  "OLATTACK.Conflict": "MR- OL Attack did not start because OL Attack is also active. Enable only one of them in Manage Modules."
 }

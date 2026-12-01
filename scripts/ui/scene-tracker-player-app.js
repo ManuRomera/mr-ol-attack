@@ -26,7 +26,7 @@ export class OLSceneTrackerPlayerApp extends OLApp {
   };
 
   static PARTS = {
-    main: { template: "modules/ol-attack/templates/scene-tracker-player-app.hbs", scrollable: [".ol-scene-grid"] }
+    main: { template: "modules/mr-ol-attack/templates/scene-tracker-player-app.hbs", scrollable: [".ol-scene-grid"] }
   };
 
   constructor(options = {}) {

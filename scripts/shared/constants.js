@@ -1,5 +1,7 @@
-export const MODULE_ID = "ol-attack";
-export const SOCKET_NS = "module.ol-attack";
+export const MODULE_ID = "mr-ol-attack";
+/** Módulo del que nace este (OL Attack). Sus datos se leen como respaldo y nunca se modifican. */
+export const MODULO_ORIGEN = "ol-attack";
+export const SOCKET_NS = "module.mr-ol-attack";
 
 // Flags: viven bajo el id completo del módulo. El ámbito antiguo (`world`, de cuando esto era una
 // macro) solo se lee como respaldo y lo migra el GM una vez (lib/flags.js).
@@ -18,6 +20,7 @@ export const FLAG_RASGOS_EXTRA_DICE = "ol-attack-rasgos-extra-dice";
 export const FLAG_CONCENTRATION = "ol-attack-concentration";
 export const FLAG_RAGE_ACTIVE = "ol-attack-rage-active";
 export const SETTING_SHEET_ROUTE = "sheetRoute";
+export const SETTING_AJUSTES_IMPORTADOS = "ajustesImportadosDeOlAttack";
 
 export const FLAG_ACTION_PROFILE_OVERRIDE = "ol-attack-action-profile-override";
 export const SETTING_ACTION_PROFILE_REGISTRY = "actionProfileRegistry";

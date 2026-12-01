@@ -1,78 +1,46 @@
 /**
  * Acceso a flags del módulo.
  *
- * Los flags viven bajo `flags.ol-attack` (id completo del módulo). Hasta la 0.1.x vivían bajo el
- * ámbito genérico `world`; se siguen leyendo como respaldo y el GM los traslada una sola vez
- * (`migrarFlagsAntiguos`), de modo que nada se pierde si el GM aún no ha entrado.
+ * MR- OL Attack escribe bajo `flags.mr-ol-attack`. Para no perder nada al pasar desde OL Attack,
+ * si un dato aún no existe aquí se lee el de OL Attack (`flags.ol-attack`) y, por último, el del
+ * ámbito genérico `world` de las versiones 0.1.x. Los datos de OL Attack NUNCA se modifican: así
+ * se puede volver al módulo original y encontrarlo tal como estaba.
  */
-import {
-  MODULE_ID, FLAG_SCOPE, FLAG_SCOPE_LEGACY, FLAG_KEY, FLAG_CARD, SETTING_FLAGS_MIGRATED,
-  FLAG_PREFS, FLAG_VISIBLE, FLAG_OFFHAND_ENABLED, FLAG_OFFHAND_WEAPON, FLAG_AUTO_CLOSE,
-  FLAG_RASGOS_EXTRA_DICE, FLAG_CONCENTRATION, FLAG_ACTION_PROFILE_OVERRIDE
-} from "../shared/constants.js";
+import { FLAG_SCOPE, FLAG_SCOPE_LEGACY, FLAG_KEY, FLAG_CARD, MODULO_ORIGEN } from "../shared/constants.js";
 
 const leerCrudo = (doc, scope, key) => {
   try { return doc?.getFlag?.(scope, key); } catch { return undefined; }
 };
+// El módulo de origen puede no estar activo: getFlag no admitiría su ámbito, se lee a mano.
+const leerOrigen = (doc, key) => doc?.flags?.[MODULO_ORIGEN]?.[key];
 
-/** Lee un flag del módulo; si no existe, el del ámbito antiguo. */
+/** Lee un flag del módulo; si no existe, el de OL Attack y, si tampoco, el del ámbito antiguo. */
 export function leerFlag(doc, key) {
-  const nuevo = leerCrudo(doc, FLAG_SCOPE, key);
-  return nuevo !== undefined ? nuevo : leerCrudo(doc, FLAG_SCOPE_LEGACY, key);
+  const propio = leerCrudo(doc, FLAG_SCOPE, key);
+  if (propio !== undefined) return propio;
+  const origen = leerOrigen(doc, key);
+  return origen !== undefined ? origen : leerCrudo(doc, FLAG_SCOPE_LEGACY, key);
 }
 
 export const escribirFlag = (doc, key, value) => doc.setFlag(FLAG_SCOPE, key, value);
 
+/**
+ * Borra un flag del módulo. Si OL Attack (o el ámbito antiguo) tiene un valor para esa clave, se
+ * tapa con `null` en vez de borrarlo allí, para no tocar los datos del módulo original.
+ */
 export async function borrarFlag(doc, key) {
+  const hayRespaldo = leerOrigen(doc, key) !== undefined || leerCrudo(doc, FLAG_SCOPE_LEGACY, key) !== undefined;
+  if (hayRespaldo) return doc.setFlag(FLAG_SCOPE, key, null);
   if (leerCrudo(doc, FLAG_SCOPE, key) !== undefined) await doc.unsetFlag(FLAG_SCOPE, key);
-  if (leerCrudo(doc, FLAG_SCOPE_LEGACY, key) !== undefined) await doc.unsetFlag(FLAG_SCOPE_LEGACY, key);
 }
 
-/** Datos de la tarjeta de chat de un mensaje (con respaldo al formato antiguo). */
+/** Datos de la tarjeta de chat de un mensaje (también las creadas por OL Attack). */
 export function datosTarjeta(message) {
-  return leerCrudo(message, FLAG_SCOPE, FLAG_CARD) ?? leerCrudo(message, FLAG_SCOPE_LEGACY, FLAG_KEY) ?? {};
+  return leerCrudo(message, FLAG_SCOPE, FLAG_CARD) ?? message?.flags?.[MODULO_ORIGEN]?.[FLAG_CARD]
+    ?? leerCrudo(message, FLAG_SCOPE_LEGACY, FLAG_KEY) ?? {};
 }
 
 export const guardarTarjeta = (message, data) => message.setFlag(FLAG_SCOPE, FLAG_CARD, data);
 
 /** Estructura de flags para ChatMessage.create(). */
 export const flagsTarjeta = (data) => ({ [FLAG_SCOPE]: { [FLAG_CARD]: data } });
-
-const CLAVES = [
-  FLAG_PREFS, FLAG_VISIBLE, FLAG_OFFHAND_ENABLED, FLAG_OFFHAND_WEAPON, FLAG_AUTO_CLOSE,
-  FLAG_RASGOS_EXTRA_DICE, FLAG_CONCENTRATION, FLAG_ACTION_PROFILE_OVERRIDE
-];
-
-function cambiosDe(doc) {
-  const viejos = doc.flags?.[FLAG_SCOPE_LEGACY];
-  if (!viejos) return null;
-  const cambios = {};
-  for (const k of CLAVES) {
-    if (viejos[k] === undefined) continue;
-    if (doc.flags?.[FLAG_SCOPE]?.[k] === undefined) cambios[`flags.${FLAG_SCOPE}.${k}`] = viejos[k];
-    cambios[`flags.${FLAG_SCOPE_LEGACY}.-=${k}`] = null;
-  }
-  return Object.keys(cambios).length ? cambios : null;
-}
-
-/** El GM traslada los flags de actores y objetos al ámbito del módulo. Una sola vez por mundo. */
-export async function migrarFlagsAntiguos() {
-  if (!game.user?.isGM || game.settings.get(MODULE_ID, SETTING_FLAGS_MIGRATED)) return;
-  let movidos = 0;
-  try {
-    const actores = [];
-    for (const actor of game.actors) {
-      const c = cambiosDe(actor);
-      if (c) actores.push({ _id: actor.id, ...c });
-      const objetos = actor.items.map((i) => { const ci = cambiosDe(i); return ci ? { _id: i.id, ...ci } : null; }).filter(Boolean);
-      if (objetos.length) { await actor.updateEmbeddedDocuments("Item", objetos); movidos += objetos.length; }
-    }
-    if (actores.length) { await Actor.updateDocuments(actores); movidos += actores.length; }
-    const sueltos = game.items.map((i) => { const c = cambiosDe(i); return c ? { _id: i.id, ...c } : null; }).filter(Boolean);
-    if (sueltos.length) { await Item.updateDocuments(sueltos); movidos += sueltos.length; }
-    await game.settings.set(MODULE_ID, SETTING_FLAGS_MIGRATED, true);
-    if (movidos) console.log(`${MODULE_ID} | Flags trasladados al ámbito del módulo en ${movidos} documentos.`);
-  } catch (error) {
-    console.warn(`${MODULE_ID} | No se pudieron migrar los flags antiguos (se seguirán leyendo del ámbito antiguo).`, error);
-  }
-}

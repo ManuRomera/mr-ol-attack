@@ -1,3 +1,4 @@
+import { MODULE_ID } from "./shared/constants.js";
 import { getActorContext } from "./lib/actor.js";
 import { OLAttackApp } from "./ui/ol-attack-app.js";
 import { OLSceneTrackerApp } from "./ui/scene-tracker-app.js";
@@ -105,7 +106,7 @@ export class OLAttackAPI {
     if (game.user?.isGM) return null;
     let state = {};
     try {
-      state = game.settings.get("ol-attack", "playerScenePublicState") || {};
+      state = game.settings.get(MODULE_ID, "playerScenePublicState") || {};
     } catch (_) {
       state = {};
     }

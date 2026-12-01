@@ -8,7 +8,7 @@ const leer = (r) => readFileSync(join(raiz, r), "utf8");
 const fallos = [];
 
 const m = JSON.parse(leer("module.json"));
-if (m.id !== "ol-attack") fallos.push(`module.json: id inesperado (${m.id})`);
+if (m.id !== "mr-ol-attack") fallos.push(`module.json: id inesperado (${m.id})`);
 const tag = process.env.RELEASE_TAG;
 if (tag && tag !== `v${m.version}`) fallos.push(`La etiqueta ${tag} no coincide con module.json (${m.version})`);
 for (const campo of ["manifest", "download", "url"]) if (!m[campo]) fallos.push(`module.json: falta ${campo}`);
@@ -50,4 +50,4 @@ if (fallos.length) {
   console.error(fallos.map((f) => `✗ ${f}`).join("\n"));
   process.exit(1);
 }
-console.log(`✓ OL Attack ${m.version}: manifiesto, idiomas (${Object.keys(es).length} claves) y código correctos`);
+console.log(`✓ MR- OL Attack ${m.version}: manifiesto, idiomas (${Object.keys(es).length} claves) y código correctos`);

@@ -1,4 +1,4 @@
-import { MODULE_ID, SETTING_ACTION_PROFILE_REGISTRY, SETTING_SCENE_TRACKER_WINDOW_STATE, SETTING_DAMAGE_LEDGER_STATE, SETTING_PLAYER_SCENE_PUBLIC_STATE, SETTING_SYSTEM_ADAPTER_CONFIG, SETTING_FLAGS_MIGRATED, SETTING_SHEET_ROUTE } from "./constants.js";
+import { MODULE_ID, SETTING_ACTION_PROFILE_REGISTRY, SETTING_SCENE_TRACKER_WINDOW_STATE, SETTING_DAMAGE_LEDGER_STATE, SETTING_PLAYER_SCENE_PUBLIC_STATE, SETTING_SYSTEM_ADAPTER_CONFIG, SETTING_AJUSTES_IMPORTADOS, SETTING_SHEET_ROUTE, MODULO_ORIGEN } from "./constants.js";
 import { ActionProfileConfigApp } from "../ui/action-profile-config.js";
 import { SystemAdapterConfigApp } from "../ui/system-adapter-config.js";
 import { getDefaultSystemAdapterConfig } from "./system-data.js";
@@ -17,7 +17,7 @@ export function registerSettings() {
     default: { profiles: {} }
   });
 
-  game.settings.register(MODULE_ID, SETTING_FLAGS_MIGRATED, {
+  game.settings.register(MODULE_ID, SETTING_AJUSTES_IMPORTADOS, {
     scope: "world",
     config: false,
     type: Boolean,
@@ -121,4 +121,27 @@ export function registerSettings() {
     restricted: true,
     type: ActionProfileConfigApp
   });
+}
+
+/**
+ * Al estrenar MR- OL Attack en un mundo que usaba OL Attack, el GM copia una vez sus ajustes de
+ * mundo (perfiles de acción y adaptador del sistema). Los de OL Attack no se tocan.
+ */
+export async function importarAjustesDeOlAttack() {
+  if (!game.user?.isActiveGM || game.settings.get(MODULE_ID, SETTING_AJUSTES_IMPORTADOS)) return;
+  const almacen = game.settings.storage.get("world");
+  const leer = (key) => {
+    const doc = almacen?.getSetting?.(`${MODULO_ORIGEN}.${key}`) ?? almacen?.find?.((s) => s.key === `${MODULO_ORIGEN}.${key}`);
+    if (!doc) return undefined;
+    try { return typeof doc.value === "string" ? JSON.parse(doc.value) : doc.value; } catch { return undefined; }
+  };
+  const copiados = [];
+  for (const key of [SETTING_ACTION_PROFILE_REGISTRY, SETTING_SYSTEM_ADAPTER_CONFIG]) {
+    const valor = leer(key);
+    if (valor === undefined || valor === null) continue;
+    await game.settings.set(MODULE_ID, key, valor);
+    copiados.push(key);
+  }
+  await game.settings.set(MODULE_ID, SETTING_AJUSTES_IMPORTADOS, true);
+  if (copiados.length) console.log(`${MODULE_ID} | Ajustes copiados de ${MODULO_ORIGEN}: ${copiados.join(", ")}`);
 }

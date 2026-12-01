@@ -19,7 +19,7 @@ export class SystemAdapterConfigApp extends OLApp {
   };
 
   static PARTS = {
-    main: { template: "modules/ol-attack/templates/system-adapter-config.hbs", scrollable: [".ol-syscfg"] }
+    main: { template: "modules/mr-ol-attack/templates/system-adapter-config.hbs", scrollable: [".ol-syscfg"] }
   };
 
   constructor(options = {}) {

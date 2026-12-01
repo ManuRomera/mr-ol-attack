@@ -51,7 +51,7 @@ class OLSceneTrackerConfigApp extends OLApp {
   };
 
   static PARTS = {
-    main: { template: "modules/ol-attack/templates/scene-tracker-config-app.hbs", scrollable: [".ol-scene-config-list", ".ol-scene-config-scroll"] }
+    main: { template: "modules/mr-ol-attack/templates/scene-tracker-config-app.hbs", scrollable: [".ol-scene-config-list", ".ol-scene-config-scroll"] }
   };
 
   constructor(tracker, options = {}) {
@@ -405,7 +405,7 @@ export class OLSceneTrackerApp extends OLApp {
   };
 
   static PARTS = {
-    main: { template: "modules/ol-attack/templates/scene-tracker-app.hbs", scrollable: [".ol-scene-grid", ".ol-ledger-list"] }
+    main: { template: "modules/mr-ol-attack/templates/scene-tracker-app.hbs", scrollable: [".ol-scene-grid", ".ol-ledger-list"] }
   };
 
   constructor(options = {}) {

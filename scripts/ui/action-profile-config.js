@@ -125,7 +125,7 @@ export class ActionProfileConfigApp extends OLApp {
     position: { width: 1180, height: 780 },
     window: { title: "OLATTACK.Settings.ProfilesTitle", icon: "fa-solid fa-sliders", resizable: true }
   };
-  static PARTS = { main: { template: "modules/ol-attack/templates/action-profile-config.hbs", scrollable: [".ol-apc-list", ".ol-apc-detail"] } };
+  static PARTS = { main: { template: "modules/mr-ol-attack/templates/action-profile-config.hbs", scrollable: [".ol-apc-list", ".ol-apc-detail"] } };
   constructor(options = {}) {
     super(options);
     this._estado = deepClone(leerMemoria(this.constructor.MEMORIA).estado || {});

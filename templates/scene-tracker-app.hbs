@@ -92,7 +92,7 @@
 
     <div class="ol-scene-grid {{#if isCombatMode}}ol-scene-carousel {{#if isCombatVertical}}is-vertical{{else}}is-horizontal{{/if}}{{/if}}">
       {{#each rows}}
-        {{> "modules/ol-attack/templates/partials/scene-card.hbs" this combat=@root.isCombatMode gm=true}}
+        {{> "modules/mr-ol-attack/templates/partials/scene-card.hbs" this combat=@root.isCombatMode gm=true}}
       {{else}}
         <p class="ol-empty">{{localize "OLATTACK.Scene.NoTokens"}}</p>
       {{/each}}

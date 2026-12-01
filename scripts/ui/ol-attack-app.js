@@ -245,7 +245,7 @@ export class OLAttackApp extends OLApp {
   };
 
   static PARTS = {
-    main: { template: "modules/ol-attack/templates/ol-attack-app.hbs", scrollable: [".ol-weapon-list", ".ol-pane-config"] }
+    main: { template: "modules/mr-ol-attack/templates/ol-attack-app.hbs", scrollable: [".ol-weapon-list", ".ol-pane-config"] }
   };
 
   constructor({ actor, token, ...options } = {}) {

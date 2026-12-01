@@ -1,9 +1,9 @@
-import { MODULE_ID, SOCKET_NS } from "./shared/constants.js";
+import { MODULE_ID, SOCKET_NS, MODULO_ORIGEN } from "./shared/constants.js";
+
 import { loadTemplates } from "./shared/compat.js";
-import { registerSettings } from "./shared/settings.js";
+import { registerSettings, importarAjustesDeOlAttack } from "./shared/settings.js";
 import { registrarAccesibilidad } from "./lib/accesibilidad.js";
 import { registrarRetratos } from "./lib/retrato.js";
-import { migrarFlagsAntiguos } from "./lib/flags.js";
 import { registerSocket } from "./socket/socket.js";
 import { registerSheetButtons } from "./ui/sheet-buttons.js";
 import { registrarRutaFicha } from "./ui/panel-rapido.js";
@@ -14,7 +14,11 @@ import { registerDamageLedger } from "./lib/damage-ledger.js";
 import { installHotbarMacros } from "./lib/hotbar-macros.js";
 import { OLAttackAPI } from "./api.js";
 
+/** Con OL Attack activo a la vez, todo se haría dos veces: este módulo no arranca y avisa. */
+const conflicto = () => !!game.modules.get(MODULO_ORIGEN)?.active;
+
 Hooks.once("init", () => {
+  if (conflicto()) return;
   registerSettings();
   registrarAccesibilidad();
   loadTemplates([
@@ -30,6 +34,10 @@ Hooks.once("init", () => {
 });
 
 Hooks.once("ready", () => {
+  if (conflicto()) {
+    if (game.user?.isGM) ui.notifications.error(game.i18n.localize("OLATTACK.Conflict"), { permanent: true });
+    return;
+  }
   registerSocket();
   registerDamageLedger();
   registerChatHandlers();
@@ -39,7 +47,7 @@ Hooks.once("ready", () => {
   registrarVinculo();
   registrarRetratos();
   installHotbarMacros();
-  migrarFlagsAntiguos();
+  importarAjustesDeOlAttack();
 
   if (!game.user?.isGM) {
     const recibir = () => {
