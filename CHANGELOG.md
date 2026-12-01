@@ -1,5 +1,31 @@
 # Cambios
 
+## 0.3.0
+
+**Primera versión de MR- OL Attack, fork de OL Attack que se instala junto al original** (id `mr-ol-attack`).
+
+- **Tirar desde la ficha de dnd5e:** al usar un arma, conjuro o rasgo que OL Attack lista se abre un panel rápido con las reglas de la casa (modo de tirada, nivel de lanzamiento, rasgos, dado extra, ajustes). Comparte la configuración con la ventana. Mayús + clic = tirada normal de dnd5e. Pruebas de herramienta, invocar, transformar y encantar siguen en dnd5e.
+- **Un único camino de tirada** para la ventana y la ficha: mismo resultado, mismos gastos (comprobado con los dados fijados).
+- **Furia activa hasta quitarla:** ya no gasta un uso ni se desmarca en cada ataque. Usar el rasgo entra o sale de ella; Frenesí la activa si hace falta.
+- **Economía de acciones** en el monitor: Acción, Adicional y Reacción se gastan al tirar, el movimiento se cuenta al arrastrar el token y todo se repone al empezar el turno.
+- **Monitor renovado:** ataques rápidos (pulsar o arrastrar sobre un objetivo), último resultado, distancia al objetivo, espacios de conjuro como casillas y colores de la hoja de dnd5e en tema claro y oscuro.
+- **Fichas vinculadas:** dos fichas de la misma persona comparten espacios de conjuro (por nivel) y objetos con el mismo nombre.
+- **Convive con OL Attack:** lee sus datos (perfiles, preferencias, retratos, tarjetas de chat) sin modificarlos; no arranca si los dos están activos.
+- Corregido: faltaba `"socket": true` en el manifiesto (los mensajes entre jugador y máster no llegaban); el combate se busca entre todos los combates en curso, no solo el que se está viendo.
+
+---
+
+**First release of MR- OL Attack, a fork of OL Attack that installs next to the original** (id `mr-ol-attack`).
+
+- **Roll from the dnd5e sheet:** using a weapon, spell or feature listed by OL Attack opens a quick panel with your house rules (roll mode, cast level, features, extra die, settings). Shares its settings with the window. Shift + click = regular dnd5e roll. Tool checks, summon, transform and enchant stay with dnd5e.
+- **One roll path** for the window and the sheet: same result, same resource spending (checked with fixed dice).
+- **Rage stays on until you end it:** it no longer spends a use or unticks itself on every attack. Using the feature enters or ends it; Frenzy turns it on if needed.
+- **Action economy** in the monitor: Action, Bonus and Reaction are spent when rolling, movement is counted when dragging the token and everything refreshes at the start of the turn.
+- **Renewed monitor:** quick attacks (click or drag onto a target), last result, distance to target, spell slots as pips and dnd5e sheet colours in light and dark themes.
+- **Linked sheets:** two sheets of the same person share spell slots (by level) and items with the same name.
+- **Coexists with OL Attack:** reads its data (profiles, preferences, portraits, chat cards) without changing it; does not start if both are enabled.
+- Fixed: the manifest was missing `"socket": true` (player ↔ GM messages never arrived); combat is looked up among all running combats, not just the viewed one.
+
 ## 0.2.1
 
 - Añadido el botón «Créditos» en los ajustes del paquete (Manu Romera · Digital RPG Design). No cambia el juego.

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340" role="img" aria-label="OL Attack — ataque, daño y rasgos para D&amp;D 5e en Foundry VTT">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340" role="img" aria-label="MR- OL Attack — tus reglas de la casa de D&amp;D 5e, desde la ficha · your D&amp;D 5e house rules, from the sheet">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#14161b"/>
@@ -31,8 +31,9 @@
     <text x="0" y="22" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="64" font-weight="700" fill="#f6d27c" stroke="none">20</text>
   </g>
 
-  <text x="70" y="168" font-family="Impact, 'Arial Narrow Bold', 'Helvetica Neue', Arial, sans-serif" font-size="118" letter-spacing="6" fill="url(#gold)">OL ATTACK</text>
+  <text x="70" y="168" font-family="Impact, 'Arial Narrow Bold', 'Helvetica Neue', Arial, sans-serif" font-size="104" letter-spacing="5" fill="url(#gold)">MR- OL ATTACK</text>
   <rect x="72" y="188" width="150" height="5" rx="2.5" fill="#d29a38"/>
-  <text x="72" y="238" font-family="'Helvetica Neue', Arial, sans-serif" font-size="30" fill="#ece8df">Ataque, daño y rasgos de D&amp;D 5e en un solo clic.</text>
-  <text x="72" y="278" font-family="'Helvetica Neue', Arial, sans-serif" font-size="21" fill="#a3a8b3">Módulo para Foundry VTT 13 · Compacto · Accesible · En español e inglés</text>
+  <text x="72" y="232" font-family="'Helvetica Neue', Arial, sans-serif" font-size="28" fill="#ece8df">Tus reglas de la casa de D&amp;D 5e, desde la ficha.</text>
+  <text x="72" y="266" font-family="'Helvetica Neue', Arial, sans-serif" font-size="24" font-style="italic" fill="#d9cdb8">Your D&amp;D 5e house rules, right from the sheet.</text>
+  <text x="72" y="304" font-family="'Helvetica Neue', Arial, sans-serif" font-size="19" fill="#a3a8b3">Fork de OL Attack · Foundry VTT 13 · Español / English · Se instala junto al original</text>
 </svg>

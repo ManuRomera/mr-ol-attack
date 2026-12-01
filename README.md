@@ -1,94 +1,138 @@
 <p align="center">
-  <img src="docs/img/banner.svg" alt="OL Attack — ataque, daño y rasgos de D&D 5e en un solo clic" width="100%">
+  <img src="docs/img/banner.svg" alt="MR- OL Attack — tus reglas de la casa de D&D 5e, desde la ficha · your D&D 5e house rules, from the sheet" width="100%">
 </p>
 
 <p align="center">
   <a href="https://github.com/ManuRomera"><img alt="Manu Romera · Digital RPG Design" src="https://raw.githubusercontent.com/ManuRomera/ManuRomera/main/badges/mr-firma.svg" height="28"></a>
-  <a href="https://github.com/ManuRomera/ol-attack/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/ManuRomera/ol-attack?include_prereleases&style=for-the-badge&color=b8791f&label=release"></a>
+  <a href="https://github.com/ManuRomera/mr-ol-attack/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/ManuRomera/mr-ol-attack?include_prereleases&style=for-the-badge&color=741b2b&label=release"></a>
   <a href="https://foundryvtt.com"><img alt="Foundry VTT V13" src="https://img.shields.io/badge/Foundry%20VTT-V13-57d8c8?style=for-the-badge"></a>
-  <a href="https://github.com/ManuRomera/ol-attack/releases"><img alt="Downloads" src="https://raw.githubusercontent.com/ManuRomera/ManuRomera/main/badges/descargas/ol-attack.svg"></a>
+  <a href="https://github.com/ManuRomera/mr-ol-attack/releases"><img alt="Downloads" src="https://raw.githubusercontent.com/ManuRomera/ManuRomera/main/badges/descargas/mr-ol-attack.svg"></a>
   <img alt="System" src="https://img.shields.io/badge/system-dnd5e-2b3245?style=for-the-badge">
 </p>
 
-<p align="center"><b>Menos clics, más mesa.</b><br>
-Elige el arma o el hechizo, pulsa <i>Normal · Ventaja · Desventaja</i> y deja que OL Attack haga el resto:<br>
-tirada, tarjeta de chat, salvaciones, resistencias, daño aplicado y seguimiento de todo el combate.</p>
+<p align="center"><sub>🇪🇸 <a href="#-en-español">Español</a> · 🇬🇧 <a href="#-in-english">English</a></sub></p>
 
 ---
 
-## ¿Qué es?
+## 🇪🇸 En español
 
-**OL Attack** es un módulo para **Foundry VTT** que reemplaza el engorroso reparto de diálogos de D&D 5e por **una sola ventana compacta** con todo lo que usas en combate: armas, hechizos, rasgos, recursos y vida. Pensado para mesas que quieren **agilidad**: la persona que juega tira en segundos y el máster controla el combate de un vistazo.
+**MR- OL Attack** es un fork de [OL Attack](https://github.com/ManuRomera/ol-attack) para **Foundry VTT 13** y **D&D 5e**. Conserva todo lo que hace OL Attack (ventana de ataque, reglas de la casa, tarjetas de chat, monitor de escena, perfiles de acción) y lo lleva a la **ficha del personaje** y al **combate**.
 
-<p align="center">
-  <img src="docs/img/ventana-principal.png" alt="Ventana principal de OL Attack" width="62%">
-  &nbsp;
-  <img src="docs/img/chat.png" alt="Tarjeta de chat con daño, salvación y botón para aplicar" width="30%">
-</p>
+### 🔁 Se instala junto al original
 
-## ✨ Lo que te da
+Tiene su propio id (`mr-ol-attack`), así que **puedes tener los dos instalados** y elegir en *Gestionar módulos* cuál activas. Si algo no encaja en tu mesa, desactivas MR- OL Attack, activas OL Attack y vuelves a tenerlo todo como estaba.
+
+- Al estrenarlo **lee lo que guardaste con OL Attack**: perfiles de acción, preferencias de cada arma, armas visibles, encuadre de retratos y las tarjetas de chat antiguas.
+- **Nunca modifica los datos de OL Attack**: lo nuevo se guarda aparte.
+- Si activas los dos a la vez, MR- OL Attack no arranca y avisa.
+
+### ✨ Lo nuevo
 
 | | |
 |---|---|
-| ⚔️ **Todo en una ventana** | Armas, hechizos y rasgos agrupados y plegables. PG, PG temporales, espacios de conjuro, usos y concentración en una sola franja. Los botones de tirada están **siempre visibles**. |
-| 💬 **Tarjetas de chat inteligentes** | Daño o curación con desglose plegable, objetivos, botón de **salvación** para cada criatura (cada jugador tira la suya) y **Aplicar daño** con previsualización de resistencias, vulnerabilidades e inmunidades. |
-| 🧭 **Monitor de escena** | Panel del máster con la vida, estados, recursos e iniciativa de todas las fichas. Modo combate con turno activo, orden de iniciativa y un **libro de daño pendiente** para aplicar de golpe. |
-| 👥 **Vista resumida para jugadores** | Los jugadores ven el combate sin ver lo que no deben: los PNJ ajenos no revelan sus datos. |
-| 🔮 **Perfiles de acción con JSON** | Define cómo se comporta cualquier hechizo o rasgo —varias tiradas, elecciones, estados automáticos al fallar una salvación— sin depender del nombre del objeto. Importable y exportable. |
-| 🛌 **Todo a mano** | Iniciativa, salvación de muerte, descansos corto y largo, estados, objetivos y mano débil, a un clic. |
-| ♿ **Accesible de serie** | Icono en cada ventana para ajustar el tamaño del texto, alto contraste, fuente de alta legibilidad, reducir movimiento y ayuda inmediata. Navegación con teclado. |
-| 🖼️ **Encuadre de retratos** | Elige qué zona y con qué zoom se ve cada retrato, igual en las ventanas, el directorio y el combate. |
-| 💾 **Recuerda tu mesa** | Cada ventana guarda su posición, tamaño y secciones abiertas. |
-
-## 🧭 El monitor de escena, de un vistazo
+| 🗡️ **Tira desde la ficha** | Pulsa un arma, conjuro o rasgo en la ficha de dnd5e y se abre un **panel rápido** con tus reglas de la casa: normal, ventaja o desventaja, nivel de lanzamiento, Furia, Furtivo, dado extra y ajustes de la tirada. Usa la misma configuración que la ventana. **Mayús + clic** = tirada normal de dnd5e. Las pruebas de herramienta, invocaciones y transformaciones siguen siendo de dnd5e. |
+| ⚔️ **Economía de acciones** | El monitor de escena marca **Acción, Adicional y Reacción** al tirar, cuenta el **movimiento** al arrastrar el token y lo repone todo al empezar cada turno. También se marca a mano. |
+| 🎯 **Ataques rápidos** | Cada tarjeta del monitor lleva sus armas y conjuros: pulsa para tirar o **arrástralos sobre un enemigo** (tarjeta o token) para fijarlo como objetivo. Muestra el **último resultado** y la **distancia** a tu objetivo. |
+| 🔥 **Furia hasta que la quites** | Entrar en Furia gasta un uso y se mantiene en cada ataque hasta que la desactivas. Usar el rasgo Furia entra o sale de ella. |
+| 🔗 **Fichas vinculadas** | Para un personaje con dos fichas (p. ej. dos personalidades): comparten **espacios de conjuro por nivel** y **objetos con el mismo nombre**. Lo que se gasta o recupera en una se refleja en la otra. |
+| 🎨 **Colores de D&D5e** | Monitor y panel con el pergamino y el granate de la hoja de dnd5e, en tema claro y oscuro. |
 
 <p align="center">
-  <img src="docs/img/monitor.png" alt="Monitor de escena en modo combate" width="92%">
+  <img src="docs/img/panel-es.webp" alt="Panel rápido abierto desde la ficha de dnd5e" width="78%">
+</p>
+<p align="center">
+  <img src="docs/img/monitor-claro-es.webp" alt="Monitor de escena en combate, tema claro" width="96%">
+</p>
+<p align="center">
+  <img src="docs/img/monitor-oscuro-es.webp" alt="Monitor de escena en combate, tema oscuro" width="96%">
+</p>
+<p align="center">
+  <img src="docs/img/vinculo-es.webp" alt="Elegir la ficha vinculada" width="70%">
 </p>
 
-## 🚀 Instalación
+### 🚀 Instalación
 
-En Foundry: **Configuración → Módulos → Instalar módulo** y pega este manifest:
+En Foundry: **Módulos → Instalar módulo** y pega este manifiesto:
 
 ```text
-https://github.com/ManuRomera/ol-attack/releases/latest/download/module.json
+https://github.com/ManuRomera/mr-ol-attack/releases/latest/download/module.json
 ```
 
-Actívalo en tu mundo de D&D 5e. Las actualizaciones llegan solas desde Foundry.
+Activa **MR- OL Attack** y desactiva **OL Attack** en tu mundo de D&D 5e. Para volver al original, haz lo contrario.
 
-## 🎲 Cómo se usa
+### 🎲 Cómo se usa
 
-1. Abre OL Attack desde el **icono de la cabecera de la ficha**, el **HUD del token** o la **macro de la barra rápida** (`game.olAttack.open()`).
-2. Elige un arma, hechizo o rasgo de la lista (↑ ↓ para recorrerla).
-3. Pulsa **Normal**, **Ventaja** o **Desventaja** (o `Enter`, `Mayús+Enter`, `Alt+Enter` con el foco en la ventana).
-4. En el chat, usa **Aplicar daño** o deja que cada jugador **tire su salvación**.
-5. El máster abre el **monitor de escena** (icono de pantalla o macro 2) para llevar el combate.
+1. **Desde la ficha:** pulsa un arma o conjuro y elige *Normal · Ventaja · Desventaja* en el panel (o `Intro`, `Mayús+Intro`, `Alt+Intro`).
+2. **Desde la ventana de OL Attack:** como siempre (icono de la cabecera de la ficha, HUD del token o macro).
+3. **En combate:** el máster abre el monitor de escena en modo *Combate*; cada jugador ve y usa las acciones y ataques de sus personajes.
+4. **Fichas vinculadas:** en la ventana de OL Attack, botón de cadena 🔗 → elige la otra ficha (hace falta ser propietario de las dos).
 
-> **Botón derecho** sobre la cabecera o sobre una ficha del monitor: marcar objetivo, aplicar o quitar estados.
+### ⚙️ Compatibilidad
 
-## ⚙️ Compatibilidad
-
-- **Foundry VTT** 13 (verificado en 13.351; preparado para 14).
-- **D&D 5e** (sistema `dnd5e`) 5.3. Con un perfil de datos configurable también sirve para homebrew.
+- **Foundry VTT** 13 (verificado en 13.351). **D&D 5e** 5.3.
 - Idiomas: español e inglés.
-
-## 🔧 Notas técnicas
-
-- Interfaz sobre **ApplicationV2 / DialogV2**. Sin dependencias externas.
-- Las preferencias van en `flags.ol-attack` del actor; la posición de las ventanas, en el navegador.
-- Comunicación jugador ↔ máster por el socket `module.ol-attack`.
-- Informe de calidad y decisiones: [`docs/AUDITORIA.md`](docs/AUDITORIA.md) · Historial: [`CHANGELOG.md`](CHANGELOG.md).
-
-## 🛠️ Para quien desarrolle
-
-```bash
-node scripts/check.mjs                      # manifiesto, idiomas y código
-git tag v0.2.1 && git push origin v0.2.1    # publica la release (GitHub Actions)
-```
+- Mismo autor y licencia que OL Attack. Historial completo en [`CHANGELOG.md`](CHANGELOG.md) · diseño en [`docs/ESTUDIO-INTEGRACION-0.3.md`](docs/ESTUDIO-INTEGRACION-0.3.md).
 
 ---
 
-<p align="center">Hecho con cariño por <a href="https://github.com/ManuRomera">Manu Romera</a> · Bruma's Rol</p>
+## 🇬🇧 In English
+
+**MR- OL Attack** is a fork of [OL Attack](https://github.com/ManuRomera/ol-attack) for **Foundry VTT 13** and **D&D 5e**. It keeps everything OL Attack does (attack window, house rules, chat cards, scene monitor, action profiles) and brings it to the **character sheet** and to **combat**.
+
+### 🔁 Installs next to the original
+
+It has its own id (`mr-ol-attack`), so **you can keep both installed** and pick which one to enable in *Manage Modules*. If something doesn't fit your table, disable MR- OL Attack, enable OL Attack and everything is back as it was.
+
+- On first use it **reads what you saved with OL Attack**: action profiles, per-weapon preferences, visible items, portrait framing and old chat cards.
+- It **never changes OL Attack's data**: everything new is stored separately.
+- If both are enabled at once, MR- OL Attack does not start and warns you.
+
+### ✨ What's new
+
+| | |
+|---|---|
+| 🗡️ **Roll from the sheet** | Click a weapon, spell or feature on the dnd5e sheet and a **quick panel** opens with your house rules: normal, advantage or disadvantage, cast level, Rage, Sneak Attack, extra die and roll settings. It shares its settings with the window. **Shift + click** = regular dnd5e roll. Tool checks, summons and transformations stay with dnd5e. |
+| ⚔️ **Action economy** | The scene monitor marks **Action, Bonus and Reaction** when you roll, counts **movement** as you drag the token and refreshes everything at the start of each turn. You can also toggle them by hand. |
+| 🎯 **Quick attacks** | Each monitor card lists its weapons and spells: click to roll or **drag them onto an enemy** (card or token) to target it. Shows the **last result** and the **distance** to your target. |
+| 🔥 **Rage until you end it** | Entering Rage spends one use and stays on for every attack until you turn it off. Using the Rage feature enters or ends it. |
+| 🔗 **Linked sheets** | For a character with two sheets (e.g. two personalities): they share **spell slots by level** and **items with the same name**. Whatever is spent or recovered on one is mirrored on the other. |
+| 🎨 **D&D5e colours** | Monitor and panel use the parchment and crimson of the dnd5e sheet, in light and dark themes. |
+
+<p align="center">
+  <img src="docs/img/panel-en.webp" alt="Quick panel opened from the dnd5e sheet" width="78%">
+</p>
+<p align="center">
+  <img src="docs/img/monitor-claro-en.webp" alt="Scene monitor in combat, light theme" width="96%">
+</p>
+<p align="center">
+  <img src="docs/img/monitor-oscuro-en.webp" alt="Scene monitor in combat, dark theme" width="96%">
+</p>
+<p align="center">
+  <img src="docs/img/vinculo-en.webp" alt="Choosing the linked sheet" width="70%">
+</p>
+
+### 🚀 Installation
+
+In Foundry: **Add-on Modules → Install Module** and paste this manifest:
+
+```text
+https://github.com/ManuRomera/mr-ol-attack/releases/latest/download/module.json
+```
+
+Enable **MR- OL Attack** and disable **OL Attack** in your D&D 5e world. To go back to the original, do the opposite.
+
+### 🎲 How to use it
+
+1. **From the sheet:** click a weapon or spell and choose *Normal · Advantage · Disadvantage* in the panel (or `Enter`, `Shift+Enter`, `Alt+Enter`).
+2. **From the OL Attack window:** as always (sheet header icon, token HUD or macro).
+3. **In combat:** the GM opens the scene monitor in *Combat* mode; each player sees and uses the actions and attacks of their own characters.
+4. **Linked sheets:** in the OL Attack window, chain button 🔗 → pick the other sheet (you must own both).
+
+### ⚙️ Compatibility
+
+- **Foundry VTT** 13 (verified on 13.351). **D&D 5e** 5.3.
+- Languages: Spanish and English.
+- Same author and licence as OL Attack. Full history in [`CHANGELOG.md`](CHANGELOG.md) · design notes (Spanish) in [`docs/ESTUDIO-INTEGRACION-0.3.md`](docs/ESTUDIO-INTEGRACION-0.3.md).
 
 ---
 
@@ -99,5 +143,5 @@ git tag v0.2.1 && git push origin v0.2.1    # publica la release (GitHub Actions
       <img src="https://raw.githubusercontent.com/ManuRomera/ManuRomera/main/brand/MR_10_Monograma_Negro_Transparente.png" alt="MR · Manu Romera" height="56">
     </picture>
   </a><br>
-  <sub>Hecho por <a href="https://github.com/ManuRomera"><b>Manu Romera</b></a> · Digital RPG Design</sub>
+  <sub>Hecho por / Made by <a href="https://github.com/ManuRomera"><b>Manu Romera</b></a> · Digital RPG Design</sub>
 </p>

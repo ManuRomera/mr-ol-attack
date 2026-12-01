@@ -219,3 +219,18 @@ mano débil desde el panel, y Foundry v14.
 - soltar el ataque sobre una tarjeta y sobre el token;
 - modo claro y oscuro;
 - un jugador (navegador aparte) con su personaje.
+
+## 9. Fichas vinculadas y fork (01-12-2026)
+
+- `scripts/lib/vinculo.js`: dos fichas (Théodhore bardo / Katsky brujo) comparten **espacios por
+  nivel** (se refleja el cambio, así que un espacio de pacto de nivel 2 casa con un nivel 2 normal)
+  y **objetos físicos con el mismo nombre y tipo** (cantidad y usos). Los descansos también se
+  reflejan. Un objeto borrado queda a 0 en la otra ficha, no se borra.
+  - Trampa vista: una ficha copiada guarda restos de espacios con máximo 0. Al descansar, dnd5e los
+    pone a 0, y eso se leía como un gasto. Ahora solo cuentan los niveles con máximo mayor que 0.
+- **Fork MR- OL Attack** (`mr-ol-attack`):
+  - lee como respaldo los flags y las tarjetas de `ol-attack` sin escribirlos nunca;
+  - copia una vez los ajustes de mundo (perfiles de acción y adaptador del sistema);
+  - declara el conflicto con `ol-attack` y no arranca si los dos están activos;
+  - el OL Attack original sigue en 0.2.1 (este trabajo vive también en su rama local
+    `mr-ol-attack-0.3`).
