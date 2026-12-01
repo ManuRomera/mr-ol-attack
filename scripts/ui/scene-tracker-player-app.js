@@ -1,3 +1,4 @@
+import { engancharTarjetas } from "./panel-rapido.js";
 import { SOCKET_NS } from "../shared/constants.js";
 import { OLApp } from "./base-app.js";
 import { jq } from "../shared/compat.js";
@@ -65,7 +66,8 @@ export class OLSceneTrackerPlayerApp extends OLApp {
     const turnOrder = new Map(Array.from(combat?.turns || []).map((c, idx) => [String(c.tokenId), idx]));
     const combatantByToken = new Map(Array.from(combat?.combatants || []).map((c) => [String(c.tokenId), c]));
     const activeTokenId = String(combat?.combatant?.tokenId || "");
-    const targetedTokenId = String(Array.from(game.user?.targets || [])[0]?.id || "");
+    const targetToken = Array.from(game.user?.targets || [])[0] || null;
+    const targetedTokenId = String(targetToken?.id || "");
     const out = [];
     for (const id of orderedIds) {
       const token = canvas.tokens?.get?.(id);
@@ -81,8 +83,10 @@ export class OLSceneTrackerPlayerApp extends OLApp {
         opacity: opacityMap[id],
         isOwnedByUser: owned,
         targetedTokenId,
+        targetToken,
+        combatant: owned && combat?.started ? combatantByToken.get(id) : null,
         imageChoice: imageChoiceMap[id] || {}
-      }, { visuals, player: true, resourceLimit: owned ? Infinity : 8, withSlots: owned });
+      }, { visuals, player: true, resourceLimit: owned ? Infinity : 8, withSlots: owned, withCombatTools: true });
       if (!owned && !isPC) {
         redactRow(row);
       } else {
@@ -132,6 +136,7 @@ export class OLSceneTrackerPlayerApp extends OLApp {
   }
 
   activateListeners(html) {
+    engancharTarjetas(html[0]);
     html.on("click", '[data-action="refresh"]', (ev) => { ev.preventDefault(); this.render(); });
     html.on("click", '[data-action="toggle-orientation"]', (ev) => {
       ev.preventDefault();
@@ -219,7 +224,8 @@ export class OLSceneTrackerPlayerApp extends OLApp {
     const refresh = () => this._queueRefresh();
     const on = (hook, fn = refresh) => this._hookIds.push([hook, Hooks.on(hook, fn)]);
     on("updateActor", (actor, changes) => { if (actorChangeMatters(changes)) refresh(); });
-    on("updateToken", (doc, changes) => { if (tokenChangeMatters(changes)) refresh(); });
+    // La posición solo importa para la distancia al objetivo: sin objetivo no se repinta.
+    on("updateToken", (doc, changes) => { if (tokenChangeMatters(changes) || ((("x" in changes) || ("y" in changes)) && game.user?.targets?.size)) refresh(); });
     on("targetToken", (user) => { if (user?.id === game.user?.id) refresh(); });
     [
       "updateItem", "createItem", "deleteItem", "updateActiveEffect", "createActiveEffect", "deleteActiveEffect",

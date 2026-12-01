@@ -32,7 +32,7 @@ for (const f of [...todos("scripts", [".js", ".mjs"]), ...todos("templates", [".
   for (const x of leer(f).matchAll(/OLATTACK(?:\.[A-Za-z0-9_-]+)+/g)) usadas.add(x[0]);
 }
 // Prefijos de claves dinámicas (se construyen en tiempo de ejecución).
-const dinamicas = ["OLATTACK.Counter", "OLATTACK.Preview", "OLATTACK.Scene.Death", "OLATTACK.Scene.Img"];
+const dinamicas = ["OLATTACK.Counter", "OLATTACK.Preview", "OLATTACK.Scene.Death", "OLATTACK.Scene.Img", "OLATTACK.Eco"];
 for (const k of usadas) {
   if (dinamicas.includes(k)) continue;
   if (!(k in es)) fallos.push(`Clave de idioma sin definir: ${k}`);

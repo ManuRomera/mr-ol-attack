@@ -3,12 +3,15 @@
  * estos ayudantes, con diferencias sutiles; ahora hay una sola definición y las diferencias
  * (qué ve cada rol) se resuelven con parámetros.
  */
-import { FLAG_CONCENTRATION } from "../shared/constants.js";
+import { FLAG_CONCENTRATION, FLAG_VISIBLE } from "../shared/constants.js";
 import { gp, safeNum } from "./utils.js";
 import { leerFlag } from "./flags.js";
 import { getItemUses } from "./uses.js";
 import { getAvailableSpellSlots } from "./spells.js";
 import { getActorHpData, getActorDeathSaveData, getActorTraits } from "../shared/system-data.js";
+import { getAttackItems, isCombatItem } from "./actor.js";
+import { isItemHiddenByProfile } from "./action-profiles.js";
+import { leerAcciones, movimientoMaximo } from "./acciones.js";
 
 const t = (key, data) => game.i18n.format(key, data ?? {});
 
@@ -166,7 +169,8 @@ export function collectSpellSlots(actor) {
     key: slot.key, level: slot.level, value: slot.value, max: slot.max,
     label: slot.key === "pact" ? t("OLATTACK.Spell.Pact", { n: slot.level }) : t("OLATTACK.Spell.Level", { n: slot.level }),
     shortLabel: slot.key === "pact" ? `P${slot.level}` : `${slot.level}`,
-    depleted: Number(slot.value || 0) <= 0
+    depleted: Number(slot.value || 0) <= 0,
+    pips: Array.from({ length: Math.min(Number(slot.max) || 0, 9) }, (_, i) => ({ on: i < Number(slot.value || 0) }))
   }));
 }
 
@@ -186,6 +190,50 @@ export function collectWeaknessSummary(actor) {
   const resistance = traitEntries(traits.dr, traits.dr?.custom);
   const immunity = traitEntries(traits.di, traits.di?.custom);
   return { vulnerability, resistance, immunity, hasAny: !!(vulnerability.length || resistance.length || immunity.length) };
+}
+
+// ---------- Combate: acciones, ataques rápidos y distancia ----------
+/** Acción, adicional, reacción, movimiento y último resultado de un combatiente. */
+export function actionEconomyDisplay(combatant, actor) {
+  if (!combatant) return null;
+  const st = leerAcciones(combatant);
+  const max = movimientoMaximo(actor);
+  const unidad = canvas?.scene?.grid?.units || "";
+  const usado = Math.round(st.move * 10) / 10;
+  const ult = st.ultimo;
+  return {
+    combatantId: combatant.id,
+    editable: !!combatant.isOwner,
+    tipos: ["action", "bonus", "reaction"].map((id) => ({ id, label: t(`OLATTACK.Eco.${id}`), usado: st[id] })),
+    move: { usado, max, agotado: max > 0 && usado >= max, label: max ? `${usado}/${max} ${unidad}`.trim() : `${usado} ${unidad}`.trim() },
+    ultimo: ult ? { name: ult.name, total: ult.total, kind: ["damage", "heal"].includes(ult.kind) ? ult.kind : "effect" } : null
+  };
+}
+
+/** Armas, conjuros y rasgos de ataque que la ventana de OL Attack lista en Combate. */
+export function collectQuickAttacks(actor, limit = 6) {
+  const visibles = leerFlag(actor, FLAG_VISIBLE) || {};
+  const items = getAttackItems(actor).filter((i) => isCombatItem(i) && visibles[i.id] !== false && !isItemHiddenByProfile(i, actor));
+  items.sort((a, b) => Number(b.type === "weapon") - Number(a.type === "weapon")
+    || Number(!!gp(b, "system.equipped")) - Number(!!gp(a, "system.equipped"))
+    || a.name.localeCompare(b.name, game.i18n.lang));
+  return items.slice(0, limit).map((i) => ({ id: i.id, name: i.name, img: i.img }));
+}
+
+/** Distancia del token de la tarjeta al primer objetivo del usuario. */
+export function distanceDisplay(token, target) {
+  if (!token || !target || target.id === token.id || !canvas?.grid) return null;
+  try {
+    const r = canvas.grid.measurePath([token.center, target.center]);
+    const casillas = Math.max(0, Math.round(Number(r.spaces) || 0));
+    const dist = Math.round(Number(r.distance) || 0);
+    const adyacente = casillas <= 1;
+    return {
+      adyacente,
+      label: adyacente ? t("OLATTACK.Scene.Adjacent") : t("OLATTACK.Scene.Distance", { casillas, dist, unidad: canvas.scene?.grid?.units || "" }),
+      hint: t("OLATTACK.Scene.DistanceHint", { name: target.name })
+    };
+  } catch (_) { return null; }
 }
 
 // ---------- Imágenes ----------
@@ -242,8 +290,9 @@ export function resolvePortraitChoice(actor, token, choice = {}) {
  * @param {number} [opts.resourceLimit]
  * @param {boolean} [opts.withSlots]
  */
-export function buildRow(token, extra = {}, { visuals = defaultVisualSettings(), player = false, resourceLimit = Infinity, withSlots = false } = {}) {
+export function buildRow(token, extra = {}, { visuals = defaultVisualSettings(), player = false, resourceLimit = Infinity, withSlots = false, withCombatTools = false } = {}) {
   const actor = token?.actor;
+  const herramientas = withCombatTools && !!extra.combatant;
   const hp = hpDisplay(getActorHpData(actor));
   const portraits = resolvePortraitChoice(actor, token, extra.imageChoice || {});
   const hasInitiative = Number.isFinite(Number(extra.initiative));
@@ -288,6 +337,9 @@ export function buildRow(token, extra = {}, { visuals = defaultVisualSettings(),
     showAvatar: !visuals.usePortraitBackground,
     cardStyle: usesBg ? `--ol-card-bg-opacity:${opacity}; --ol-card-overlay-opacity:${overlay}; --ol-card-bg-size:${bgSize};` : "",
     // Qué bloques se pintan. El GM lo ve todo; la vista de jugador los recorta (ver redactRow).
+    acciones: herramientas ? actionEconomyDisplay(extra.combatant, actor) : null,
+    ataques: herramientas && isOwnedByCurrentUser(actor) ? collectQuickAttacks(actor) : [],
+    distancia: withCombatTools ? distanceDisplay(token, extra.targetToken) : null,
     showHP: true, showTempHP: true, showDeath: true, showResources: true, showSpellSlots: withSlots,
     showStatuses: true, showQuickTraits: true, showWeaknesses: false, showWeaknessDetails: false
   };
@@ -298,7 +350,7 @@ export function redactRow(row) {
   Object.assign(row, {
     hp: hpDisplay({ value: 0, max: 0, temp: 0 }),
     death: { visible: false, successes: 0, failures: 0, stateLabel: "", successDots: [], failureDots: [] },
-    resources: [], spellSlots: [], statuses: [], quickTraits: [],
+    resources: [], spellSlots: [], statuses: [], quickTraits: [], acciones: null, ataques: [],
     weaknesses: { vulnerability: [], resistance: [], immunity: [] },
     showHP: false, showTempHP: false, showDeath: false, showResources: false, showSpellSlots: false,
     showStatuses: false, showQuickTraits: false, showWeaknesses: false, showWeaknessDetails: false,

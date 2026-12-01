@@ -1,4 +1,4 @@
-import { MODULE_ID, SETTING_ACTION_PROFILE_REGISTRY, SETTING_SCENE_TRACKER_WINDOW_STATE, SETTING_DAMAGE_LEDGER_STATE, SETTING_PLAYER_SCENE_PUBLIC_STATE, SETTING_SYSTEM_ADAPTER_CONFIG, SETTING_FLAGS_MIGRATED } from "./constants.js";
+import { MODULE_ID, SETTING_ACTION_PROFILE_REGISTRY, SETTING_SCENE_TRACKER_WINDOW_STATE, SETTING_DAMAGE_LEDGER_STATE, SETTING_PLAYER_SCENE_PUBLIC_STATE, SETTING_SYSTEM_ADAPTER_CONFIG, SETTING_FLAGS_MIGRATED, SETTING_SHEET_ROUTE } from "./constants.js";
 import { ActionProfileConfigApp } from "../ui/action-profile-config.js";
 import { SystemAdapterConfigApp } from "../ui/system-adapter-config.js";
 import { getDefaultSystemAdapterConfig } from "./system-data.js";
@@ -22,6 +22,15 @@ export function registerSettings() {
     config: false,
     type: Boolean,
     default: false
+  });
+
+  game.settings.register(MODULE_ID, SETTING_SHEET_ROUTE, {
+    name: "OLATTACK.Settings.SheetRoute",
+    hint: "OLATTACK.Settings.SheetRouteHint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true
   });
 
   game.settings.register(MODULE_ID, "installMacros", {

@@ -1,0 +1,101 @@
+<div class="ol-root ol-quick-root">
+  <form class="ol-quick-form" autocomplete="off">
+    <header class="ol-quick-head">
+      <img src="{{item.img}}" alt="">
+      <div class="ol-quick-ident">
+        <b>{{item.name}}</b>
+        <small>{{actor.name}}{{#if uses}} · {{localize "OLATTACK.Quick.Uses" remaining=uses.remaining max=uses.max}}{{/if}}</small>
+      </div>
+    </header>
+
+    {{#if esConjuro}}{{#if puedeSubir}}
+    <div class="ol-fields">
+      <label class="ol-field"><span>{{localize "OLATTACK.Main.CastLevel"}}</span>
+        <select name="spellLevel" class="ol-input">
+          {{#each niveles}}<option value="{{value}}" data-key="{{key}}">{{label}}</option>{{/each}}
+        </select>
+      </label>
+      <label class="ol-field ol-field-check"><input type="checkbox" name="consumeSlot" checked><span>{{localize "OLATTACK.Main.ConsumeSlot"}}</span></label>
+    </div>
+    {{/if}}{{/if}}
+
+    {{#unless isMagic}}
+    <div class="ol-toggles" role="group" aria-label="{{localize 'OLATTACK.Main.Extras'}}">
+      {{#if features.hasRage}}<label class="ol-toggle"><input type="checkbox" name="useRage" {{#if enFuria}}checked{{/if}}><span>{{localize "OLATTACK.Main.Rage" bonus=features.rageBonus}}</span></label>{{/if}}
+      {{#if features.hasReckless}}<label class="ol-toggle"><input type="checkbox" name="useReckless" {{#if prefs.useReckless}}checked{{/if}}><span>{{localize "OLATTACK.Main.Reckless"}}</span></label>{{/if}}
+      {{#if features.hasFrenzy}}<label class="ol-toggle"><input type="checkbox" name="useFrenzy" {{#if prefs.useFrenzy}}checked{{/if}}><span>{{localize "OLATTACK.Main.Frenzy"}}</span></label>{{/if}}
+      {{#if features.hasSneak}}<label class="ol-toggle"><input type="checkbox" name="useSneak" {{#if prefs.useSneak}}checked{{/if}}><span>{{localize "OLATTACK.Main.Sneak" formula=features.sneakFormula}}</span></label>{{/if}}
+      {{#if features.hasSavage}}<label class="ol-toggle"><input type="checkbox" name="useSavage" {{#if prefs.useSavage}}checked{{/if}}><span>{{localize "OLATTACK.Main.Savage"}}</span></label>{{/if}}
+      {{#if features.hasWails}}<label class="ol-toggle"><input type="checkbox" name="useWails" {{#if prefs.useWails}}checked{{/if}}><span>{{localize "OLATTACK.Main.Wails" formula=features.wailsFormula remaining=features.wailsUses.remaining max=features.wailsUses.max}}</span></label>{{/if}}
+      {{#if features.hasHex}}<label class="ol-toggle"><input type="checkbox" name="useHex" {{#if prefs.useHex}}checked{{/if}}><span>{{localize "OLATTACK.Main.Hex" formula=features.hexFormula}}</span></label>{{/if}}
+      <label class="ol-toggle"><input type="checkbox" name="useExtraDice" {{#if prefs.useExtraDice}}checked{{/if}}><span>{{localize "OLATTACK.Main.ExtraDie"}}</span></label>
+    </div>
+    <div class="ol-quick-extra {{#if prefs.useExtraDice}}is-on{{/if}}">
+      <input type="text" name="extraDiceFormula" class="ol-input" placeholder="{{localize 'OLATTACK.Main.ExtraFormula'}}" aria-label="{{localize 'OLATTACK.Main.ExtraFormula'}}" value="{{prefs.extraDiceFormula}}">
+      <input type="text" name="extraDiceLabel" class="ol-input" placeholder="{{localize 'OLATTACK.Main.ExtraLabel'}}" aria-label="{{localize 'OLATTACK.Main.ExtraLabel'}}" value="{{prefs.extraDiceLabel}}">
+    </div>
+
+    <details class="ol-settings">
+      <summary><i class="fa-solid fa-sliders"></i> {{localize "OLATTACK.Main.RollSettings"}}</summary>
+      <div class="ol-fields">
+        <label class="ol-field"><span>{{localize "OLATTACK.Main.System"}}</span>
+          <select name="systemMode" class="ol-input">
+            <option value="homebrew" {{#if (eq prefs.systemMode "homebrew")}}selected{{/if}}>{{localize "OLATTACK.Main.SystemHomebrew"}}</option>
+            <option value="normal" {{#if (eq prefs.systemMode "normal")}}selected{{/if}}>{{localize "OLATTACK.Main.SystemNormal"}}</option>
+          </select>
+        </label>
+        <label class="ol-field"><span>{{localize "OLATTACK.Main.DamageMode"}}</span>
+          <select name="dmgMode" class="ol-input">
+            <option value="auto" {{#if (eq prefs.dmgMode "auto")}}selected{{/if}}>{{localize "OLATTACK.Main.DamageAuto"}}</option>
+            <option value="manual" {{#if (eq prefs.dmgMode "manual")}}selected{{/if}}>{{localize "OLATTACK.Main.DamageManual"}}</option>
+          </select>
+        </label>
+        <label class="ol-field"><span>{{localize "OLATTACK.Main.Ability"}}</span>
+          <select name="ability" class="ol-input">
+            <option value="auto" {{#if (eq prefs.ability "auto")}}selected{{/if}}>{{localize "OLATTACK.Main.Auto"}}</option>
+            <option value="none" {{#if (eq prefs.ability "none")}}selected{{/if}}>{{localize "OLATTACK.Main.None"}}</option>
+            <option value="str" {{#if (eq prefs.ability "str")}}selected{{/if}}>{{localize "OLATTACK.Abil.str"}}</option>
+            <option value="dex" {{#if (eq prefs.ability "dex")}}selected{{/if}}>{{localize "OLATTACK.Abil.dex"}}</option>
+            <option value="con" {{#if (eq prefs.ability "con")}}selected{{/if}}>{{localize "OLATTACK.Abil.con"}}</option>
+            <option value="int" {{#if (eq prefs.ability "int")}}selected{{/if}}>{{localize "OLATTACK.Abil.int"}}</option>
+            <option value="wis" {{#if (eq prefs.ability "wis")}}selected{{/if}}>{{localize "OLATTACK.Abil.wis"}}</option>
+            <option value="cha" {{#if (eq prefs.ability "cha")}}selected{{/if}}>{{localize "OLATTACK.Abil.cha"}}</option>
+          </select>
+        </label>
+        <label class="ol-field"><span>{{localize "OLATTACK.Main.Bonus"}}</span><input type="number" name="temp" value="{{prefs.temp}}" class="ol-input"></label>
+        <label class="ol-field ol-field-check"><input type="checkbox" name="prof" {{#if prefs.prof}}checked{{/if}}><span>{{localize "OLATTACK.Main.AddProf"}}</span></label>
+      </div>
+      <input type="text" name="manualFormula" class="ol-input ol-manual-input" placeholder="{{localize 'OLATTACK.Main.ManualPlaceholder'}}" aria-label="{{localize 'OLATTACK.Main.DamageManual'}}" value="{{prefs.manualFormula}}">
+      {{#if manoDebil}}
+      <label class="ol-field"><span>{{localize "OLATTACK.Main.OffhandFormula"}}</span><input type="text" name="offhandFormula" class="ol-input" value="{{prefs.offhandFormula}}"></label>
+      {{/if}}
+    </details>
+    {{/unless}}
+
+    {{#if admiteExtraRasgo}}
+    <div class="ol-quick-extra-rasgo {{#if extraRasgo.enabled}}is-on{{/if}}">
+      <label class="ol-toggle"><input type="checkbox" name="enableRasgosExtraDice" {{#if extraRasgo.enabled}}checked{{/if}}><span>{{localize "OLATTACK.Main.ExtraDie"}}</span></label>
+      <div class="ol-quick-extra-rasgo-campos">
+        <input type="text" class="ol-input" name="rasgosExtraDiceFormula" placeholder="{{localize 'OLATTACK.Main.TraitFormulaPlaceholder'}}" aria-label="{{localize 'OLATTACK.Main.ExtraFormula'}}" value="{{extraRasgo.formula}}">
+        <input type="text" class="ol-input" name="rasgosExtraDiceLabel" placeholder="{{localize 'OLATTACK.Main.TraitLabelPlaceholder'}}" aria-label="{{localize 'OLATTACK.Main.ExtraLabel'}}" value="{{extraRasgo.label}}">
+      </div>
+      <p class="ol-nota">{{localize "OLATTACK.Main.TraitExtraHint"}}</p>
+    </div>
+    {{/if}}
+
+    <footer class="ol-actions ol-quick-roll">
+      {{#if isMagic}}
+      <button type="button" class="ol-btn ol-btn-cast" data-mode="normal"><i class="fa-solid fa-wand-sparkles"></i> {{localize "OLATTACK.Main.UseCast"}}</button>
+      {{else}}
+      <button type="button" class="ol-btn ol-btn-normal" data-mode="normal"><i class="fa-solid fa-dice-d20"></i> {{localize "OLATTACK.Main.Normal"}}</button>
+      <button type="button" class="ol-btn ol-btn-adv" data-mode="adv"><i class="fa-solid fa-angles-up"></i> {{localize "OLATTACK.Main.Advantage"}}</button>
+      <button type="button" class="ol-btn ol-btn-dis" data-mode="dis"><i class="fa-solid fa-angles-down"></i> {{localize "OLATTACK.Main.Disadvantage"}}</button>
+      {{/if}}
+    </footer>
+    <div class="ol-quick-foot">
+      {{#if manoDebil}}<button type="button" class="ol-btn-sm" data-offhand><i class="fa-solid fa-hand-fist"></i> {{localize "OLATTACK.Main.Offhand"}}{{#if manoDebilArma}} · {{manoDebilArma}}{{/if}}</button>{{/if}}
+      <button type="button" class="ol-btn-sm" data-open-window><i class="fa-solid fa-burst"></i> {{localize "OLATTACK.Open"}}</button>
+      <span class="ol-nota">{{localize "OLATTACK.Quick.ShiftHint"}}</span>
+    </div>
+  </form>
+</div>

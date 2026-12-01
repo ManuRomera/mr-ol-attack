@@ -1,7 +1,7 @@
 import { MODULE_ID, FLAG_VISIBLE, FLAG_OFFHAND_ENABLED, FLAG_OFFHAND_WEAPON, FLAG_AUTO_CLOSE, FLAG_RASGOS_EXTRA_DICE, FLAG_CONCENTRATION } from "../shared/constants.js";
 import { OLApp } from "./base-app.js";
-import { olNumber, olChoose } from "./dialogs.js";
-import { jq, enriquecer, distanciaEntre } from "../shared/compat.js";
+import { olNumber, olChoose, olConfirm } from "./dialogs.js";
+import { jq, enriquecer } from "../shared/compat.js";
 import { leerFlag, escribirFlag, borrarFlag } from "../lib/flags.js";
 import { leer as leerMemoria, recordar } from "../lib/memoria.js";
 import { EditorRetrato } from "../lib/retrato.js";
@@ -10,13 +10,13 @@ import { gp, safeNum, escapeHtml, cleanDiceBonus, sanitizeFormulaLoose } from ".
 import { getAttackItems, isCombatItem, getEquippedWeapons, getWeaponDamageType, getActorDamageBonusFormula, autoAbilityForItem } from "../lib/actor.js";
 import { getActorFeatures, isMultiattackItem } from "../lib/features.js";
 import { getExhaustionInfo } from "../lib/exhaustion.js";
-import { getAvailableSpellSlots, hasMagicActor, consumeSpellSlot, getSpellLevel } from "../lib/spells.js";
+import { getAvailableSpellSlots, hasMagicActor, getSpellLevel } from "../lib/spells.js";
 import { migrateUserPrefsToActorIfNeeded, saveActorPrefs } from "../lib/prefs.js";
-import { enrichDescription } from "../lib/utils.js";
-import { getItemUses, consumeItemUse } from "../lib/uses.js";
+import { getItemUses } from "../lib/uses.js";
 import { getDamagePartsDetailed, getHealingPartsDetailed } from "../lib/damage.js";
-import { runAction, postChoiceModeCard, isChoiceModeItem } from "../workflow/execute.js";
-import { resolveActionProfile, isItemHiddenByProfile, shouldConsumeItemUseForProfile, shouldConsumeSpellSlotForProfile } from "../lib/action-profiles.js";
+import { resolverTirada, estaEnFuria, activarFuria, terminarFuria } from "../workflow/resolve.js";
+import { fichaVinculada, vincular, desvincular, copiarEstado } from "../lib/vinculo.js";
+import { resolveActionProfile, isItemHiddenByProfile } from "../lib/action-profiles.js";
 import { openVisibilityConfig } from "./visibility-config.js";
 import { openStatusPicker } from "../lib/statuses.js";
 import { openOlContextMenu, closeOlContextMenu } from "../lib/context-menu.js";
@@ -33,15 +33,6 @@ let _olHoverPinned = false;
 let _olHoverLastItemId = null;
 let _olHoverLastPos = { x: 0, y: 0 };
 let _olHoverReq = 0;
-
-async function _pickTokenFromList({ title, subtitle = "", tokens = [] }) {
-  if (!tokens.length) return null;
-  const key = await olChoose({
-    title, intro: escapeHtml(subtitle),
-    options: tokens.map((tk) => ({ key: tk.id, label: tk.name, hint: tk.actor?.name || "", img: tk.document?.texture?.src || tk.actor?.img }))
-  });
-  return tokens.find((tk) => tk.id === key) || null;
-}
 
 function _ensureHoverCard() {
   if (_olHoverCardEl) return _olHoverCardEl;
@@ -183,33 +174,10 @@ function _getSpecialCounters(actor, maxEntries = 8) {
   return counters.slice(0, Math.max(1, Number(maxEntries) || 8));
 }
 
-function _findFeatureItem(actor, kind) {
-  if (!actor?.items) return null;
-  const items = actor.items?.contents || actor.items || [];
-  const fromProfile = items.find((it) => String(resolveActionProfile(it, actor)?.profile?.specialFeatureKey || "") === String(kind || ""));
-  if (fromProfile) return fromProfile;
-  const matchers = {
-    rage: [/(^|\b)(rage|furia|rabia)(\b|$)/i],
-    reckless: [/Reckless|Temerari/i],
-    frenzy: [/Frenzy|Frenes[ií]/i],
-    sneak: [/Sneak Attack|Ataque\s+Furtivo/i],
-    savage: [/Savage Attacker|Atacante\s+Salvaje/i],
-    wails: [/Wails from the Grave|Lamentos\s+desde\s+la\s+tumba|Lamentos\s+de\s+la\s+tumba/i],
-    hex: [/\bHex\b|Maldici[oó]n|Maleficio/i]
-  };
-  const regs = matchers[kind] || [];
-  return items.find((it) => regs.some((rgx) => rgx.test(String(it?.name || "")) || rgx.test(String(gp(it, "system.identifier") || "")))) || null;
-}
-
 /** ¿Toca el cambio algo que esta ventana muestra (PG, espacios de conjuro)? Los flags no cuentan. */
 function _actorWillChange(changes) {
   const flat = foundry.utils.flattenObject(changes || {});
   return Object.keys(flat).some((key) => /(^|\.)system\.attributes\.hp\.(value|temp|tempmax|max)$/.test(key) || /(^|\.)system\.spells\./.test(key));
-}
-
-function _getLimitedUseState(item) {
-  const uses = getItemUses(item);
-  return { item, uses, limited: uses.max > 0, exhausted: uses.max > 0 && uses.remaining <= 0 };
 }
 
 function _refreshUsesUi(form, itemOrId, uses = null) {
@@ -223,16 +191,6 @@ function _refreshUsesUi(form, itemOrId, uses = null) {
     chip.find("b").text(String(data.remaining));
     chip.find("span").text(String(data.max));
   }
-}
-
-function _warnLimitedUseExhausted({ form = null, toggleName = null, item, uses = null, prefix = "⚠️" } = {}) {
-  if (!item) return;
-  const u = uses || getItemUses(item);
-  if (form?.length && toggleName) {
-    try { form.find(`input[name="${toggleName}"]`).prop("checked", false); } catch {}
-  }
-  ui.notifications.warn(`${prefix} No te quedan usos de ${item.name} (${u.remaining}/${u.max}).`);
-  if (form?.length) _refreshUsesUi(form, item, u);
 }
 
 function _clamp01(value) {
@@ -496,6 +454,7 @@ const specialCounters = _getSpecialCounters(actor);
       rasgosExtraDice,
       concentration,
       isGM: !!game.user?.isGM,
+      vinculo: (() => { const v = fichaVinculada(actor); return v ? { id: v.id, name: v.name } : null; })(),
       open: this._openState([
         ["g-armas", true], ["g-rasgos-of", true], ["g-otros", true], ["ajustes", true], ["multiataque", false],
         ...combatSpellGroups.map((g) => [g.key, true]),
@@ -669,38 +628,38 @@ form.on("click", ".ol-counter-chip", (ev) => {
       this._updateRasgosExtraDiceInputs(form);
     });
 
-    // Dependencias Rasgos/Extras
-    // Frenesí solo puede usarse durante Furia: si se marca Frenesí, marcamos Furia obligatoriamente.
-    // Además, bloqueamos el checkbox de Furia mientras Frenesí esté activo para evitar estados inválidos.
-    const _syncFrenzyDeps = () => {
-      const frenzy = form.find('input[name="useFrenzy"]');
+    // Furia: estado del actor, activa hasta quitarla. Marcarla entra en Furia (gasta 1 uso del rasgo);
+    // desmarcarla la termina. Frenesí solo vale en Furia: marcarlo sin Furia la activa, y salir de
+    // la Furia apaga el Frenesí.
+    const _furiaEnFormulario = async (activa) => {
       const rage = form.find('input[name="useRage"]');
-      const isFrenzy = frenzy.is(":checked");
-      if (isFrenzy) {
-        if (!rage.is(":checked")) rage.prop("checked", true);
-        rage.prop("disabled", true);
+      const frenzy = form.find('input[name="useFrenzy"]');
+      if (activa) {
+        const ok = await activarFuria(this.actor);
+        rage.prop("checked", ok);
+        if (!ok && frenzy.is(":checked")) frenzy.prop("checked", false);
       } else {
-        rage.prop("disabled", false);
+        await terminarFuria(this.actor);
+        rage.prop("checked", false);
+        if (frenzy.is(":checked")) frenzy.prop("checked", false);
       }
+      this._saveFormToPrefs(form);
+      this._updatePreview(html);
+      this._updateRasgosExtraDiceInputs(form);
     };
 
-    form.on("change", 'input[name="useFrenzy"]', () => {
-      _syncFrenzyDeps();
+    form.on("change", 'input[name="useFrenzy"]', async () => {
+      const frenzyOn = form.find('input[name="useFrenzy"]').is(":checked");
+      if (frenzyOn && !estaEnFuria(this.actor) && form.find('input[name="useRage"]').length) {
+        await _furiaEnFormulario(true);
+        return;
+      }
       this._saveFormToPrefs(form);
       this._updatePreview(html);
       this._updateRasgosExtraDiceInputs(form);
     });
 
-    form.on("change", 'input[name="useRage"]', () => {
-      // Si intentan desmarcar Furia con Frenesí activo, apagamos Frenesí.
-      const rage = form.find('input[name="useRage"]');
-      const frenzy = form.find('input[name="useFrenzy"]');
-      if (!rage.is(":checked") && frenzy.is(":checked")) frenzy.prop("checked", false);
-      _syncFrenzyDeps();
-      this._saveFormToPrefs(form);
-      this._updatePreview(html);
-      this._updateRasgosExtraDiceInputs(form);
-    });
+    form.on("change", 'input[name="useRage"]', (ev) => _furiaEnFormulario(ev.currentTarget.checked));
 
     // Hover-card: mantener 0.5s el ratón encima para ver “carta” del ítem
     form.on("mouseenter", ".ol-weapon-btn", (ev) => {
@@ -846,7 +805,6 @@ form.on("click", ".ol-counter-chip", (ev) => {
 
     // Initial
     this._applyPrefsToForm(form, this.selectedItemId);
-    _syncFrenzyDeps();
     this._updateSpellLevelOptions(form);
     this._renderSlots(form);
     this._updatePreview(html);
@@ -962,6 +920,37 @@ form.on("click", ".ol-counter-chip", (ev) => {
     if (action === 'short-rest') return this._executeRest('short');
     if (action === 'long-rest') return this._executeRest('long');
     if (action === 'scene-monitor') return game.olAttack?.openSceneTracker?.();
+    if (action === 'vinculo') return this._configurarVinculo();
+  }
+
+  /** Ficha vinculada: otra ficha de la misma persona con la que comparte espacios y consumibles. */
+  async _configurarVinculo() {
+    const actor = this.actor;
+    const actual = fichaVinculada(actor);
+    const options = [];
+    if (actual) {
+      options.push({ key: "__abrir", label: t("OLATTACK.Link.Open", { name: actual.name }), img: actual.img });
+      options.push({ key: "__quitar", label: t("OLATTACK.Link.Remove", { name: actual.name }) });
+    }
+    for (const a of game.actors) {
+      if (a.id === actor.id || a.id === actual?.id || a.type !== actor.type || !a.isOwner) continue;
+      options.push({ key: a.id, label: a.name, img: a.img });
+    }
+    const key = await olChoose({ title: t("OLATTACK.Link.Title"), intro: t("OLATTACK.Link.Intro", { name: escapeHtml(actor.name) }), options });
+    if (!key) return;
+    if (key === "__abrir") return game.olAttack?.open({ actor: actual });
+    if (key === "__quitar") {
+      await desvincular(actor);
+      ui.notifications.info(t("OLATTACK.Link.Removed"));
+      return this.render();
+    }
+    const otra = game.actors.get(key);
+    if (!otra) return;
+    await vincular(actor, otra);
+    const copiar = await olConfirm({ title: t("OLATTACK.Link.Title"), content: t("OLATTACK.Link.CopyAsk", { from: escapeHtml(actor.name), to: escapeHtml(otra.name) }) });
+    if (copiar) await copiarEstado(actor, otra);
+    ui.notifications.info(t("OLATTACK.Link.Done", { a: actor.name, b: otra.name }));
+    this.render();
   }
 
   _getCombatToken() {
@@ -1073,7 +1062,8 @@ form.on("click", ".ol-counter-chip", (ev) => {
     if (p.extraDiceLabel !== undefined) form.find('input[name="extraDiceLabel"]').val(String(p.extraDiceLabel || ""));
     if (p.offhandFormula !== undefined) form.find('input[name="offhandFormula"]').val(String(p.offhandFormula || "1d6"));
 
-    if (p.useRage !== undefined) form.find('input[name="useRage"]').prop("checked", !!p.useRage);
+    // La Furia es un estado del actor (activa hasta quitarla), no una preferencia del objeto.
+    form.find('input[name="useRage"]').prop("checked", estaEnFuria(this.actor));
     if (p.useReckless !== undefined) form.find('input[name="useReckless"]').prop("checked", !!p.useReckless);
     if (p.useFrenzy !== undefined) form.find('input[name="useFrenzy"]').prop("checked", !!p.useFrenzy);
     if (p.useSneak !== undefined) form.find('input[name="useSneak"]').prop("checked", !!p.useSneak);
@@ -1104,7 +1094,6 @@ form.on("click", ".ol-counter-chip", (ev) => {
       extraDiceFormula: form.find('input[name="extraDiceFormula"]').val() || "",
       extraDiceLabel: form.find('input[name="extraDiceLabel"]').val() || "",
       offhandFormula: form.find('input[name="offhandFormula"]').val() || "1d6",
-      useRage: getBool('input[name="useRage"]'),
       useReckless: getBool('input[name="useReckless"]'),
       useFrenzy: getBool('input[name="useFrenzy"]'),
       useSneak: getBool('input[name="useSneak"]'),
@@ -1280,7 +1269,38 @@ form.on("click", ".ol-counter-chip", (ev) => {
     preview.html(`<span class="ol-preview-label">${lbl("Formula")}</span> <b>${escapeHtml(baseTxt)} ${escapeHtml(mods.join(" "))}${extraTxt}</b>`);
   }
 
-  async _resolveAction({ mode, isOffhand, forceMagicTab=false }) {
+  /** Lo que se decide al tirar (botón, pestaña, nivel de conjuro) más lo guardado del objeto. */
+  _leerEstado(form, { mode, isOffhand, forceMagicTab = false }) {
+    const isMagic = forceMagicTab || form.find(".ol-tab[data-tab-panel='magic']").hasClass("active");
+    const spellLevelSel = isMagic ? form.find('select[name="magicSpellLevel"]') : form.find('select[name="spellLevel"]');
+    const getBool = (name) => form.find(`input[name="${name}"]`).is(":checked");
+    return {
+      mode,
+      isOffhand,
+      isMagic,
+      systemMode: form.find('select[name="systemMode"]').val(),
+      ability: form.find('select[name="ability"]').val(),
+      dmgMode: form.find('select[name="dmgMode"]').val(),
+      prof: getBool("prof"),
+      temp: safeNum(form.find('input[name="temp"]').val(), 0),
+      manualFormula: form.find('input[name="manualFormula"]').val() || "0",
+      useExtraDice: getBool("useExtraDice"),
+      extraDiceFormula: form.find('input[name="extraDiceFormula"]').val() || "",
+      extraDiceLabel: (form.find('input[name="extraDiceLabel"]').val() || "").trim(),
+      offhandFormula: form.find('input[name="offhandFormula"]').val() || "1d6",
+      useReckless: getBool("useReckless"),
+      useFrenzy: getBool("useFrenzy"),
+      useSneak: getBool("useSneak"),
+      useSavage: getBool("useSavage"),
+      useWails: getBool("useWails"),
+      useHex: getBool("useHex"),
+      spellLevel: parseInt(spellLevelSel.val()),
+      slotKey: spellLevelSel.find(":selected").data("key") || null,
+      consumeSlot: isMagic ? getBool("magicConsumeSlot") : getBool("consumeSlot")
+    };
+  }
+
+  async _resolveAction({ mode, isOffhand, forceMagicTab = false }) {
     const actor = this.actor;
     const token = this.token;
     const form = this.$main.find("form#ol-form");
@@ -1294,338 +1314,27 @@ form.on("click", ".ol-counter-chip", (ev) => {
     this._saveFormToPrefs(form);
     await saveActorPrefs(actor, isOffhand ? "offhand" : itemId, this._allPrefs[isOffhand ? "offhand" : itemId] ?? {}, this._allPrefs);
 
-    const selectedItemUse = (!isOffhand && item) ? _getLimitedUseState(item) : { limited: false, exhausted: false, uses: { max: 0, remaining: 0 } };
-    if (!isOffhand && item && selectedItemUse.exhausted) {
-      _warnLimitedUseExhausted({ form, item, uses: selectedItemUse.uses });
+    const estado = this._leerEstado(form, { mode, isOffhand, forceMagicTab });
+    const res = await resolverTirada({
+      actor, token, item, estado,
+      ui: {
+        desmarcar: (campo) => {
+          form.find(`input[name="${campo}"]`).prop("checked", false);
+          this._saveFormToPrefs(form);
+        },
+        usosCambiados: (it, r) => _refreshUsesUi(form, it, r)
+      }
+    });
+    if (!res?.ok) {
       this._saveFormToPrefs(form);
       return;
-    }
-
-    const resolvedActionProfile = (!isOffhand && item) ? resolveActionProfile(item, actor) : null;
-    if (!isOffhand && item && isChoiceModeItem(item, actor)) {
-      const explicitTargets = Array.from(game.user?.targets ?? []).map((t) => t.document?.uuid).filter(Boolean);
-      let choiceSpellLevel = 0;
-      let choiceSlotKey = null;
-      let choiceConsumeSlot = false;
-      if (item?.type === "spell") {
-        const isMagicTab = forceMagicTab || form.find(".ol-tab[data-tab-panel='magic']").hasClass("active");
-        const spellLevelSel = isMagicTab ? form.find('select[name="magicSpellLevel"]') : form.find('select[name="spellLevel"]');
-        choiceSpellLevel = safeNum(parseInt(spellLevelSel.val()), getSpellLevel(item));
-        choiceSlotKey = spellLevelSel.find(":selected").data("key") || null;
-        choiceConsumeSlot = isMagicTab ? form.find('input[name="magicConsumeSlot"]').is(":checked") : form.find('input[name="consumeSlot"]').is(":checked");
-      }
-      await postChoiceModeCard({ actor, token, item, targetUuids: explicitTargets, profile: resolvedActionProfile?.profile || null, spellLevel: choiceSpellLevel, slotKey: choiceSlotKey, consumeSlot: choiceConsumeSlot });
-      this._persistWindowState();
-      if (autoClose) this.close();
-      else this.render();
-      return;
-    }
-
-    // Slot de conjuro
-    if (item && item.type === "spell") {
-      const isMagicTab = forceMagicTab || form.find(".ol-tab[data-tab-panel='magic']").hasClass("active");
-
-    // Rasgos: dados extra por ítem (solo se usan en la pestaña RASGOS para rasgos/hechizos sin tirada)
-    const rasgosExtraDiceMap = leerFlag(actor, FLAG_RASGOS_EXTRA_DICE) || {};
-    this._rasgosExtraDiceMap = foundry.utils.duplicate(rasgosExtraDiceMap);
-    const rasgosExtra = (isMagicTab && item) ? (rasgosExtraDiceMap?.[item.id] || null) : null;
-    const rasgosExtraEnabled = !!(rasgosExtra && (rasgosExtra.enabled ?? !!String(rasgosExtra.formula || "").trim()));
-    const rasgosExtraFormula = rasgosExtraEnabled ? sanitizeFormulaLoose(rasgosExtra.formula || "") : "";
-    const rasgosExtraLabel = rasgosExtraEnabled ? String(rasgosExtra.label || "").trim() : "";
-      const consume = isMagicTab ? form.find('input[name="magicConsumeSlot"]').is(":checked") : form.find('input[name="consumeSlot"]').is(":checked");
-      const spellLevelSel = isMagicTab ? form.find('select[name="magicSpellLevel"]') : form.find('select[name="spellLevel"]');
-      const spellLevel = safeNum(parseInt(spellLevelSel.val()), getSpellLevel(item));
-      const slotKey = spellLevelSel.find(":selected").data("key");
-
-      const consumeSlotDecision = resolvedActionProfile?.profile ? shouldConsumeSpellSlotForProfile(resolvedActionProfile.profile) : undefined;
-      if (consume && spellLevel > 0 && consumeSlotDecision !== false) {
-        const res = await consumeSpellSlot(actor, slotKey);
-        if (res.ok) ui.notifications.info(`🔮 Espacio gastado (${slotKey === "pact" ? "Pacto" : String(slotKey).replace("spell","Nivel ")}). Restantes: ${res.remaining}`);
-        else ui.notifications.warn("⚠️ No te quedaban espacios para gastar (pero el lanzamiento se realizó).");
-      }
-    }
-
-    const systemMode = form.find('select[name="systemMode"]').val();
-    const ability = form.find('select[name="ability"]').val();
-    const dmgMode = form.find('select[name="dmgMode"]').val();
-    const prof = form.find('input[name="prof"]').is(":checked");
-    const temp = safeNum(form.find('input[name="temp"]').val(), 0);
-
-    let applyRage = form.find('input[name="useRage"]').is(":checked");
-    let applyReckless = form.find('input[name="useReckless"]').is(":checked");
-    let applyFrenzy = form.find('input[name="useFrenzy"]').is(":checked");
-    let applySneak = form.find('input[name="useSneak"]').is(":checked");
-    let applySavage = form.find('input[name="useSavage"]').is(":checked");
-    let applyWails = form.find('input[name="useWails"]').is(":checked");
-    let applyHex = form.find('input[name="useHex"]').is(":checked");
-
-    const useExtraDice = form.find('input[name="useExtraDice"]').is(":checked");
-    const extraDiceFormula = cleanDiceBonus(form.find('input[name="extraDiceFormula"]').val());
-    const extraDiceLabel = (form.find('input[name="extraDiceLabel"]').val() || "").trim();
-
-    const offhandFormula = form.find('input[name="offhandFormula"]').val() || "1d6";
-
-    // Spell level
-    const isMagicTab = forceMagicTab || form.find(".ol-tab[data-tab-panel='magic']").hasClass("active");
-
-    // Rasgos: dados extra por ítem (solo se usan en la pestaña RASGOS para rasgos/hechizos sin tirada)
-    const rasgosExtraDiceMap = leerFlag(actor, FLAG_RASGOS_EXTRA_DICE) || {};
-    this._rasgosExtraDiceMap = foundry.utils.duplicate(rasgosExtraDiceMap);
-    const rasgosExtra = (isMagicTab && item) ? (rasgosExtraDiceMap?.[item.id] || null) : null;
-    const rasgosExtraEnabled = !!(rasgosExtra && (rasgosExtra.enabled ?? !!String(rasgosExtra.formula || "").trim()));
-    const rasgosExtraFormula = rasgosExtraEnabled ? sanitizeFormulaLoose(rasgosExtra.formula || "") : "";
-    const rasgosExtraLabel = rasgosExtraEnabled ? String(rasgosExtra.label || "").trim() : "";
-    const spellLevelSel = isMagicTab ? form.find('select[name="magicSpellLevel"]') : form.find('select[name="spellLevel"]');
-    const spellLevel = safeNum(parseInt(spellLevelSel.val()), getSpellLevel(item));
-    const baseLevel = getSpellLevel(item);
-    const castLevelUp = item?.type === "spell" && spellLevel > baseLevel;
-
-    // Nombre y desc
-    const rollTitle = isOffhand ? "Ataque con Mano Débil" : item?.name ?? "Acción";
-    const descriptionHtml = (!isOffhand && item) ? await enrichDescription(item, actor) : "";
-
-    // Offhand dmg type from configured weapon
-    let offhandDamageType = "bludgeoning";
-    const offhandWeaponId = leerFlag(actor, FLAG_OFFHAND_WEAPON);
-    const offhandWeapon = offhandWeaponId ? actor.items.get(offhandWeaponId) : null;
-    if (offhandWeapon) offhandDamageType = getWeaponDamageType(offhandWeapon);
-
-    const features = getActorFeatures(actor);
-    const pendingFeatureConsumes = [];
-
-    const queueFeatureConsume = (kind, toggleName, { autoUncheck = true } = {}) => {
-      const featureItem = kind === "wails"
-        ? (features.wailsItemId ? actor.items.get(features.wailsItemId) : _findFeatureItem(actor, "wails"))
-        : _findFeatureItem(actor, kind);
-      if (!featureItem) return null;
-      const uses = getItemUses(featureItem);
-      if (uses.max <= 0) return null;
-      if (uses.remaining <= 0) {
-        try {
-          _warnLimitedUseExhausted({ form, toggleName, item: featureItem, uses });
-          this._saveFormToPrefs(form);
-        } catch {}
-        return { blocked: true, item: featureItem, uses };
-      }
-      pendingFeatureConsumes.push({ kind, toggleName, item: featureItem, autoUncheck });
-      return { blocked: false, item: featureItem, uses };
-    };
-
-    const limitedFeatureChecks = [
-      { enabled: applyRage, set: (v) => { applyRage = v; }, kind: "rage", toggleName: "useRage", autoUncheck: true },
-      { enabled: applyReckless, set: (v) => { applyReckless = v; }, kind: "reckless", toggleName: "useReckless", autoUncheck: true },
-      { enabled: applyFrenzy, set: (v) => { applyFrenzy = v; }, kind: "frenzy", toggleName: "useFrenzy", autoUncheck: true },
-      { enabled: applySneak, set: (v) => { applySneak = v; }, kind: "sneak", toggleName: "useSneak", autoUncheck: true },
-      { enabled: applySavage, set: (v) => { applySavage = v; }, kind: "savage", toggleName: "useSavage", autoUncheck: true },
-      { enabled: applyWails, set: (v) => { applyWails = v; }, kind: "wails", toggleName: "useWails", autoUncheck: true },
-      { enabled: applyHex, set: (v) => { applyHex = v; }, kind: "hex", toggleName: "useHex", autoUncheck: false }
-    ];
-
-    for (const checkDef of limitedFeatureChecks) {
-      if (!checkDef.enabled) continue;
-      const featureCheck = queueFeatureConsume(checkDef.kind, checkDef.toggleName, { autoUncheck: checkDef.autoUncheck });
-      if (featureCheck?.blocked) checkDef.set(false);
-    }
-
-    let applyFrenzyFinal = applyFrenzy;
-    if (applyFrenzyFinal && !applyRage) {
-      applyFrenzyFinal = false;
-      try {
-        form.find('input[name="useFrenzy"]').prop("checked", false);
-        this._saveFormToPrefs(form);
-      } catch {}
-      ui.notifications.warn('⚠️ Frenesí no puede aplicarse porque Furia/Rabia no tiene usos disponibles.');
-    }
-
-    const opts = {
-      mode: applyReckless ? "adv" : mode,
-      systemMode,
-      ability,
-      dmgMode,
-      prof,
-      temp,
-      manualFormula: form.find('input[name="manualFormula"]').val() || "0",
-
-      isOffhand,
-      offhandFormula,
-      offhandDamageType,
-      itemImg: isOffhand ? (offhandWeapon?.img || "icons/weapons/daggers/dagger-simple.webp") : (item?.img || "icons/svg/sword.svg"),
-      itemName: isOffhand ? (offhandWeapon ? `${offhandWeapon.name} (Mano Débil)` : "Ataque con Mano Débil") : (item?.name || "Acción"),
-      rollTitle: isOffhand ? (offhandWeapon ? `${offhandWeapon.name} (Mano Débil)` : "Ataque con Mano Débil") : rollTitle,
-      descriptionHtml,
-      showDescription: !isOffhand,
-      showSaves: !isOffhand,
-      spellLevel,
-      castLevelUp,
-
-      // extras
-      applyRage: applyRage && systemMode === "homebrew",
-      applyReckless,
-      applyFrenzy: applyFrenzyFinal && systemMode === "homebrew",
-      applySneak,
-      applySavage,
-      applyWails,
-      applyHex,
-      applyExtraDice: useExtraDice && !!extraDiceFormula,
-      extraDiceFormula,
-      extraDiceLabel,
-
-      // Rasgos tab manual roll
-      effectExtraDiceFormula: rasgosExtraFormula,
-      effectExtraDiceLabel: rasgosExtraLabel,
-
-
-      // needed values for workflow
-      rageBonus: features.rageBonus,
-      sneakFormula: features.sneakFormula,
-      hexFormula: features.hexFormula,
-      resolvedActionProfile: resolvedActionProfile?.profile || null
-    };
-
-    const originalTargets = Array.from(game.user?.targets ?? []);
-
-    const result = await runAction({ actor, token, item: isOffhand ? offhandWeapon : item, opts });
-
-    const consumeUsesDecision = resolvedActionProfile?.profile ? shouldConsumeItemUseForProfile(resolvedActionProfile.profile) : undefined;
-    if (!isOffhand && item && selectedItemUse.limited && consumeUsesDecision !== false) {
-      try {
-        const res = await consumeItemUse(item, 1);
-        if (res.ok) {
-          ui.notifications.info(`🎯 Uso gastado: ${item.name} (${res.remaining}/${res.max})`);
-          _refreshUsesUi(form, item, res);
-        } else {
-          ui.notifications.warn(`⚠️ No se pudo gastar uso de ${item.name}.`);
-        }
-      } catch (err) {
-        console.warn('[ol-attack] Error consumiendo uso del item seleccionado', item?.name, err);
-      }
-    }
-
-    for (const fc of pendingFeatureConsumes) {
-      if (fc.kind === "wails") continue;
-      try {
-        const res = await consumeItemUse(fc.item, 1);
-        if (res.ok) {
-          ui.notifications.info(`🎯 Uso gastado: ${fc.item.name} (${res.remaining}/${res.max})`);
-          _refreshUsesUi(form, fc.item, res);
-          if (fc.autoUncheck) {
-            form.find(`input[name="${fc.toggleName}"]`).prop("checked", false);
-            this._saveFormToPrefs(form);
-          }
-        } else {
-          ui.notifications.warn(`⚠️ No se pudo gastar uso de ${fc.item.name}.`);
-        }
-      } catch (err) {
-        console.warn('[ol-attack] Error consumiendo uso de rasgo', fc?.item?.name, err);
-      }
-    }
-
-    // Concentración (macro): si lanzas un hechizo de concentración desde aquí, marcamos el indicador.
-    if (!isOffhand && item?.type === "spell" && isConcentrationSpell(item)) {
-      await escribirFlag(actor, FLAG_CONCENTRATION, { name: item.name, itemId: item.id, ts: Date.now() });
-      try { this.render(); } catch {}
-    }
-
-    // Wails from the Grave / Lamentos desde la tumba (segunda tarjeta + consumo de usos)
-    if (!isOffhand && item && applyWails) {
-      if (!applySneak) {
-        ui.notifications.warn("👻 Lamentos desde la tumba requiere que también apliques Ataque Furtivo en este turno.");
-      } else if (!features.wailsItemId) {
-        ui.notifications.warn("👻 No encuentro el rasgo 'Lamentos desde la tumba' en la ficha para gestionar sus usos.");
-      } else if (!features.wailsFormula || features.wailsFormula === "0") {
-        ui.notifications.warn("👻 No se pudo calcular los dados de Lamentos (¿Ataque Furtivo = 0?).");
-      } else {
-        const wItem = actor.items.get(features.wailsItemId);
-        const u = wItem ? getItemUses(wItem) : { max: 0, remaining: 0 };
-        if (!wItem || u.max <= 0) {
-          ui.notifications.warn("👻 El rasgo de Lamentos no tiene usos configurados en la ficha (system.uses).");
-        } else if (u.remaining <= 0) {
-          ui.notifications.warn(`👻 No te quedan usos de Lamentos (${u.remaining}/${u.max}).`);
-        } else {
-          // Elegir 2º objetivo (a 30ft del primero). Si ya hay 2 targets, usamos el segundo.
-          const primary = originalTargets[0] || null;
-          let secondary = originalTargets.length >= 2 ? originalTargets[1] : null;
-
-          if (!secondary && primary && canvas?.tokens?.placeables?.length) {
-            const inRange = canvas.tokens.placeables
-              .filter((t) => t?.actor && t?.id !== primary.id)
-              .filter((t) => {
-                const d = distanciaEntre(primary.center, t.center);
-                return Number.isFinite(d) && d <= 30;
-              });
-            secondary = await _pickTokenFromList({
-              title: "Lamentos desde la tumba — Segundo objetivo",
-              subtitle: primary ? `Elige una criatura a 30 pies o menos de ${primary.name}.` : "Elige el segundo objetivo.",
-              tokens: inRange
-            });
-          }
-
-          if (!secondary) {
-            ui.notifications.warn("👻 No se seleccionó un segundo objetivo para Lamentos.");
-          } else {
-            // Consumir uso
-            const res = await consumeItemUse(wItem, 1);
-            if (res.ok) {
-              ui.notifications.info(`👻 Uso gastado: ${wItem.name} (${res.remaining}/${res.max})`);
-              _refreshUsesUi(form, wItem, res);
-              form.find('input[name="useWails"]').prop("checked", false);
-              this._saveFormToPrefs(form);
-            } else {
-              ui.notifications.warn(`⚠️ No se pudo gastar uso de ${wItem.name} (restantes: ${u.remaining}/${u.max})`);
-            }
-
-            // Guardar y forzar target solo al secundario
-            const prevTargets = Array.from(game.user?.targets ?? []);
-            try {
-              for (const t of prevTargets) t.setTarget(false, { user: game.user, releaseOthers: false });
-              secondary.setTarget(true, { user: game.user, releaseOthers: true });
-            } catch {}
-
-            const wOpts = {
-              ...opts,
-              rollTitle: `👻 Lamentos — ${item.name}`,
-              itemName: `👻 Lamentos — ${item.name}`,
-              showDescription: false,
-              showSaves: false,
-              dmgMode: "manual",
-              manualFormula: `${features.wailsFormula}`,
-              manualType: "necrotic",
-              // Debe seguir la norma homebrew (incluida Defensa CA-10 si procede)
-              disableDefense: false,
-              // Pero NO aplicamos bonos de daño del actor (estados) a este daño secundario por defecto
-              disableActorDamageBonuses: true,
-              // evita añadidos automáticos
-              prof: false,
-              temp: 0,
-              ability: "none",
-              applyRage: false,
-              applyReckless: false,
-              applyFrenzy: false,
-              applySneak: false,
-              applySavage: false,
-              applyExtraDice: false
-            };
-
-            await runAction({ actor, token, item, opts: wOpts });
-
-            // Restaurar targets
-            try {
-              for (const t of Array.from(game.user?.targets ?? [])) t.setTarget(false, { user: game.user, releaseOthers: false });
-              for (const t of prevTargets) t.setTarget(true, { user: game.user, releaseOthers: false });
-            } catch {}
-          }
-        }
-      }
     }
 
     // mantener o cerrar
     this._persistWindowState();
     if (autoClose) this.close();
-    else {
-      // refrescar slots y preview (por si ha gastado slot/uses)
-      this.render();
-    }
-    return result;
+    else this.render();
+    return res.result;
   }
 }
 // ============================================================
@@ -1633,20 +1342,6 @@ form.on("click", ".ol-counter-chip", (ev) => {
 // Como esta macro no usa el flujo "Item.use()" del sistema, no se crean AEs de concentración automáticamente.
 // Guardamos un flag con el nombre del hechizo/rasgo en concentración y lo mostramos como indicador.
 // ============================================================
-
-function isConcentrationSpell(item) {
-  if (!item) return false;
-  const props = gp(item, "system.properties") || gp(item, "system.spellProperties") || [];
-  if (Array.isArray(props) && props.map(String).some(p => p.toLowerCase() === "concentration" || p.toLowerCase() === "concentración")) return true;
-  const concDur = gp(item, "system.duration.concentration");
-  if (concDur === true) return true;
-  const durLabel = String(gp(item, "system.duration.units") || "").toLowerCase();
-  if (durLabel.includes("concentration") || durLabel.includes("concentr")) return true;
-  // fallback: leer labels/description
-  const desc = String(gp(item, "system.description.value") || "").toLowerCase();
-  if (desc.includes("concentration") || desc.includes("concentración")) return true;
-  return false;
-}
 
 async function getConcentrationInfo(actor) {
   // 1) Si existe efecto de concentración (de sistema o módulos), intentamos sacar el nombre.

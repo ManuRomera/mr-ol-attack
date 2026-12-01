@@ -9,6 +9,7 @@
         <span>{{#if isPC}}{{localize "OLATTACK.Scene.PC"}}{{else}}{{localize "OLATTACK.Scene.NPC"}}{{/if}}{{#if hidden}} · {{localize "OLATTACK.Scene.Hidden"}}{{/if}}{{#if isGmHandled}} · {{localize "OLATTACK.Scene.Handling"}}{{/if}}</span>
         {{#if showQuickTraits}}{{#each quickTraits}}<span class="ol-quicktag tone-{{tone}}" data-tooltip="{{hint}}">{{shortLabel}}</span>{{/each}}{{/if}}
       </div>
+      {{#if distancia}}<div class="ol-dist {{#if distancia.adyacente}}is-adjacent{{/if}}" data-tooltip="{{distancia.hint}}"><i class="fa-solid fa-ruler-horizontal" inert></i> {{distancia.label}}</div>{{/if}}
     </div>
     {{#if combat}}
     <div class="ol-scene-init">
@@ -33,6 +34,23 @@
   </div>
   {{/if}}
 
+  {{#if acciones}}
+  <div class="ol-eco" role="group" aria-label="{{localize 'OLATTACK.Eco.Title'}}">
+    {{#each acciones.tipos}}<button type="button" class="ol-eco-btn {{#if usado}}is-used{{/if}}" data-action="eco-toggle" data-combatant-id="{{../acciones.combatantId}}" data-tipo="{{id}}" aria-pressed="{{#if usado}}true{{else}}false{{/if}}" data-tooltip="{{localize 'OLATTACK.Eco.Hint'}}" {{#unless ../acciones.editable}}disabled{{/unless}}>{{label}}</button>{{/each}}
+    <button type="button" class="ol-eco-btn ol-eco-move {{#if acciones.move.agotado}}is-used{{/if}}" data-action="eco-move" data-combatant-id="{{acciones.combatantId}}" data-tooltip="{{localize 'OLATTACK.Eco.MoveHint'}}" {{#unless acciones.editable}}disabled{{/unless}}><i class="fa-solid fa-shoe-prints" inert></i> {{acciones.move.label}}</button>
+  </div>
+  {{/if}}
+
+  {{#if ataques.length}}
+  <div class="ol-qa-list" aria-label="{{localize 'OLATTACK.Eco.Attacks'}}">
+    {{#each ataques}}<button type="button" class="ol-qa" draggable="true" data-action="quick-attack" data-token-id="{{../tokenId}}" data-item-id="{{id}}" data-tooltip="{{localize 'OLATTACK.Eco.AttackHint'}}"><img src="{{img}}" alt="">{{name}}</button>{{/each}}
+  </div>
+  {{/if}}
+
+  {{#if acciones.ultimo}}
+  <div class="ol-last"><span>{{localize "OLATTACK.Eco.Last"}}</span> <span class="ol-last-chip kind-{{acciones.ultimo.kind}}">{{acciones.ultimo.name}} · <b>{{acciones.ultimo.total}}</b></span></div>
+  {{/if}}
+
   {{#if showDeath}}{{#if death.visible}}
   <div class="ol-deathsave" data-tooltip="{{localize 'OLATTACK.Scene.DeathTooltip' successes=death.successes failures=death.failures}}">
     <span class="ol-death-track">{{#each death.successDots}}<i class="ol-death-dot success {{#if filled}}filled{{/if}}"></i>{{/each}}</span>
@@ -50,7 +68,7 @@
   {{#if showSpellSlots}}{{#if spellSlots.length}}
   <div class="ol-chips ol-scene-chips" aria-label="{{localize 'OLATTACK.Main.Slots'}}">
     <span class="ol-chips-label"><i class="fa-solid fa-hexagon-nodes"></i></span>
-    {{#each spellSlots}}<span class="ol-chip {{#if depleted}}depleted{{/if}}" data-tooltip="{{label}}">{{shortLabel}} <b>{{value}}</b>/{{max}}</span>{{/each}}
+    {{#each spellSlots}}<span class="ol-slot-pipchip {{#if depleted}}depleted{{/if}}" data-tooltip="{{label}} · {{value}}/{{max}}">{{shortLabel}} <span class="ol-pips" aria-label="{{value}}/{{max}}">{{#each pips}}<i class="{{#if on}}on{{/if}}"></i>{{/each}}</span></span>{{/each}}
   </div>
   {{/if}}{{/if}}
 

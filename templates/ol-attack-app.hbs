@@ -15,6 +15,7 @@
         <button type="button" class="ol-tool" data-action="short-rest" data-tooltip="{{localize 'OLATTACK.Main.ShortRest'}}" aria-label="{{localize 'OLATTACK.Main.ShortRest'}}"><i class="fa-solid fa-mug-hot"></i></button>
         <button type="button" class="ol-tool" data-action="long-rest" data-tooltip="{{localize 'OLATTACK.Main.LongRest'}}" aria-label="{{localize 'OLATTACK.Main.LongRest'}}"><i class="fa-solid fa-moon"></i></button>
         <button type="button" class="ol-tool" data-action="scene-monitor" data-tooltip="{{#if isGM}}{{localize 'OLATTACK.Main.SceneMonitor'}}{{else}}{{localize 'OLATTACK.Main.CombatMonitor'}}{{/if}}" aria-label="{{localize 'OLATTACK.Main.SceneMonitor'}}"><i class="fa-solid fa-table-columns"></i></button>
+        {{#if canConfigList}}<button type="button" class="ol-tool {{#if vinculo}}is-on{{/if}}" data-action="vinculo" data-tooltip="{{#if vinculo}}{{localize 'OLATTACK.Link.LinkedWith' name=vinculo.name}}{{else}}{{localize 'OLATTACK.Link.Title'}}{{/if}}" aria-label="{{localize 'OLATTACK.Link.Title'}}"><i class="fa-solid fa-link"></i></button>{{/if}}
         {{#if isGM}}<button type="button" class="ol-tool ol-action-profiles" data-tooltip="{{localize 'OLATTACK.Main.Profiles'}}" aria-label="{{localize 'OLATTACK.Main.Profiles'}}"><i class="fa-solid fa-sliders"></i></button>{{/if}}
         {{#if canConfigList}}<button type="button" class="ol-tool ol-gear" data-tooltip="{{localize 'OLATTACK.Main.ConfigList'}}" aria-label="{{localize 'OLATTACK.Main.ConfigList'}}"><i class="fa-solid fa-gear"></i></button>{{/if}}
       </nav>

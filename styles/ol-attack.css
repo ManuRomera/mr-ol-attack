@@ -784,3 +784,102 @@ body.ol-sin-movimiento :is(.ol-window, .ol-chat, .ol-hovercard) { transition: no
 .ol-save-row.is-success .ol-save-badge { color: var(--ol-good); border-color: var(--ol-good); }
 .ol-save-row.is-fail .ol-save-badge { color: var(--ol-bad); border-color: var(--ol-bad); }
 .ol-save-notices { grid-column: 1 / -1; font-size: .82em; color: var(--ol-muted); }
+
+/* ====== Panel rápido (tirar desde la ficha) ====== */
+.ol-quick .ol-quick-form { display: flex; flex-direction: column; gap: .6em; padding: .7em .8em .2em; }
+.ol-quick .ol-quick-head { display: flex; align-items: center; gap: .6em; }
+.ol-quick .ol-quick-head img { width: 42px; height: 42px; flex: none; border: 1px solid var(--ol-line); border-radius: var(--ol-radius-sm); object-fit: cover; }
+.ol-quick .ol-quick-ident { display: flex; flex-direction: column; min-width: 0; }
+.ol-quick .ol-quick-ident b { font-size: 1.05em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ol-quick .ol-quick-ident small { color: var(--ol-muted); }
+.ol-quick .ol-quick-extra, .ol-quick .ol-quick-extra-rasgo-campos { display: none; grid-template-columns: 1fr 1fr; gap: .4em; }
+.ol-quick .ol-quick-extra.is-on, .ol-quick .ol-quick-extra-rasgo.is-on .ol-quick-extra-rasgo-campos { display: grid; }
+.ol-quick .ol-quick-roll { margin: 0 -.8em; }
+.ol-quick .ol-quick-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .4em; padding-bottom: .5em; }
+.ol-quick .ol-quick-foot .ol-nota { margin: 0 0 0 auto; }
+
+/* ====== Monitores de escena con los colores de D&D5e (claro y oscuro) ======
+   Pergamino, granate y dorado de la hoja de dnd5e. Solo cambia el valor de los tokens, así que
+   todo lo que ya pinta el monitor (libro de daño, tarjetas, barra de combate) los hereda. */
+.application.ol-window.ol-scene-tracker {
+  --ol-bg: #f1ebe8;
+  --ol-surface: #f8f4f1;
+  --ol-raised: #fffdfb;
+  --ol-sunken: #e6ddd6;
+  --ol-line: #c9bfae;
+  --ol-line-soft: #ddd3c8;
+  --ol-text: #2a1d1d;
+  --ol-muted: #4b4a44;
+  --ol-faint: #7a7368;
+  --ol-accent: #741b2b;
+  --ol-accent-strong: #741b2b;
+  --ol-accent-ink: #f8f4f1;
+  --ol-accent-soft: color-mix(in srgb, #741b2b 12%, transparent);
+  --ol-good: #2f6b2f;
+  --ol-bad: #8b1a1a;
+  --ol-warn: #9a6400;
+  --ol-info: #2f5d8a;
+  --ol-magic: #6b3fa0;
+  --ol-ring: 0 0 0 2px color-mix(in srgb, #741b2b 55%, transparent);
+  --ol-shadow: 0 8px 26px rgba(40, 20, 10, .35);
+  --ol-veil: 248, 244, 241;
+  --ol-name-shadow: none;
+  color-scheme: light;
+}
+.application.ol-window.ol-scene-tracker.theme-dark,
+body.theme-dark .application.ol-window.ol-scene-tracker:not(.theme-light) {
+  --ol-bg: #1b1715;
+  --ol-surface: #24201c;
+  --ol-raised: #2e2924;
+  --ol-sunken: #120f0d;
+  --ol-line: #4a4038;
+  --ol-line-soft: #352e28;
+  --ol-text: #efe6dc;
+  --ol-muted: #b8ab9c;
+  --ol-faint: #8a7e70;
+  --ol-accent: #c9a96e;
+  --ol-accent-strong: #e3ce9e;
+  --ol-accent-ink: #1b1306;
+  --ol-accent-soft: color-mix(in srgb, #c9a96e 16%, transparent);
+  --ol-good: #6fbf7a;
+  --ol-bad: #e0605a;
+  --ol-warn: #e3a53a;
+  --ol-info: #7fa6e0;
+  --ol-magic: #cfa8ff;
+  --ol-ring: 0 0 0 2px color-mix(in srgb, #e3ce9e 60%, transparent);
+  --ol-shadow: 0 8px 26px rgba(0, 0, 0, .5);
+  --ol-veil: 14, 12, 10;
+  --ol-name-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+  color-scheme: dark;
+}
+.application.ol-window.ol-scene-tracker .window-header { background: #44191a; border-bottom-color: #2a0f10; }
+.application.ol-window.ol-scene-tracker .window-title,
+.application.ol-window.ol-scene-tracker .window-header .header-control,
+.application.ol-window.ol-scene-tracker .window-header .window-icon { color: #e3ce9e; }
+.ol-scene-tracker .ol-scene-bg::after { background: linear-gradient(90deg, rgba(var(--ol-veil), var(--ol-card-overlay-opacity, .6)), rgba(var(--ol-veil), calc(var(--ol-card-overlay-opacity, .6) * .55))); }
+.ol-scene-tracker .ol-scene-name { text-shadow: var(--ol-name-shadow); }
+.ol-scene-tracker .ol-quicktag.tone-magic { color: var(--ol-magic); border-color: color-mix(in srgb, var(--ol-magic) 55%, var(--ol-line)); }
+
+/* Tarjeta en combate: acciones, ataques rápidos, último resultado, distancia y espacios */
+.ol-eco { display: flex; flex-wrap: wrap; gap: .25em; }
+.ol-window .ol-eco-btn { flex: 1 1 auto; padding: .15em .5em; font-size: .78em; font-weight: 600; line-height: 1.5; color: var(--ol-accent-ink); background: var(--ol-accent); border: 1px solid var(--ol-accent); border-radius: var(--ol-radius-sm); cursor: pointer; }
+.ol-window .ol-eco-btn.is-used { color: var(--ol-faint); background: transparent; border-color: var(--ol-line); text-decoration: line-through; }
+.ol-window .ol-eco-btn:disabled { cursor: default; }
+.ol-window .ol-eco-btn:not(:disabled):hover { box-shadow: var(--ol-ring); }
+.ol-window .ol-eco-move { flex: 1 1 6.5em; }
+.ol-qa-list { display: flex; flex-wrap: wrap; gap: .25em; }
+.ol-window .ol-qa { display: inline-flex; align-items: center; gap: .3em; max-width: 100%; padding: .1em .5em .1em .15em; font-size: .78em; color: var(--ol-text); background: var(--ol-raised); border: 1px solid var(--ol-line); border-radius: var(--ol-radius-sm); cursor: grab; }
+.ol-window .ol-qa:hover { border-color: var(--ol-accent); }
+.ol-qa img { width: 1.5em; height: 1.5em; flex: none; object-fit: cover; border: 0; border-radius: .25em; }
+.ol-last { font-size: .8em; color: var(--ol-muted); }
+.ol-last-chip { padding: .05em .5em; font-weight: 600; border-radius: .3em; color: var(--ol-text); background: var(--ol-sunken); }
+.ol-last-chip.kind-damage { color: var(--ol-bad); background: color-mix(in srgb, var(--ol-bad) 14%, transparent); }
+.ol-last-chip.kind-heal { color: var(--ol-good); background: color-mix(in srgb, var(--ol-good) 16%, transparent); }
+.ol-dist { font-size: .75em; color: var(--ol-muted); }
+.ol-dist.is-adjacent { font-weight: 600; color: var(--ol-good); }
+.ol-slot-pipchip { display: inline-flex; align-items: center; gap: .3em; font-size: .78em; font-weight: 600; color: var(--ol-muted); }
+.ol-slot-pipchip.depleted { opacity: .6; }
+.ol-pips { display: inline-flex; gap: .15em; }
+.ol-pips i { width: .6em; height: .6em; border: 1px solid var(--ol-faint); border-radius: .15em; }
+.ol-pips i.on { background: var(--ol-accent); border-color: var(--ol-accent); }
+.ol-window .ol-tool.is-on { color: var(--ol-accent-ink); background: var(--ol-accent); border-color: var(--ol-accent); }

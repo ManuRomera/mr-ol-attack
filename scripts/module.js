@@ -6,6 +6,9 @@ import { registrarRetratos } from "./lib/retrato.js";
 import { migrarFlagsAntiguos } from "./lib/flags.js";
 import { registerSocket } from "./socket/socket.js";
 import { registerSheetButtons } from "./ui/sheet-buttons.js";
+import { registrarRutaFicha } from "./ui/panel-rapido.js";
+import { registrarAcciones } from "./lib/acciones.js";
+import { registrarVinculo } from "./lib/vinculo.js";
 import { registerChatHandlers } from "./chat/chat-handlers.js";
 import { registerDamageLedger } from "./lib/damage-ledger.js";
 import { installHotbarMacros } from "./lib/hotbar-macros.js";
@@ -16,6 +19,7 @@ Hooks.once("init", () => {
   registrarAccesibilidad();
   loadTemplates([
     `modules/${MODULE_ID}/templates/ol-attack-app.hbs`,
+    `modules/${MODULE_ID}/templates/panel-rapido.hbs`,
     `modules/${MODULE_ID}/templates/scene-tracker-app.hbs`,
     `modules/${MODULE_ID}/templates/scene-tracker-player-app.hbs`,
     `modules/${MODULE_ID}/templates/partials/scene-card.hbs`
@@ -30,6 +34,9 @@ Hooks.once("ready", () => {
   registerDamageLedger();
   registerChatHandlers();
   registerSheetButtons();
+  registrarRutaFicha();
+  registrarAcciones();
+  registrarVinculo();
   registrarRetratos();
   installHotbarMacros();
   migrarFlagsAntiguos();

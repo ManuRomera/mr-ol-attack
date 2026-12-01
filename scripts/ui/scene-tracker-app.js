@@ -1,3 +1,4 @@
+import { engancharTarjetas } from "./panel-rapido.js";
 import { MODULE_ID, SETTING_SCENE_TRACKER_WINDOW_STATE, SETTING_PLAYER_SCENE_PUBLIC_STATE, SOCKET_NS } from "../shared/constants.js";
 import { OLApp } from "./base-app.js";
 import { olConfirm, olNumber } from "./dialogs.js";
@@ -491,13 +492,13 @@ export class OLSceneTrackerApp extends OLApp {
     return this._getEffectiveVisibleIds(tokens);
   }
 
-  _row(token, extra) {
+  _row(token, extra, opts = {}) {
     const visuals = this._getVisualSettings();
     return buildRow(token, {
       ...extra,
       opacity: this._getPerTokenOpacity(token.id, visuals),
       imageChoice: this._getPerTokenImageChoice(token.id)
-    }, { visuals });
+    }, { visuals, ...opts });
   }
 
   _getOverviewRows(tokens = this._getSceneTokens()) {
@@ -524,7 +525,8 @@ export class OLSceneTrackerApp extends OLApp {
     const combatantByTokenId = new Map(Array.from(combat?.combatants || []).map((c) => [String(c.tokenId), c]));
     const turnOrder = new Map(Array.from(combat?.turns || []).map((c, idx) => [String(c.tokenId), idx]));
     const activeTokenId = String(combat?.combatant?.tokenId || "");
-    const targetedTokenId = String(Array.from(game.user?.targets || [])[0]?.id || "");
+    const targetToken = Array.from(game.user?.targets || [])[0] || null;
+    const targetedTokenId = String(targetToken?.id || "");
 
     const rows = selectedIds
       .map((tokenId) => {
@@ -539,8 +541,10 @@ export class OLSceneTrackerApp extends OLApp {
           selectionVisible: visibleIds.has(String(tokenId)),
           selectionCombat: true,
           isGmHandled: this.gmHandledTokenId === String(tokenId),
-          targetedTokenId
-        });
+          targetedTokenId,
+          targetToken,
+          combatant: combat?.started ? combatant : null
+        }, { withSlots: true, withCombatTools: true });
       })
       .filter(Boolean);
 
@@ -654,6 +658,7 @@ export class OLSceneTrackerApp extends OLApp {
 
   // ---------- Interacciones ----------
   activateListeners(html) {
+    engancharTarjetas(html[0]);
     html.on("click", '[data-action="refresh"]', (ev) => { ev.preventDefault(); this.render(); });
 
     html.on("click", '[data-action="set-mode"]', (ev) => {
@@ -931,7 +936,8 @@ export class OLSceneTrackerApp extends OLApp {
     const refresh = () => this._queueRefresh();
     const on = (hook, fn = refresh) => this._hookIds.push([hook, Hooks.on(hook, fn)]);
     on("updateActor", (actor, changes) => { if (actorChangeMatters(changes)) refresh(); });
-    on("updateToken", (doc, changes) => { if (tokenChangeMatters(changes)) refresh(); });
+    // La posición solo importa para la distancia al objetivo: sin objetivo no se repinta.
+    on("updateToken", (doc, changes) => { if (tokenChangeMatters(changes) || ((("x" in changes) || ("y" in changes)) && game.user?.targets?.size)) refresh(); });
     on("targetToken", (user) => { if (user?.id === game.user?.id) refresh(); });
     [
       "updateItem", "createItem", "deleteItem",
