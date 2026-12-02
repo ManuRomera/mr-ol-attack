@@ -162,7 +162,8 @@ export class PanelRapido extends OLApp {
   static PARTS = { main: { template: "modules/mr-ol-attack/templates/panel-rapido.hbs" } };
 
   static async abrir({ actor, item, isMagic, token }) {
-    const id = `ol-quick-${actor.id}-${item.id}`;
+    // uuid y no id: los tokens no vinculados (p. ej. tres goblins) comparten el id del actor.
+    const id = `ol-quick-${item.uuid.replace(/[^\w-]/g, "-")}`;
     const previa = foundry.applications.instances.get(id);
     if (previa?.rendered) return previa.render({ force: true });
     // Una ventana que aún se está cerrando (p. ej. tras tirar) no se reutiliza.

@@ -1,5 +1,13 @@
 # Cambios
 
+## 0.3.2
+
+- **PNJ repetidos:** con dos monstruos iguales en escena (p. ej. dos goblins sin vincular), el panel rápido del segundo reutilizaba el del primero. Ahora cada token abre su propio panel y tira a su nombre.
+
+---
+
+- **Duplicate NPCs:** with two identical monsters on the scene (e.g. two unlinked goblins), the second one's quick panel reused the first one's. Each token now opens its own panel and rolls under its own name.
+
 ## 0.3.1
 
 - **Monitor flotante en combate:** la ventana desaparece y solo flotan, como cristal translúcido (estilo «liquid glass»), la barra de control, el daño pendiente y las tarjetas. Se ve la escena detrás y el tamaño se ajusta solo al contenido, sin pasarse de la pantalla.
