@@ -2,7 +2,7 @@
   {{#if hasPortraitBackground}}<div class="ol-scene-bg" aria-hidden="true">{{#if bgMediaIsVideo}}<video src="{{bgMedia}}" autoplay muted loop playsinline></video>{{else}}<img src="{{bgMedia}}" alt="">{{/if}}</div>{{/if}}
 
   <div class="ol-scene-top">
-    {{#if showAvatar}}<img class="ol-scene-avatar" src="{{img}}" {{#if retratoId}}data-retrato="{{retratoId}}"{{/if}} alt="">{{/if}}
+    {{#if showAvatar}}<img class="ol-scene-avatar" src="{{img}}" {{#unless bgMediaIsVideo}}{{#if bgMedia}}data-alt="{{bgMedia}}"{{/if}}{{/unless}} {{#if retratoId}}data-retrato="{{retratoId}}"{{/if}} alt="">{{/if}}
     <div class="ol-scene-ident">
       <div class="ol-scene-name">{{tokenName}}</div>
       <div class="ol-scene-sub">

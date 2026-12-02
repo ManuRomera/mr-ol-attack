@@ -162,7 +162,7 @@ export class OLSceneTrackerPlayerApp extends OLApp {
       ev.preventDefault();
       ev.stopPropagation();
       const token = this._getTokenById(String(ev.currentTarget.dataset.tokenId || ""));
-      if (token?.actor && isOwnedByCurrentUser(token.actor)) game.olAttack?.open?.({ actor: token.actor, token });
+      if (token?.actor && isOwnedByCurrentUser(token.actor)) token.actor.sheet?.render(true);
     });
 
     html.on("contextmenu", ".ol-scene-card[data-token-id]", async (ev) => {

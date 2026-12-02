@@ -2,7 +2,7 @@
   "id": "mr-ol-attack",
   "title": "MR- OL Attack (D&D5e v13)",
   "description": "Fork de OL Attack: ataque, daño y rasgos para D&D5e con reglas caseras, ahora también desde la ficha (panel rápido), economía de acciones en el monitor de escena, Furia persistente y fichas vinculadas que comparten espacios y consumibles. Se instala junto al OL Attack original para poder volver atrás. · Fork of OL Attack: house-rule attacks for D&D5e from the sheet, action economy, persistent Rage and linked sheets.",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "authors": [
     {
       "name": "Manu Romera",

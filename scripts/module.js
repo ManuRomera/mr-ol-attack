@@ -49,6 +49,8 @@ Hooks.once("ready", () => {
   installHotbarMacros();
   importarAjustesDeOlAttack();
 
+  if (game.user?.isGM) registrarMonitorAutomatico();
+
   if (!game.user?.isGM) {
     const recibir = () => {
       try {
@@ -63,3 +65,17 @@ Hooks.once("ready", () => {
 
   console.log(`[${MODULE_ID}] Ready. Socket: ${SOCKET_NS}`);
 });
+
+/**
+ * El monitor de combate se abre solo (máster) al empezar un encuentro en esta escena, y al entrar
+ * si ya hay uno en marcha; los jugadores lo reciben del máster. Al terminar vuelve a «General».
+ */
+function registrarMonitorAutomatico() {
+  const enEscena = (combat) => {
+    const s = combat?.scene?.id ?? combat?._source?.scene;
+    return s ? s === canvas?.scene?.id : combat?.combatants?.some((c) => c.sceneId === canvas?.scene?.id);
+  };
+  const abrir = () => game.olAttack?.openSceneTracker?.({ displayMode: "combat" });
+  Hooks.on("combatStart", (combat) => { if (enEscena(combat)) abrir(); });
+  if (game.combats?.some((c) => c.started && enEscena(c))) abrir();
+}

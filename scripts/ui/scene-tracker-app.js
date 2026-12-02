@@ -474,10 +474,21 @@ export class OLSceneTrackerApp extends OLApp {
     return canvas?.tokens?.get?.(sid) || canvas?.tokens?.placeables?.find?.((tk) => String(tk.id) === sid) || null;
   }
 
+  /**
+   * El encuentro de Foundry de esta escena. En V13 un encuentro puede no estar ligado a una escena:
+   * entonces cuenta si sus combatientes están aquí (o, vacío, si es el activo). Se prefiere el
+   * que ya ha empezado.
+   */
   _getSceneCombat() {
     const sceneId = canvas?.scene?.id;
     if (!sceneId) return null;
-    return game.combats?.find?.((c) => String(c.scene?.id || c.scene) === String(sceneId)) || null;
+    const deEscena = (c) => {
+      const s = c.scene?.id ?? c._source?.scene;
+      if (s) return String(s) === String(sceneId);
+      return c.combatants.size ? c.combatants.some((x) => String(x.sceneId) === String(sceneId)) : !!c.active;
+    };
+    const lista = Array.from(game.combats ?? []).filter(deEscena);
+    return lista.find((c) => c.started && c.active) ?? lista.find((c) => c.started) ?? lista.find((c) => c.active) ?? lista[0] ?? null;
   }
 
   _getEffectiveVisibleIds(tokens = this._getSceneTokens()) {
@@ -486,10 +497,17 @@ export class OLSceneTrackerApp extends OLApp {
     return tokenIds.filter((id) => this.visibleTokenIds.includes(id));
   }
 
+  /**
+   * Quién sale en combate: lo que eligió el máster (o, sin elegir, todo lo visible de la escena)
+   * más cualquiera que esté en el encuentro de Foundry, aunque se añadiera desde allí.
+   */
   _getEffectiveCombatIds(tokens = this._getSceneTokens()) {
     const tokenIds = tokens.map((tk) => String(tk.id));
-    if (this.combatTokenIds.length) return tokenIds.filter((id) => this.combatTokenIds.includes(id));
-    return this._getEffectiveVisibleIds(tokens);
+    const elegidos = this.combatTokenIds.length
+      ? tokenIds.filter((id) => this.combatTokenIds.includes(id))
+      : this._getEffectiveVisibleIds(tokens);
+    const enEncuentro = new Set(Array.from(this._getSceneCombat()?.combatants ?? []).map((c) => String(c.tokenId)));
+    return tokenIds.filter((id) => elegidos.includes(id) || enEncuentro.has(id));
   }
 
   _row(token, extra, opts = {}) {
@@ -683,16 +701,12 @@ export class OLSceneTrackerApp extends OLApp {
       this.render();
     });
 
-    html.on("click", '[data-action="configure-combat"]', async (ev) => {
-      ev.preventDefault();
-      await this._openSelectionConfig();
-      this.displayMode = "combat";
-      this._persistState();
-      this.render();
-    });
+    html.on("click", '[data-action="configure-combat"]', async (ev) => { ev.preventDefault(); await this._configureCombat(); });
+    html.on("click", '[data-action="combat-options"]', (ev) => { ev.preventDefault(); ev.stopPropagation(); this._openCombatOptions(ev); });
 
     html.on("click", '[data-action="start-combat"]', async (ev) => { ev.preventDefault(); await this._startCombat(); });
     html.on("click", '[data-action="end-combat"]', async (ev) => { ev.preventDefault(); await this._endCombat(); });
+    html.on("click", '[data-action="reset-combat"]', async (ev) => { ev.preventDefault(); await this._resetCombat(); });
 
     const turn = (dir) => async (ev) => {
       ev.preventDefault();
@@ -746,7 +760,7 @@ export class OLSceneTrackerApp extends OLApp {
       ev.preventDefault();
       ev.stopPropagation();
       const token = this._getTokenById(String(ev.currentTarget.dataset.tokenId || ""));
-      if (token?.actor) game.olAttack?.open?.({ actor: token.actor, token });
+      if (token?.actor) token.actor.sheet?.render(true);
     });
 
     html.on("contextmenu", ".ol-scene-card[data-token-id]", async (ev) => {
@@ -798,7 +812,8 @@ export class OLSceneTrackerApp extends OLApp {
         { label: t("OLATTACK.Ctx.ApplyStatus"), action: () => openStatusPicker({ actor: token.actor, token, mode: "apply", title: t("OLATTACK.Status.ApplyTitle", { name }) }) },
         { label: t("OLATTACK.Ctx.RemoveStatus"), action: () => openStatusPicker({ actor: token.actor, token, mode: "remove", title: t("OLATTACK.Status.RemoveTitle", { name }) }) },
         { type: "separator" },
-        { label: t("OLATTACK.Ctx.OpenAttack"), action: () => game.olAttack?.open?.({ actor: token.actor, token }) }
+        { label: t("OLATTACK.Ctx.OpenSheet"), action: () => token.actor.sheet?.render(true) },
+        { label: t("OLATTACK.Sheet.Settings"), action: () => game.olAttack?.open?.({ actor: token.actor, token }) }
       ]
     });
   }
@@ -830,47 +845,42 @@ export class OLSceneTrackerApp extends OLApp {
     return game.combats?.get?.(combat.id) || combat;
   }
 
-  async _syncCombatParticipants() {
-    const tokens = this._getSceneTokens();
-    const selectedIds = this._getEffectiveCombatIds(tokens);
-    if (!selectedIds.length) {
-      ui.notifications?.warn?.(t("OLATTACK.Scene.NoParticipants"));
-      return null;
-    }
-
+  /**
+   * Mete en el encuentro de Foundry los tokens indicados que aún no están. Nunca saca a nadie:
+   * quitar combatientes se hace desde Encuentros de Foundry o eligiendo participantes.
+   */
+  async _ensureCombatants(tokenIds) {
     const combat = await this._getOrCreateSceneCombat();
     if (!combat) return null;
-
-    const tokenMap = new Map(tokens.map((tk) => [String(tk.id), tk]));
-    const existingByToken = new Map(Array.from(combat.combatants || []).map((c) => [String(c.tokenId), c]));
-    const toRemove = Array.from(combat.combatants || [])
-      .filter((c) => !selectedIds.includes(String(c.tokenId)))
-      .map((c) => c.id)
-      .filter(Boolean);
-    const toAdd = selectedIds
-      .filter((tokenId) => !existingByToken.has(String(tokenId)))
+    const tokenMap = new Map(this._getSceneTokens().map((tk) => [String(tk.id), tk]));
+    const ya = new Set(Array.from(combat.combatants || []).map((c) => String(c.tokenId)));
+    const toAdd = tokenIds
+      .filter((id) => !ya.has(String(id)) && tokenMap.has(String(id)))
       .map((tokenId) => {
         const token = tokenMap.get(String(tokenId));
-        return { tokenId, actorId: token?.actor?.id, hidden: !!token?.document?.hidden };
+        return { tokenId, sceneId: canvas.scene.id, actorId: token.actor?.id, hidden: !!token.document?.hidden };
       });
-
-    if (toRemove.length) await combat.deleteEmbeddedDocuments("Combatant", toRemove);
     if (toAdd.length) await combat.createEmbeddedDocuments("Combatant", toAdd);
     return game.combats?.get?.(combat.id) || combat;
   }
 
+  /** Elegir participantes sí sincroniza del todo: entra lo elegido y sale lo que se desmarcó. */
+  async _syncCombatParticipants() {
+    const ids = this.combatTokenIds.length ? this._getSceneTokens().map((tk) => String(tk.id)).filter((id) => this.combatTokenIds.includes(id)) : this._getEffectiveVisibleIds();
+    const combat = await this._ensureCombatants(ids);
+    if (!combat) return null;
+    const fuera = Array.from(combat.combatants || []).filter((c) => !ids.includes(String(c.tokenId))).map((c) => c.id);
+    if (fuera.length) await combat.deleteEmbeddedDocuments("Combatant", fuera);
+    return combat;
+  }
+
   async _startCombat() {
-    if (!this.combatTokenIds.length) {
-      const configured = await this._openSelectionConfig();
-      if (!configured) return;
-    }
-    if (!this.combatTokenIds.length) {
-      ui.notifications?.warn?.(t("OLATTACK.Scene.PickBeforeStart"));
-      return;
-    }
-    const combat = await this._syncCombatParticipants();
+    const ids = this._getEffectiveCombatIds();
+    if (!ids.length) return ui.notifications?.warn?.(t("OLATTACK.Scene.NoParticipants"));
+    const combat = await this._ensureCombatants(ids);
     if (!combat) return;
-    if (safeNum(combat.round, 0) <= 0) await combat.startCombat();
+    if (!combat.active) await combat.activate();
+    if (!combat.started) await combat.startCombat();
     this.displayMode = "combat";
     this._persistState();
     this.render();
@@ -879,50 +889,73 @@ export class OLSceneTrackerApp extends OLApp {
   async _endCombat() {
     const combat = this._getSceneCombat();
     if (!combat) return ui.notifications?.warn?.(t("OLATTACK.Scene.NoCombat"));
-    try {
-      if (typeof combat.endCombat === "function") await combat.endCombat();
-      else await combat.delete();
-    } catch {
-      try { await combat.delete(); } catch {}
-    }
+    // endCombat pide confirmación; si se cancela, el encuentro sigue y el monitor también.
+    await (typeof combat.endCombat === "function" ? combat.endCombat() : combat.delete());
+    if (game.combats.get(combat.id)) return;
     this.displayMode = "overview";
     this._persistState();
     this.render();
   }
 
-  async _rollInitiativeForSelection(scope = "all", singleTokenId = null) {
-    if (scope === "one" && singleTokenId && !this.combatTokenIds.length) this.combatTokenIds = [String(singleTokenId)];
-    if (!this.combatTokenIds.length && scope !== "one") {
-      const configured = await this._openSelectionConfig();
-      if (!configured) return;
-    }
-    if (!this.combatTokenIds.length && scope !== "one") {
-      ui.notifications?.warn?.(t("OLATTACK.Scene.PickBeforeInit"));
-      return;
-    }
-    const combat = await this._syncCombatParticipants();
-    if (!combat) return;
+  /** Reiniciar: borra iniciativas, vuelve a la ronda 0 y repone las acciones. Mismos participantes. */
+  async _resetCombat() {
+    const combat = this._getSceneCombat();
+    if (!combat) return ui.notifications?.warn?.(t("OLATTACK.Scene.NoCombat"));
+    const ok = await olConfirm({ title: t("OLATTACK.Scene.Reset"), content: `<p>${t("OLATTACK.Scene.ResetAsk")}</p>`, danger: true });
+    if (!ok) return;
+    await combat.updateEmbeddedDocuments("Combatant", combat.combatants.map((c) => ({ _id: c.id, initiative: null, [`flags.${MODULE_ID}.-=acciones`]: null })));
+    await combat.update({ round: 0, turn: null });
+    this.render();
+  }
 
+  /**
+   * Iniciativa. "all"/"npc": a quien aún no la tiene (como «Tirar todos» de Foundry); con
+   * `repetir`, a todos. "one": solo ese token, sin tocar a los demás.
+   */
+  async _rollInitiativeForSelection(scope = "all", singleTokenId = null, { repetir = false } = {}) {
     const tokens = this._getSceneTokens();
     const tokenMap = new Map(tokens.map((tk) => [String(tk.id), tk]));
-    let tokenIds = this._getEffectiveCombatIds(tokens);
+    let tokenIds = scope === "one" && singleTokenId ? [String(singleTokenId)] : this._getEffectiveCombatIds(tokens);
     if (scope === "npc") tokenIds = tokenIds.filter((id) => !tokenMap.get(String(id))?.actor?.hasPlayerOwner);
-    if (scope === "one" && singleTokenId) tokenIds = [String(singleTokenId)];
-    if (!tokenIds.length) {
-      ui.notifications?.warn?.(t("OLATTACK.Scene.NoValidParticipants"));
-      return;
-    }
+    if (!tokenIds.length) return ui.notifications?.warn?.(t("OLATTACK.Scene.NoValidParticipants"));
 
+    const combat = await this._ensureCombatants(tokenIds);
+    if (!combat) return;
     const combatantIds = Array.from(combat.combatants || [])
-      .filter((c) => tokenIds.includes(String(c.tokenId)))
-      .map((c) => c.id)
-      .filter(Boolean);
-    if (!combatantIds.length) {
-      ui.notifications?.warn?.(t("OLATTACK.Scene.NoCombatantsFound"));
-      return;
-    }
+      .filter((c) => tokenIds.includes(String(c.tokenId)) && (repetir || scope === "one" || c.initiative == null))
+      .map((c) => c.id);
+    if (combatantIds.length) await combat.rollInitiative(combatantIds);
+    this.displayMode = "combat";
+    this._persistState();
+    this.render();
+  }
 
-    await combat.rollInitiative(combatantIds);
+  /** Opciones del combate con su nombre (en el monitor flotante los botones son solo iconos). */
+  _openCombatOptions(ev) {
+    const combat = this._getSceneCombat();
+    const r = ev.currentTarget.getBoundingClientRect();
+    const op = (label, action, icon, danger = false) => ({ label, action, icon, danger });
+    openOlContextMenu({
+      x: r.left, y: r.bottom + 4,
+      title: t("OLATTACK.Scene.Options"),
+      items: [
+        op(t("OLATTACK.Scene.Participants"), () => this._configureCombat(), "fa-solid fa-users"),
+        ...(combat?.started ? [] : [op(t("OLATTACK.Scene.Start"), () => this._startCombat(), "fa-solid fa-play")]),
+        { type: "separator" },
+        op(t("OLATTACK.Scene.InitAll"), () => this._rollInitiativeForSelection("all"), "fa-solid fa-dice-d20"),
+        op(t("OLATTACK.Scene.InitNpc"), () => this._rollInitiativeForSelection("npc"), "fa-solid fa-dice-d20"),
+        op(t("OLATTACK.Scene.Reroll"), () => this._rollInitiativeForSelection("all", null, { repetir: true }), "fa-solid fa-rotate"),
+        { type: "separator" },
+        op(t("OLATTACK.Scene.Reset"), () => this._resetCombat(), "fa-solid fa-arrow-rotate-left", true),
+        op(t("OLATTACK.Scene.OpenEncounters"), () => ui.combat?.renderPopout?.() ?? ui.sidebar?.changeTab?.("combat", "primary"), "fa-solid fa-swords"),
+        op(t("OLATTACK.Scene.End"), () => this._endCombat(), "fa-solid fa-stop", true)
+      ]
+    });
+  }
+
+  async _configureCombat() {
+    const ok = await this._openSelectionConfig();
+    if (ok && this._getSceneCombat()) await this._syncCombatParticipants();
     this.displayMode = "combat";
     this._persistState();
     this.render();
@@ -952,11 +985,19 @@ export class OLSceneTrackerApp extends OLApp {
     // La posición solo importa para la distancia al objetivo: sin objetivo no se repinta.
     on("updateToken", (doc, changes) => { if (tokenChangeMatters(changes) || ((("x" in changes) || ("y" in changes)) && game.user?.targets?.size)) refresh(); });
     on("targetToken", (user) => { if (user?.id === game.user?.id) refresh(); });
+    // Encuentro terminado (desde aquí o desde Encuentros de Foundry): el monitor vuelve a «General».
+    on("deleteCombat", () => {
+      if (this.displayMode === "combat" && !this._getSceneCombat()?.started) {
+        this.displayMode = "overview";
+        this._persistState();
+      }
+      refresh();
+    });
     [
       "updateItem", "createItem", "deleteItem",
       "updateActiveEffect", "createActiveEffect", "deleteActiveEffect",
       "createToken", "deleteToken", "canvasReady", "updateCombat", "combatTurn", "combatRound",
-      "combatStart", "createCombat", "deleteCombat", "createCombatant", "deleteCombatant", "updateCombatant"
+      "combatStart", "createCombat", "createCombatant", "deleteCombatant", "updateCombatant"
     ].forEach((hook) => on(hook));
   }
 

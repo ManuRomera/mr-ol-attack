@@ -1,4 +1,5 @@
 import { MODULE_ID } from "./shared/constants.js";
+import { abrirGestorVinculos } from "./ui/vinculos-master.js";
 import { getActorContext } from "./lib/actor.js";
 import { OLAttackApp } from "./ui/ol-attack-app.js";
 import { OLSceneTrackerApp } from "./ui/scene-tracker-app.js";
@@ -53,6 +54,9 @@ export class OLAttackAPI {
       || null;
   }
 
+  /** Máster: vincular o desvincular dos fichas cualesquiera del mundo. */
+  vincularFichas() { return abrirGestorVinculos(); }
+
   openActionProfileConfig(opts = {}) {
     if (!game.user?.isGM) return ui.notifications.warn("Solo el GM puede configurar perfiles de acción.");
     const app = new ActionProfileConfigApp(opts);
@@ -63,7 +67,7 @@ export class OLAttackAPI {
     if (!game.user?.isGM) {
       let state = opts?.publicState || opts || {};
       if (!state || !Object.keys(state).length) {
-        try { state = game.settings.get('ol-attack', 'playerScenePublicState') || {}; }
+        try { state = game.settings.get(MODULE_ID, 'playerScenePublicState') || {}; }
         catch (_) { state = {}; }
       }
       if (state?.active && String(state.displayMode || '') === 'combat') {
@@ -89,7 +93,7 @@ export class OLAttackAPI {
     if (game.user?.isGM) return null;
     let state = opts?.publicState || opts || {};
     if (!state || !Object.keys(state).length) {
-      try { state = game.settings.get('ol-attack', 'playerScenePublicState') || {}; }
+      try { state = game.settings.get(MODULE_ID, 'playerScenePublicState') || {}; }
       catch (_) { state = {}; }
     }
     if (this._playerSceneTracker) {

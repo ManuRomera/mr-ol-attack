@@ -1,5 +1,25 @@
 # Cambios
 
+## 0.4.0
+
+- **Interruptor en la cabecera de la ficha:** encendido (de serie), los ataques de la ficha abren el panel rápido; apagado, esa ficha tira como dnd5e. Al lado, el botón de **ajustes de OL Attack** (la ventana de antes, ya solo para configurar). El HUD del token también abre los ajustes, y el doble clic en una tarjeta del monitor abre la ficha.
+- **El monitor de combate se abre solo** al empezar un encuentro (desde el monitor o desde Encuentros de Foundry) y vuelve a «General» al terminarlo; los jugadores lo reciben a la vez. Ya no hace falta la macro.
+- **Nadie desaparece del monitor:** salen todos los de la escena (o los que elija el máster) más cualquiera que esté en el encuentro de Foundry. Tirar la iniciativa de uno ya no saca a los demás del combate; «Ini todos» solo tira a quien aún no la tiene.
+- **Reiniciar combate** (borra iniciativas, ronda 0, repone acciones) y menú **⋮ de opciones** con nombre: participantes, iniciativas, repetir iniciativa de todos, reiniciar, abrir Encuentros de Foundry y finalizar.
+- **Caras en las tarjetas de combate:** retrato de cada personaje y enemigo, con el encuadre del módulo, y fondo más visible. Si una imagen no carga se usa la otra del personaje o se oculta.
+- **Macro «OL Vincular fichas» para el máster:** elige dos fichas cualesquiera del mundo (PJ o PNJ) para vincularlas, y quita vínculos desde la misma lista.
+- Corregido: una iniciativa sin tirar aparecía como «0».
+
+---
+
+- **Switch in the sheet header:** on (default), the sheet's attacks open the quick panel; off, that sheet rolls as dnd5e. Next to it, the **OL Attack settings** button (the old window, now only for configuration). The token HUD also opens the settings, and double-clicking a monitor card opens the sheet.
+- **The combat monitor opens on its own** when an encounter starts (from the monitor or from Foundry's Encounters) and returns to "General" when it ends; players get it at the same time. The macro is no longer needed.
+- **Nobody disappears from the monitor:** it shows everyone on the scene (or the GM's pick) plus anyone in the Foundry encounter. Rolling one combatant's initiative no longer removes the others; "Init all" only rolls for those without initiative.
+- **Reset combat** (clears initiative, round 0, refreshes actions) and a labelled **⋮ options menu**: participants, initiative, reroll everyone, reset, open Foundry Encounters and end.
+- **Faces on combat cards:** each character's and enemy's portrait, with the module's framing, and a more visible background. If an image fails to load, the other one is used or it is hidden.
+- **"OL Link sheets" macro for the GM:** pick any two sheets in the world (PC or NPC) to link them, and remove links from the same list.
+- Fixed: an unrolled initiative showed as "0".
+
 ## 0.3.2
 
 - **PNJ repetidos:** con dos monstruos iguales en escena (p. ej. dos goblins sin vincular), el panel rápido del segundo reutilizaba el del primero. Ahora cada token abre su propio panel y tira a su nombre.

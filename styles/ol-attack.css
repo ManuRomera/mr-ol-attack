@@ -959,8 +959,10 @@ body.theme-dark .application.ol-window.ol-flotante:not(.theme-light) {
 .ol-flotante .ol-scene-card.is-pc { box-shadow: var(--ol-glass-sombra), var(--ol-glass-brillo), inset 3px 0 0 var(--ol-info); }
 .ol-flotante .ol-scene-card.is-active-turn { border-color: var(--ol-accent); box-shadow: 0 0 0 2px var(--ol-accent), var(--ol-glass-sombra), var(--ol-glass-brillo); }
 .ol-flotante .ol-scene-card.is-targeted { box-shadow: 0 0 0 2px var(--ol-bad), var(--ol-glass-sombra), var(--ol-glass-brillo); }
-.ol-flotante .ol-scene-bg :is(img, video) { opacity: calc(var(--ol-card-bg-opacity, .4) * .6); }
-.ol-flotante .ol-scene-bg::after { background: linear-gradient(90deg, rgba(var(--ol-veil), .72), rgba(var(--ol-veil), .45)); }
+.ol-flotante .ol-scene-bg :is(img, video) { opacity: max(var(--ol-card-bg-opacity, .4), .5); }
+.ol-flotante .ol-scene-bg::after { background: linear-gradient(90deg, rgba(var(--ol-veil), .7), rgba(var(--ol-veil), .2)); }
+.ol-flotante .ol-scene-avatar { width: 2.5em; height: 2.5em; border-radius: .5em; border-color: var(--ol-glass-borde, var(--ol-line)); box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+.ol-flotante .ol-scene-card.is-active-turn .ol-scene-avatar { outline: 2px solid var(--ol-accent); outline-offset: 1px; }
 .ol-flotante .ol-scene-hp .ol-hpbar { height: 1.25em; }
 .ol-flotante .ol-eco { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .2em; }
 .ol-flotante .ol-eco-btn { padding: .1em .15em; font-size: .68em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1022,3 +1024,12 @@ body.theme-dark .application.ol-window.ol-flotante:not(.theme-light) {
 .ol-flotante .ol-qa-list { gap: .15em; }
 .ol-flotante .ol-qa { padding: .08em; }
 .ol-flotante .ol-qa img { width: 1.55em; height: 1.55em; }
+
+/* Cabecera de la ficha: interruptor de OL (dorado encendido, apagado tenue) y ajustes. */
+.window-header .ol-attack-toggle:not(.is-off) { color: var(--dnd5e-color-gold, #c9a54a); }
+.window-header .ol-attack-toggle.is-off { opacity: .55; }
+
+/* Gestor de vínculos del máster. */
+.ol-vinc-titulo { margin: .7em 0 .2em; font-size: .95em; }
+.ol-vinc-lista { list-style: none; padding: 0; margin: 0 0 .4em; }
+.ol-vinc-par { display: flex; align-items: center; justify-content: space-between; gap: .5em; padding: .3em 0; border-bottom: 1px solid var(--ol-line); }

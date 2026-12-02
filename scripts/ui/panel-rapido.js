@@ -18,6 +18,7 @@ import { loadActorPrefs, saveActorPrefs } from "../lib/prefs.js";
 import { getItemUses } from "../lib/uses.js";
 import { isItemHiddenByProfile } from "../lib/action-profiles.js";
 import { resolverTirada, estaEnFuria, activarFuria, terminarFuria } from "../workflow/resolve.js";
+import { olActivoEn } from "./sheet-buttons.js";
 import { alternarAccion, reponerMovimiento, combatientePorId } from "../lib/acciones.js";
 
 const t = (key, data) => game.i18n.format(key, data ?? {});
@@ -95,6 +96,16 @@ function leerArrastre(ev) {
  */
 export function engancharTarjetas(root) {
   if (!root) return;
+  // Cara que no carga: se prueba la otra imagen del personaje y, si tampoco, se oculta (sin icono roto).
+  for (const img of root.querySelectorAll("img.ol-scene-avatar")) {
+    const fallo = () => {
+      const alt = img.dataset.alt;
+      if (alt && img.getAttribute("src") !== alt) { delete img.dataset.alt; img.src = alt; }
+      else img.hidden = true;
+    };
+    img.addEventListener("error", fallo);
+    if (img.complete && !img.naturalWidth) fallo();
+  }
   root.addEventListener("click", async (ev) => {
     const btn = ev.target.closest('[data-action="eco-toggle"], [data-action="eco-move"], [data-action="quick-attack"]');
     if (!btn || btn.disabled) return;
@@ -141,7 +152,7 @@ export function registrarRutaFicha() {
     if (ACTIVIDADES_DE_DND5E.has(activity?.type)) return;
     const item = activity?.item;
     const actor = item?.actor;
-    if (!actor?.isOwner) return;
+    if (!actor?.isOwner || !olActivoEn(actor)) return;
     if (mayusPulsada(usageConfig?.event)) return;
     const clase = clasificarObjeto(actor, item);
     if (!clase) return;

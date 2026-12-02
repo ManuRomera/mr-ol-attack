@@ -296,7 +296,7 @@ export function buildRow(token, extra = {}, { visuals = defaultVisualSettings(),
   const herramientas = withCombatTools && !!extra.combatant;
   const hp = hpDisplay(getActorHpData(actor));
   const portraits = resolvePortraitChoice(actor, token, extra.imageChoice || {});
-  const hasInitiative = Number.isFinite(Number(extra.initiative));
+  const hasInitiative = extra.initiative != null && extra.initiative !== "" && Number.isFinite(Number(extra.initiative));
   const targetedTokenId = String(extra.targetedTokenId || "");
   const bgMedia = String(portraits.portrait || portraits.avatar || "").trim();
   const opacity = clamp((Number(extra.opacity ?? visuals.backgroundOpacity) || 40) / 100, 0, 0.95);
@@ -336,7 +336,8 @@ export function buildRow(token, extra = {}, { visuals = defaultVisualSettings(),
     isOwnedByUser: !!extra.isOwnedByUser,
     isTargetedByUser: !!targetedTokenId && targetedTokenId === String(token.id),
     hasPortraitBackground: usesBg,
-    showAvatar: !visuals.usePortraitBackground,
+    // En combate siempre se ve la cara de cada uno (PJ y enemigos), además del fondo.
+    showAvatar: !visuals.usePortraitBackground || withCombatTools,
     cardStyle: usesBg ? `--ol-card-bg-opacity:${opacity}; --ol-card-overlay-opacity:${overlay}; --ol-card-bg-size:${bgSize};` : "",
     // Qué bloques se pintan. El GM lo ve todo; la vista de jugador los recorta (ver redactRow).
     acciones: herramientas ? actionEconomyDisplay(extra.combatant, actor) : null,

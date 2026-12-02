@@ -14,6 +14,14 @@ const MACROS = [
     name: "OL Monitor de combate",
     img: "icons/svg/combat.svg",
     command: `game.olAttack?.openSceneTracker?.({ displayMode: "combat" });`
+  },
+  {
+    key: "link-sheets",
+    slot: 3,
+    gm: true,
+    name: "OL Vincular fichas",
+    img: "icons/svg/net.svg",
+    command: `game.olAttack?.vincularFichas?.();`
   }
 ];
 
@@ -40,13 +48,14 @@ async function ensureMacro(def) {
 }
 
 /**
- * Crea (una vez) las macros del módulo y las coloca en los huecos 1 y 2 de la barra rápida,
+ * Crea (una vez) las macros del módulo y las coloca en los huecos 1 a 3 de la barra rápida (el 3, vincular fichas, solo el máster),
  * pero solo si el hueco está libre: no pisa las macros que cada persona ya tuviera allí.
  * Se puede desactivar en los ajustes del módulo.
  */
 export async function installHotbarMacros() {
   if (!game.settings.get(MODULE_ID, "installMacros")) return;
   for (const def of MACROS) {
+    if (def.gm && !game.user?.isGM) continue;
     const macro = await ensureMacro(def);
     if (!macro) continue;
     const ocupante = game.user?.hotbar?.[def.slot];

@@ -54,6 +54,12 @@ export function openOlContextMenu({ x = 0, y = 0, title = '', items = [] } = {})
     btn.setAttribute('role', 'menuitem');
     btn.disabled = !!item.disabled;
     btn.textContent = String(item.label || '');
+    if (item.icon) {
+      const ic = document.createElement('i');
+      ic.className = String(item.icon);
+      ic.setAttribute('inert', '');
+      btn.prepend(ic, ' ');
+    }
     if (item.hint) btn.title = String(item.hint);
     btn.addEventListener('click', async (ev) => {
       ev.preventDefault();

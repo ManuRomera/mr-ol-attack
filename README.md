@@ -36,7 +36,8 @@ Tiene su propio id (`mr-ol-attack`), así que **puedes tener los dos instalados*
 | 🔥 **Furia hasta que la quites** | Entrar en Furia gasta un uso y se mantiene en cada ataque hasta que la desactivas. Usar el rasgo Furia entra o sale de ella. |
 | 🔗 **Fichas vinculadas** | Para un personaje con dos fichas (p. ej. dos personalidades): comparten **espacios de conjuro por nivel** y **objetos con el mismo nombre**. Lo que se gasta o recupera en una se refleja en la otra. |
 | 🎨 **Colores de D&D5e** | Monitor y panel con el pergamino y el granate de la hoja de dnd5e, en tema claro y oscuro. |
-| 🫧 **Monitor flotante** | En combate la ventana desaparece: las tarjetas flotan como cristal sobre la escena, en **horizontal o vertical** a elección de cada usuario, y se ajustan solas al espacio. Opcional: **modo fantasma** 👻, casi transparente y opaco al pasar el cursor. |
+| 🔘 **Interruptor en la ficha** | En la cabecera de la ficha: encendido, los ataques usan OL Attack; apagado, dnd5e normal. Al lado, el botón de ajustes. |
+| 🫧 **Monitor flotante** | Se abre solo al empezar un encuentro (también desde Encuentros de Foundry), con la cara de cada personaje y enemigo, opciones y **reiniciar combate**. En combate la ventana desaparece: las tarjetas flotan como cristal sobre la escena, en **horizontal o vertical** a elección de cada usuario, y se ajustan solas al espacio. Opcional: **modo fantasma** 👻, casi transparente y opaco al pasar el cursor. |
 
 <p align="center">
   <img src="docs/img/panel-es.webp" alt="Panel rápido abierto desde la ficha de dnd5e" width="78%">
@@ -64,9 +65,9 @@ Activa **MR- OL Attack** y desactiva **OL Attack** en tu mundo de D&D 5e. Para v
 ### 🎲 Cómo se usa
 
 1. **Desde la ficha:** pulsa un arma o conjuro y elige *Normal · Ventaja · Desventaja* en el panel (o `Intro`, `Mayús+Intro`, `Alt+Intro`).
-2. **Desde la ventana de OL Attack:** como siempre (icono de la cabecera de la ficha, HUD del token o macro).
-3. **En combate:** el máster abre el monitor de escena en modo *Combate*; cada jugador ve y usa las acciones y ataques de sus personajes.
-4. **Fichas vinculadas:** en la ventana de OL Attack, botón de cadena 🔗 → elige la otra ficha (hace falta ser propietario de las dos).
+2. **Ajustes:** botón de ajustes en la cabecera de la ficha o en el HUD del token (armas visibles, perfiles, ajustes por arma). El interruptor de al lado apaga OL Attack en esa ficha.
+3. **En combate:** al empezar un encuentro el monitor se abre solo para todos; cada jugador ve y usa las acciones y ataques de sus personajes.
+4. **Fichas vinculadas:** el máster usa la macro *OL Vincular fichas* (o, en los ajustes de una ficha, el botón de cadena 🔗). Quien juega con ellas tiene que ser propietario de las dos.
 
 ### ⚙️ Compatibilidad
 
@@ -98,7 +99,8 @@ It has its own id (`mr-ol-attack`), so **you can keep both installed** and pick 
 | 🔥 **Rage until you end it** | Entering Rage spends one use and stays on for every attack until you turn it off. Using the Rage feature enters or ends it. |
 | 🔗 **Linked sheets** | For a character with two sheets (e.g. two personalities): they share **spell slots by level** and **items with the same name**. Whatever is spent or recovered on one is mirrored on the other. |
 | 🎨 **D&D5e colours** | Monitor and panel use the parchment and crimson of the dnd5e sheet, in light and dark themes. |
-| 🫧 **Floating monitor** | In combat the window disappears: cards float as glass over the scene, **horizontal or vertical** as each user prefers, and fit the available space on their own. Optional **ghost mode** 👻: nearly transparent, opaque on hover. |
+| 🔘 **Sheet switch** | In the sheet header: on, attacks use OL Attack; off, regular dnd5e. Next to it, the settings button. |
+| 🫧 **Floating monitor** | Opens on its own when an encounter starts (also from Foundry's Encounters), with each character's and enemy's face, options and **reset combat**. In combat the window disappears: cards float as glass over the scene, **horizontal or vertical** as each user prefers, and fit the available space on their own. Optional **ghost mode** 👻: nearly transparent, opaque on hover. |
 
 <p align="center">
   <img src="docs/img/panel-en.webp" alt="Quick panel opened from the dnd5e sheet" width="78%">
@@ -126,9 +128,9 @@ Enable **MR- OL Attack** and disable **OL Attack** in your D&D 5e world. To go b
 ### 🎲 How to use it
 
 1. **From the sheet:** click a weapon or spell and choose *Normal · Advantage · Disadvantage* in the panel (or `Enter`, `Shift+Enter`, `Alt+Enter`).
-2. **From the OL Attack window:** as always (sheet header icon, token HUD or macro).
-3. **In combat:** the GM opens the scene monitor in *Combat* mode; each player sees and uses the actions and attacks of their own characters.
-4. **Linked sheets:** in the OL Attack window, chain button 🔗 → pick the other sheet (you must own both).
+2. **Settings:** settings button in the sheet header or in the token HUD (visible items, profiles, per-weapon settings). The switch next to it turns OL Attack off for that sheet.
+3. **In combat:** when an encounter starts the monitor opens on its own for everyone; each player sees and uses the actions and attacks of their own characters.
+4. **Linked sheets:** the GM uses the *OL Link sheets* macro (or the chain button 🔗 in a sheet's settings). Whoever plays them must own both.
 
 ### ⚙️ Compatibility
 
