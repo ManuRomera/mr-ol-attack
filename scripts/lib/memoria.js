@@ -57,10 +57,12 @@ export function ConMemoria(Base) {
 
     #guardarPosicion() {
       // Minimizada, la altura es la de la barra de título: solo vale la posición.
-      const campos = this.minimized ? ["left", "top"] : this.constructor.CAMPOS_MEMORIA;
+      // Minimizada o flotante (tamaño automático), solo vale la posición.
+      const soloPosicion = this.minimized || this.element?.classList?.contains("ol-flotante");
+      const campos = soloPosicion ? ["left", "top"] : this.constructor.CAMPOS_MEMORIA;
       const pos = numericos(this.position, campos);
       recordar(this._memoria.id, { posicion: { ...leer(this._memoria.id).posicion, ...pos } });
-      if (!this.minimized) recordar(`clase.${this.constructor.name}`, { posicion: numericos(this.position, ["width", "height"]) });
+      if (!soloPosicion) recordar(`clase.${this.constructor.name}`, { posicion: numericos(this.position, ["width", "height"]) });
     }
 
     changeTab(tab, group, opciones) {

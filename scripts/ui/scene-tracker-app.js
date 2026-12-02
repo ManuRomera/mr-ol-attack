@@ -647,6 +647,7 @@ export class OLSceneTrackerApp extends OLApp {
 
   async _onRender(context, options) {
     await super._onRender(context, options);
+    this._modoFlotante(this.displayMode === "combat", this.combatOrientation === "vertical");
     this._registerHooks();
     this._schedulePublish();
   }
@@ -669,6 +670,13 @@ export class OLSceneTrackerApp extends OLApp {
     });
 
     html.on("click", '[data-action="open-config"]', (ev) => { ev.preventDefault(); this._openSelectionConfig(); });
+
+    html.on("click", '[data-action="toggle-orientation"]', (ev) => {
+      ev.preventDefault();
+      this.combatOrientation = this.combatOrientation === "vertical" ? "horizontal" : "vertical";
+      this._persistState();
+      this.render();
+    });
 
     html.on("click", '[data-action="configure-combat"]', async (ev) => {
       ev.preventDefault();

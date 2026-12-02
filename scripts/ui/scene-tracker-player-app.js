@@ -127,6 +127,7 @@ export class OLSceneTrackerPlayerApp extends OLApp {
 
   async _onRender(context, options) {
     await super._onRender(context, options);
+    this._modoFlotante(true, this.combatOrientation === "vertical");
     this._registerHooks();
   }
 

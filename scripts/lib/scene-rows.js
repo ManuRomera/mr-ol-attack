@@ -150,13 +150,14 @@ export function collectStatuses(actor) {
   return out;
 }
 
-export function collectResources(actor, limit = Infinity) {
+export function collectResources(actor, limit = Infinity, { sinConsumibles = false } = {}) {
   const items = actor?.items?.contents || actor?.items || [];
   const out = [];
   for (const item of items) {
     const uses = getItemUses(item);
     if (uses.max <= 0) continue;
     const type = String(item?.type || "");
+    if (sinConsumibles && type === "consumable" && resourcePriority(item) >= 100) continue;
     if (!(["spell", "feat", "class", "consumable"].includes(type) || resourcePriority(item) < 100)) continue;
     out.push({ id: item.id, name: item.name, shortName: item.name, remaining: uses.remaining, max: uses.max, priority: resourcePriority(item), depleted: uses.remaining <= 0 });
   }
@@ -204,8 +205,8 @@ export function actionEconomyDisplay(combatant, actor) {
   return {
     combatantId: combatant.id,
     editable: !!combatant.isOwner,
-    tipos: ["action", "bonus", "reaction"].map((id) => ({ id, label: t(`OLATTACK.Eco.${id}`), usado: st[id] })),
-    move: { usado, max, agotado: max > 0 && usado >= max, label: max ? `${usado}/${max} ${unidad}`.trim() : `${usado} ${unidad}`.trim() },
+    tipos: ["action", "bonus", "reaction"].map((id) => ({ id, label: t(`OLATTACK.Eco.${id}`), corto: t(`OLATTACK.Eco.${id}Short`), usado: st[id] })),
+    move: { usado, max, agotado: max > 0 && usado >= max, label: max ? `${usado}/${max} ${unidad}`.trim() : `${usado} ${unidad}`.trim(), corto: max ? `${usado}/${max}` : `${usado}` },
     ultimo: ult ? { name: ult.name, total: ult.total, kind: ["damage", "heal"].includes(ult.kind) ? ult.kind : "effect" } : null
   };
 }
@@ -317,7 +318,8 @@ export function buildRow(token, extra = {}, { visuals = defaultVisualSettings(),
     hidden: !!token.document?.hidden,
     hp,
     death: deathSaveDisplay(actor, hp, { player }),
-    resources: collectResources(actor, resourceLimit),
+    // En combate (herramientas activas) solo los rasgos que cuentan: nada de raciones ni antorchas.
+    resources: herramientas ? collectResources(actor, Math.min(resourceLimit, 4), { sinConsumibles: true }) : collectResources(actor, resourceLimit),
     spellSlots: withSlots ? collectSpellSlots(actor) : [],
     statuses: collectStatuses(actor),
     quickTraits: collectQuickTraits(actor),

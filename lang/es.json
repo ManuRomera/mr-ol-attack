@@ -361,5 +361,8 @@
   "OLATTACK.Link.CopyAsk": "¿Copiar ahora los espacios y objetos de {from} a {to} para que empiecen iguales?",
   "OLATTACK.Link.Done": "{a} y {b} comparten ahora espacios y objetos.",
   "OLATTACK.Link.NoPermission": "No puedes actualizar la ficha vinculada {name}: hace falta ser propietario de las dos.",
-  "OLATTACK.Conflict": "MR- OL Attack no se ha iniciado porque OL Attack también está activo. Activa solo uno de los dos en Gestionar módulos."
+  "OLATTACK.Conflict": "MR- OL Attack no se ha iniciado porque OL Attack también está activo. Activa solo uno de los dos en Gestionar módulos.",
+  "OLATTACK.Eco.actionShort": "Acc",
+  "OLATTACK.Eco.bonusShort": "Adic",
+  "OLATTACK.Eco.reactionShort": "Reac"
 }

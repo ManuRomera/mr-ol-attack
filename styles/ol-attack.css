@@ -883,3 +883,107 @@ body.theme-dark .application.ol-window:is(.ol-scene-tracker, .ol-quick):not(.the
 .ol-pips i { width: .6em; height: .6em; border: 1px solid var(--ol-faint); border-radius: .15em; }
 .ol-pips i.on { background: var(--ol-accent); border-color: var(--ol-accent); }
 .ol-window .ol-tool.is-on { color: var(--ol-accent-ink); background: var(--ol-accent); border-color: var(--ol-accent); }
+
+/* ====== Monitor flotante en combate: cristal líquido sobre la escena ======
+   La ventana desaparece: solo flotan la barra de control, el daño pendiente y las tarjetas, con
+   cristal translúcido (desenfoque + saturación + brillo en el borde) para ver el combate detrás.
+   El tamaño lo pone el contenido (setPosition auto); si no cabe, se desplaza la tira de tarjetas. */
+.application.ol-window.ol-flotante {
+  --ol-glass: rgba(250, 246, 242, .66);
+  --ol-glass-fuerte: rgba(250, 246, 242, .8);
+  --ol-glass-borde: rgba(255, 255, 255, .6);
+  --ol-glass-brillo: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 -1px 0 rgba(255, 255, 255, .2);
+  --ol-glass-sombra: 0 10px 30px rgba(35, 18, 10, .28);
+  --ol-veil: 250, 246, 242;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  min-width: 0;
+  min-height: 0;
+  max-width: calc(100vw - 2 * var(--sidebar-width, 300px));
+  max-height: calc(100vh - 7rem);
+}
+.application.ol-window.ol-flotante.theme-dark,
+body.theme-dark .application.ol-window.ol-flotante:not(.theme-light) {
+  --ol-glass: rgba(26, 21, 18, .58);
+  --ol-glass-fuerte: rgba(26, 21, 18, .74);
+  --ol-glass-borde: rgba(255, 236, 210, .2);
+  --ol-glass-brillo: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 -1px 0 rgba(0, 0, 0, .25);
+  --ol-glass-sombra: 0 10px 30px rgba(0, 0, 0, .45);
+  --ol-veil: 26, 21, 18;
+}
+.application.ol-window.ol-flotante :is(.window-header, .ol-scene-header, .ol-ledger, .ol-scene-combatbar, .ol-scene-card) {
+  background: var(--ol-glass);
+  -webkit-backdrop-filter: blur(18px) saturate(1.7);
+  backdrop-filter: blur(18px) saturate(1.7);
+  border: 1px solid var(--ol-glass-borde);
+  box-shadow: var(--ol-glass-sombra), var(--ol-glass-brillo);
+  border-radius: 1.1em;
+}
+/* Cabecera de ventana: una píldora fina, que solo sirve para mover y cerrar. */
+.application.ol-window.ol-flotante .window-header { min-height: 1.9em; margin: 0 0 .35em; padding: .1em .5em; color: var(--ol-text); }
+.application.ol-window.ol-flotante .window-title { font-size: .95em; color: var(--ol-accent); }
+.application.ol-window.ol-flotante .window-header :is(.header-control, .window-icon) { color: var(--ol-accent); }
+.application.ol-window.ol-flotante .window-content { padding: 0; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+.application.ol-window.ol-flotante .window-resize-handle { display: none; }
+
+.ol-flotante .ol-scene-root { display: flex; flex-direction: row; flex-wrap: wrap; align-items: stretch; gap: .35em; min-height: 0; flex: 1 1 auto; }
+.ol-flotante .ol-scene-root > :is(.ol-scene-header, .ol-ledger, .ol-scene-combatbar) { flex: 0 1 auto; margin: 0; padding: .3em .55em; border-bottom: 0; }
+.ol-flotante .ol-scene-heading, .ol-flotante .ol-scene-meta, .ol-flotante .ol-scene-summary .ol-chip:not(.is-hot) { display: none; }
+.ol-flotante .ol-scene-summary { flex: 0 1 auto; }
+.ol-flotante .ol-ledger > summary { padding: .1em .2em; gap: .35em; }
+.ol-flotante .ol-ledger-state { display: none; }
+.ol-flotante :is(.ol-scene-toolbar, .ol-ledger > summary .ol-btn-sm) { margin-left: .3em; }
+.ol-flotante .ol-scene-header { flex-wrap: nowrap; }
+.ol-flotante .ol-ledger[open] { flex-basis: 100%; }
+/* Botones de la barra: solo icono (el texto sigue en el tooltip). */
+.ol-flotante .ol-scene-combatbar { gap: .3em; }
+.ol-flotante .ol-scene-combatbar .ol-btn-sm { font-size: 0; gap: 0; height: calc(26px * var(--ol-escala, 1)); padding: 0 calc(8px * var(--ol-escala, 1)); }
+.ol-flotante .ol-scene-combatbar .ol-btn-sm i { font-size: calc(13px * var(--ol-escala, 1)); }
+
+/* Tarjetas: tira horizontal o columna, compactas. */
+.ol-flotante .ol-scene-grid { flex: 1 1 100%; min-height: 0; padding: .1em .1em .3em; gap: .45em; overflow: auto; }
+.ol-flotante .ol-scene-carousel.is-horizontal > .ol-scene-card { flex: 0 0 13.5em; }
+.ol-flotante.ol-flotante-vertical .ol-scene-root { flex-direction: column; flex-wrap: nowrap; width: 17em; }
+.ol-flotante .ol-scene-carousel > .ol-scene-card { flex-shrink: 0; }
+/* En columna se ahorra altura: recursos y rasgos solo en la tira horizontal. */
+.ol-flotante.ol-flotante-vertical :is(.ol-scene-res, .ol-scene-traits, .ol-ledger .damage-total) { display: none; }
+.ol-flotante.ol-flotante-vertical .ol-scene-combatbar { flex-wrap: nowrap; }
+.ol-flotante.ol-flotante-vertical .ol-scene-combatbar .ol-btn-group { flex-wrap: nowrap; gap: .15em; }
+.ol-flotante.ol-flotante-vertical .ol-scene-combatbar .ol-btn-sm, .ol-flotante.ol-flotante-vertical .ol-scene-combatbar .ol-icon-btn { padding: 0 calc(5px * var(--ol-escala, 1)); }
+.ol-flotante.ol-flotante-vertical .ol-scene-root > :is(.ol-scene-header, .ol-ledger, .ol-scene-combatbar) { flex: 0 0 auto; }
+.ol-flotante.ol-flotante-vertical :is(.ol-scene-header, .ol-scene-combatbar, .ol-ledger > summary) { justify-content: center; }
+.ol-flotante.ol-flotante-vertical .ol-scene-toolbar { margin-left: 0; }
+.ol-flotante .ol-scene-carousel.is-vertical { display: flex; flex-direction: column; grid-template-columns: none; }
+.ol-flotante .ol-scene-card { gap: .28em; padding: .45em .5em; border-left-width: 1px; }
+.ol-flotante .ol-scene-card.is-pc { box-shadow: var(--ol-glass-sombra), var(--ol-glass-brillo), inset 3px 0 0 var(--ol-info); }
+.ol-flotante .ol-scene-card.is-active-turn { border-color: var(--ol-accent); box-shadow: 0 0 0 2px var(--ol-accent), var(--ol-glass-sombra), var(--ol-glass-brillo); }
+.ol-flotante .ol-scene-card.is-targeted { box-shadow: 0 0 0 2px var(--ol-bad), var(--ol-glass-sombra), var(--ol-glass-brillo); }
+.ol-flotante .ol-scene-bg :is(img, video) { opacity: calc(var(--ol-card-bg-opacity, .4) * .6); }
+.ol-flotante .ol-scene-bg::after { background: linear-gradient(90deg, rgba(var(--ol-veil), .72), rgba(var(--ol-veil), .45)); }
+.ol-flotante .ol-scene-hp .ol-hpbar { height: 1.25em; }
+.ol-flotante .ol-eco { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .2em; }
+.ol-flotante .ol-eco-btn { padding: .1em .15em; font-size: .68em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ol-flotante .ol-eco-move { grid-column: 1 / -1; }
+/* Ataques y estados: solo icono, nombre en el tooltip. */
+.ol-flotante .ol-qa-list { gap: .2em; }
+.ol-flotante .ol-qa { padding: .1em; border-radius: .45em; background: var(--ol-glass-fuerte); }
+.ol-flotante .ol-qa img { width: 1.9em; height: 1.9em; border-radius: .35em; }
+.ol-flotante :is(.ol-qa-nombre, .ol-status-nombre) { display: none; }
+.ol-flotante .ol-scene-status { padding: .05em; background: transparent; border: 0; }
+.ol-flotante .ol-scene-status img { width: 1.6em; height: 1.6em; }
+.ol-flotante .ol-scene-chips .ol-chip { padding: .05em .4em; font-size: .72em; }
+.ol-eco-corto { display: none; }
+/* Columna: acciones y movimiento en una sola fila con etiquetas cortas. */
+.ol-flotante.ol-flotante-vertical .ol-eco { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.25fr); }
+.ol-flotante.ol-flotante-vertical .ol-eco-move { grid-column: auto; }
+.ol-flotante.ol-flotante-vertical .ol-eco-largo { display: none; }
+.ol-flotante.ol-flotante-vertical .ol-eco-corto { display: inline; }
+.ol-flotante.ol-flotante-vertical .ol-qa img { width: 1.65em; height: 1.65em; }
+.ol-flotante.ol-flotante-vertical .ol-scene-card { gap: .22em; padding: .4em .45em; }
+.ol-flotante.ol-flotante-vertical .ol-ledger-title { font-size: 0; }
+.ol-flotante.ol-flotante-vertical .ol-ledger-title i { font-size: calc(13px * var(--ol-escala, 1)); }
+.ol-flotante.ol-flotante-vertical .ol-ledger > summary { flex-wrap: nowrap; }
+.ol-flotante.ol-flotante-vertical .ol-scene-toolbar [data-action="refresh"] { display: none; }
+.ol-flotante.ol-flotante-vertical .ol-scene-header { flex-wrap: wrap; row-gap: .3em; }
+.ol-flotante.ol-flotante-vertical .ol-scene-summary { flex: 1 1 100%; justify-content: center; }

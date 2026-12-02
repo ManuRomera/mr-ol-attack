@@ -1,5 +1,21 @@
 # Cambios
 
+## 0.3.1
+
+- **Monitor flotante en combate:** la ventana desaparece y solo flotan, como cristal translúcido (estilo «liquid glass»), la barra de control, el daño pendiente y las tarjetas. Se ve la escena detrás y el tamaño se ajusta solo al contenido, sin pasarse de la pantalla.
+- **Horizontal o vertical** también para el máster (botón junto a los modos); cada usuario elige la suya. En vertical, acciones y movimiento van en una sola fila con etiquetas cortas.
+- **Tarjetas compactas:** ataques y estados solo como icono (nombre al pasar el ratón), y en combate solo los rasgos con usos que importan (sin raciones ni antorchas).
+- El movimiento solo cuenta lo que se arrastra o se mueve con el teclado; deshacer lo resta. Ya no suma los tokens que coloca el máster por código.
+- Al volver a «General», la ventana recupera su tamaño.
+
+---
+
+- **Floating monitor in combat:** the window disappears and only the control bar, pending damage and cards float as translucent liquid glass. The scene stays visible behind and the size fits the content without leaving the screen.
+- **Horizontal or vertical** for the GM too (button next to the modes); each user picks their own. In vertical, actions and movement sit on one row with short labels.
+- **Compact cards:** attacks and statuses as icons only (name on hover), and in combat only the limited-use features that matter (no rations or torches).
+- Movement only counts dragging or keyboard moves; undo subtracts it. Tokens placed by the GM via scripts no longer count.
+- Switching back to "General" restores the window size.
+
 ## 0.3.0
 
 **Primera versión de MR- OL Attack, fork de OL Attack que se instala junto al original** (id `mr-ol-attack`).

@@ -19,6 +19,7 @@
       <div class="ol-segment" role="tablist" aria-label="{{localize 'OLATTACK.Scene.Mode'}}">
         {{#each modeButtons}}<button type="button" role="tab" class="ol-seg-btn {{#if active}}is-active{{/if}}" data-action="set-mode" data-mode="{{value}}" aria-selected="{{#if active}}true{{else}}false{{/if}}" data-tooltip="{{title}}">{{label}}</button>{{/each}}
       </div>
+      {{#if isCombatMode}}<button type="button" class="ol-icon-btn" data-action="toggle-orientation" data-tooltip="{{localize 'OLATTACK.Scene.Orientation'}}" aria-label="{{localize 'OLATTACK.Scene.Orientation'}}"><i class="fa-solid {{#if isCombatVertical}}fa-grip{{else}}fa-grip-lines-vertical{{/if}}"></i></button>{{/if}}
       <button type="button" class="ol-icon-btn" data-action="open-config" data-tooltip="{{localize 'OLATTACK.Scene.Configure'}}" aria-label="{{localize 'OLATTACK.Scene.Configure'}}"><i class="fa-solid fa-gear"></i></button>
       <button type="button" class="ol-icon-btn" data-action="refresh" data-tooltip="{{localize 'OLATTACK.Scene.Refresh'}}" aria-label="{{localize 'OLATTACK.Scene.Refresh'}}"><i class="fa-solid fa-rotate"></i></button>
     </div>

@@ -36,14 +36,14 @@
 
   {{#if acciones}}
   <div class="ol-eco" role="group" aria-label="{{localize 'OLATTACK.Eco.Title'}}">
-    {{#each acciones.tipos}}<button type="button" class="ol-eco-btn {{#if usado}}is-used{{/if}}" data-action="eco-toggle" data-combatant-id="{{../acciones.combatantId}}" data-tipo="{{id}}" aria-pressed="{{#if usado}}true{{else}}false{{/if}}" data-tooltip="{{localize 'OLATTACK.Eco.Hint'}}" {{#unless ../acciones.editable}}disabled{{/unless}}>{{label}}</button>{{/each}}
-    <button type="button" class="ol-eco-btn ol-eco-move {{#if acciones.move.agotado}}is-used{{/if}}" data-action="eco-move" data-combatant-id="{{acciones.combatantId}}" data-tooltip="{{localize 'OLATTACK.Eco.MoveHint'}}" {{#unless acciones.editable}}disabled{{/unless}}><i class="fa-solid fa-shoe-prints" inert></i> {{acciones.move.label}}</button>
+    {{#each acciones.tipos}}<button type="button" class="ol-eco-btn {{#if usado}}is-used{{/if}}" data-action="eco-toggle" data-combatant-id="{{../acciones.combatantId}}" data-tipo="{{id}}" aria-pressed="{{#if usado}}true{{else}}false{{/if}}" data-tooltip="{{localize 'OLATTACK.Eco.Hint'}}" {{#unless ../acciones.editable}}disabled{{/unless}}><span class="ol-eco-largo">{{label}}</span><span class="ol-eco-corto" aria-hidden="true">{{corto}}</span></button>{{/each}}
+    <button type="button" class="ol-eco-btn ol-eco-move {{#if acciones.move.agotado}}is-used{{/if}}" data-action="eco-move" data-combatant-id="{{acciones.combatantId}}" data-tooltip="{{localize 'OLATTACK.Eco.MoveHint'}}" {{#unless acciones.editable}}disabled{{/unless}}><i class="fa-solid fa-shoe-prints" inert></i> <span class="ol-eco-largo">{{acciones.move.label}}</span><span class="ol-eco-corto" aria-hidden="true">{{acciones.move.corto}}</span></button>
   </div>
   {{/if}}
 
   {{#if ataques.length}}
   <div class="ol-qa-list" aria-label="{{localize 'OLATTACK.Eco.Attacks'}}">
-    {{#each ataques}}<button type="button" class="ol-qa" draggable="true" data-action="quick-attack" data-token-id="{{../tokenId}}" data-item-id="{{id}}" data-tooltip="{{localize 'OLATTACK.Eco.AttackHint'}}"><img src="{{img}}" alt="">{{name}}</button>{{/each}}
+    {{#each ataques}}<button type="button" class="ol-qa" draggable="true" data-action="quick-attack" data-token-id="{{../tokenId}}" data-item-id="{{id}}" data-tooltip="<b>{{name}}</b><br>{{localize 'OLATTACK.Eco.AttackHint'}}" aria-label="{{name}}"><img src="{{img}}" alt=""><span class="ol-qa-nombre">{{name}}</span></button>{{/each}}
   </div>
   {{/if}}
 
@@ -60,13 +60,13 @@
   {{/if}}{{/if}}
 
   {{#if showResources}}{{#if resources.length}}
-  <div class="ol-chips ol-scene-chips" aria-label="{{localize 'OLATTACK.Main.Uses'}}">
+  <div class="ol-chips ol-scene-chips ol-scene-res" aria-label="{{localize 'OLATTACK.Main.Uses'}}">
     {{#each resources}}<span class="ol-chip {{#if depleted}}depleted{{/if}}" data-tooltip="{{name}}">{{shortName}} <b>{{remaining}}</b>/{{max}}</span>{{/each}}
   </div>
   {{/if}}{{/if}}
 
   {{#if showSpellSlots}}{{#if spellSlots.length}}
-  <div class="ol-chips ol-scene-chips" aria-label="{{localize 'OLATTACK.Main.Slots'}}">
+  <div class="ol-chips ol-scene-chips ol-scene-slots" aria-label="{{localize 'OLATTACK.Main.Slots'}}">
     <span class="ol-chips-label"><i class="fa-solid fa-hexagon-nodes"></i></span>
     {{#each spellSlots}}<span class="ol-slot-pipchip {{#if depleted}}depleted{{/if}}" data-tooltip="{{label}} · {{value}}/{{max}}">{{shortLabel}} <span class="ol-pips" aria-label="{{value}}/{{max}}">{{#each pips}}<i class="{{#if on}}on{{/if}}"></i>{{/each}}</span></span>{{/each}}
   </div>
@@ -74,7 +74,7 @@
 
   {{#if showStatuses}}{{#if statuses.length}}
   <div class="ol-scene-statuses" aria-label="{{localize 'OLATTACK.Scene.Statuses'}}">
-    {{#each statuses}}<span class="ol-scene-status" data-tooltip="{{label}}"><img src="{{icon}}" alt="">{{label}}</span>{{/each}}
+    {{#each statuses}}<span class="ol-scene-status" data-tooltip="{{label}}"><img src="{{icon}}" alt="{{label}}"><span class="ol-status-nombre">{{label}}</span></span>{{/each}}
   </div>
   {{/if}}{{/if}}
 

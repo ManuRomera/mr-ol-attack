@@ -115,8 +115,12 @@ export function registrarAcciones() {
   Hooks.on("moveToken", async (doc, movement, _op, user) => {
     if (user?.id !== game.user.id) return;
     const c = combatesEnCurso().flatMap((cb) => cb.combatants.contents).find((cb) => cb.tokenId === doc.id && cb.sceneId === doc.parent?.id);
-    const d = Number(movement?.passed?.distance) || 0;
-    if (!c || d <= 0) return;
-    await escribir(c, { move: Math.round((leerAcciones(c).move + d) * 100) / 100 });
+    // Solo lo que mueve un jugador (arrastrar o teclado); deshacer lo resta. Lo que coloca el GM
+    // por código o al pegar no es movimiento del personaje.
+    const metodo = String(movement?.method || "");
+    if (!["dragging", "keyboard", "undo", ""].includes(metodo)) return;
+    const d = (Number(movement?.passed?.distance) || 0) * (metodo === "undo" ? -1 : 1);
+    if (!c || !d) return;
+    await escribir(c, { move: Math.max(0, Math.round((leerAcciones(c).move + d) * 100) / 100) });
   });
 }
