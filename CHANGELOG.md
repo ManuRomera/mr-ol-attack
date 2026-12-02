@@ -7,6 +7,8 @@
 - **Tarjetas compactas:** ataques y estados solo como icono (nombre al pasar el ratón), y en combate solo los rasgos con usos que importan (sin raciones ni antorchas).
 - El movimiento solo cuenta lo que se arrastra o se mueve con el teclado; deshacer lo resta. Ya no suma los tokens que coloca el máster por código.
 - Al volver a «General», la ventana recupera su tamaño.
+- **Menos altura en horizontal:** acciones y movimiento en una sola fila; último resultado, espacios, estados y recursos comparten línea; la barra de control cabe en una línea (antes la ventana medía 451 px de alto, ahora ~300).
+- **Modo fantasma (opcional, por usuario):** el monitor de combate casi transparente y cada pieza opaca al pasar el cursor. Botón 👻 en el monitor o ajuste «Monitor de combate casi transparente».
 
 ---
 
@@ -15,6 +17,8 @@
 - **Compact cards:** attacks and statuses as icons only (name on hover), and in combat only the limited-use features that matter (no rations or torches).
 - Movement only counts dragging or keyboard moves; undo subtracts it. Tokens placed by the GM via scripts no longer count.
 - Switching back to "General" restores the window size.
+- **Less height when horizontal:** actions and movement on one row; last result, slots, statuses and resources share lines; the control bar fits on one line (the window went from 451 px tall to about 300).
+- **Ghost mode (optional, per user):** the combat monitor becomes nearly transparent and each piece turns opaque on hover. 👻 button in the monitor or the "Nearly transparent combat monitor" setting.
 
 ## 0.3.0
 

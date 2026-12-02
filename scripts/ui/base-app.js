@@ -69,13 +69,14 @@ export class OLApp extends ConMemoria(HandlebarsApplicationMixin(ApplicationV2))
    * Modo flotante (monitores en combate): la ventana se vuelve transparente, sus bloques flotan
    * como cristal sobre la escena y el tamaño se ajusta al contenido. Al salir recupera su tamaño.
    */
-  _modoFlotante(activo, vertical = false) {
+  _modoFlotante(activo, vertical = false, fantasma = false) {
     const el = this.element;
     if (!el) return;
     const antes = el.classList.contains("ol-flotante");
     if (activo && !antes) this._tamNormal = { width: this.position.width, height: this.position.height };
     el.classList.toggle("ol-flotante", !!activo);
     el.classList.toggle("ol-flotante-vertical", !!activo && !!vertical);
+    el.classList.toggle("ol-fantasma", !!activo && !!fantasma);
     if (activo) this.setPosition({ width: "auto", height: "auto" });
     else if (antes && this._tamNormal) this.setPosition(this._tamNormal);
   }

@@ -364,5 +364,8 @@
   "OLATTACK.Conflict": "MR- OL Attack did not start because OL Attack is also active. Enable only one of them in Manage Modules.",
   "OLATTACK.Eco.actionShort": "Act",
   "OLATTACK.Eco.bonusShort": "Bon",
-  "OLATTACK.Eco.reactionShort": "Reac"
+  "OLATTACK.Eco.reactionShort": "Reac",
+  "OLATTACK.Settings.Ghost": "Nearly transparent combat monitor",
+  "OLATTACK.Settings.GhostHint": "In combat, the monitor pieces are very transparent so the scene shows through; each one turns opaque when you hover over it. This browser only.",
+  "OLATTACK.Scene.Ghost": "Ghost mode: nearly transparent, opaque on hover"
 }

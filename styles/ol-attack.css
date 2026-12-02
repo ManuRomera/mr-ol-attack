@@ -987,3 +987,38 @@ body.theme-dark .application.ol-window.ol-flotante:not(.theme-light) {
 .ol-flotante.ol-flotante-vertical .ol-scene-toolbar [data-action="refresh"] { display: none; }
 .ol-flotante.ol-flotante-vertical .ol-scene-header { flex-wrap: wrap; row-gap: .3em; }
 .ol-flotante.ol-flotante-vertical .ol-scene-summary { flex: 1 1 100%; justify-content: center; }
+
+/* ====== Monitor flotante (0.3.1): menos altura en horizontal y modo fantasma ====== */
+/* Acciones y movimiento en una sola fila con etiquetas cortas (el nombre completo, en el tooltip). */
+.ol-flotante .ol-eco { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.3fr); }
+.ol-flotante .ol-eco-move { grid-column: auto; }
+.ol-flotante .ol-eco-largo { display: none; }
+.ol-flotante .ol-eco-corto { display: inline; }
+/* Los elementos pequeños comparten línea en vez de ocupar una cada uno. */
+.ol-flotante .ol-scene-card { flex-direction: row; flex-wrap: wrap; align-content: flex-start; column-gap: .35em; }
+.ol-flotante .ol-scene-card > * { flex: 1 1 100%; min-width: 0; }
+.ol-flotante .ol-scene-card > :is(.ol-last, .ol-scene-slots, .ol-scene-statuses, .ol-scene-res, .ol-scene-traits) { flex: 0 1 auto; }
+.ol-flotante .ol-scene-card > .ol-scene-bg { flex: none; }
+/* Barra superior en una línea: la ronda basta (el turno activo va resaltado y primero). */
+.ol-flotante .ol-scene-summary .ol-chip.is-hot + .ol-chip.is-hot { display: none; }
+.ol-flotante .ol-ledger-title { font-size: 0; }
+.ol-flotante .ol-ledger-title i { font-size: calc(13px * var(--ol-escala, 1)); }
+.ol-flotante .ol-ledger .damage-total { display: none; }
+.ol-flotante .ol-ledger > summary { flex-wrap: nowrap; }
+.ol-window .ol-icon-btn.is-on { color: var(--ol-accent-ink); background: var(--ol-accent); border-color: var(--ol-accent); }
+
+/* Modo fantasma (opcional, por usuario): casi transparente; cada pieza, opaca al pasar el cursor. */
+.ol-fantasma :is(.window-header, .ol-scene-header, .ol-ledger, .ol-scene-combatbar, .ol-scene-card) { opacity: .28; transition: opacity .18s ease; }
+.ol-fantasma :is(.window-header, .ol-scene-header, .ol-ledger, .ol-scene-combatbar, .ol-scene-card):is(:hover, :focus-within) { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .ol-fantasma :is(.window-header, .ol-scene-header, .ol-ledger, .ol-scene-combatbar, .ol-scene-card) { transition: none; }
+}
+.ol-flotante .ol-eco { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.6fr); gap: .15em; }
+.ol-flotante .ol-eco-move { white-space: nowrap; text-overflow: clip; }
+.ol-flotante .ol-eco-move i { font-size: .85em; }
+.ol-flotante .ol-scene-res .ol-chip { white-space: nowrap; }
+.ol-flotante .ol-scene-res .ol-chip-nombre { display: inline-block; max-width: 4.6em; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+.ol-flotante .ol-qa img { width: 1.7em; height: 1.7em; }
+.ol-flotante .ol-qa-list { gap: .15em; }
+.ol-flotante .ol-qa { padding: .08em; }
+.ol-flotante .ol-qa img { width: 1.55em; height: 1.55em; }

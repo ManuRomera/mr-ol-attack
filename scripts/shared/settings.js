@@ -1,4 +1,4 @@
-import { MODULE_ID, SETTING_ACTION_PROFILE_REGISTRY, SETTING_SCENE_TRACKER_WINDOW_STATE, SETTING_DAMAGE_LEDGER_STATE, SETTING_PLAYER_SCENE_PUBLIC_STATE, SETTING_SYSTEM_ADAPTER_CONFIG, SETTING_AJUSTES_IMPORTADOS, SETTING_SHEET_ROUTE, MODULO_ORIGEN } from "./constants.js";
+import { MODULE_ID, SETTING_ACTION_PROFILE_REGISTRY, SETTING_SCENE_TRACKER_WINDOW_STATE, SETTING_DAMAGE_LEDGER_STATE, SETTING_PLAYER_SCENE_PUBLIC_STATE, SETTING_SYSTEM_ADAPTER_CONFIG, SETTING_AJUSTES_IMPORTADOS, SETTING_SHEET_ROUTE, SETTING_MONITOR_FANTASMA, MODULO_ORIGEN } from "./constants.js";
 import { ActionProfileConfigApp } from "../ui/action-profile-config.js";
 import { SystemAdapterConfigApp } from "../ui/system-adapter-config.js";
 import { getDefaultSystemAdapterConfig } from "./system-data.js";
@@ -22,6 +22,19 @@ export function registerSettings() {
     config: false,
     type: Boolean,
     default: false
+  });
+
+  // Monitor en combate casi transparente; cada pieza se vuelve opaca al pasar el cursor.
+  game.settings.register(MODULE_ID, SETTING_MONITOR_FANTASMA, {
+    name: "OLATTACK.Settings.Ghost",
+    hint: "OLATTACK.Settings.GhostHint",
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: false,
+    onChange: () => {
+      for (const app of foundry.applications.instances.values()) if (app.element?.classList.contains("ol-scene-tracker") && app.rendered) app.render();
+    }
   });
 
   game.settings.register(MODULE_ID, SETTING_SHEET_ROUTE, {

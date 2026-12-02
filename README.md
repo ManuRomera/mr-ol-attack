@@ -36,7 +36,7 @@ Tiene su propio id (`mr-ol-attack`), así que **puedes tener los dos instalados*
 | 🔥 **Furia hasta que la quites** | Entrar en Furia gasta un uso y se mantiene en cada ataque hasta que la desactivas. Usar el rasgo Furia entra o sale de ella. |
 | 🔗 **Fichas vinculadas** | Para un personaje con dos fichas (p. ej. dos personalidades): comparten **espacios de conjuro por nivel** y **objetos con el mismo nombre**. Lo que se gasta o recupera en una se refleja en la otra. |
 | 🎨 **Colores de D&D5e** | Monitor y panel con el pergamino y el granate de la hoja de dnd5e, en tema claro y oscuro. |
-| 🫧 **Monitor flotante** | En combate la ventana desaparece: las tarjetas flotan como cristal sobre la escena, en **horizontal o vertical** a elección de cada usuario, y se ajustan solas al espacio. |
+| 🫧 **Monitor flotante** | En combate la ventana desaparece: las tarjetas flotan como cristal sobre la escena, en **horizontal o vertical** a elección de cada usuario, y se ajustan solas al espacio. Opcional: **modo fantasma** 👻, casi transparente y opaco al pasar el cursor. |
 
 <p align="center">
   <img src="docs/img/panel-es.webp" alt="Panel rápido abierto desde la ficha de dnd5e" width="78%">
@@ -98,7 +98,7 @@ It has its own id (`mr-ol-attack`), so **you can keep both installed** and pick 
 | 🔥 **Rage until you end it** | Entering Rage spends one use and stays on for every attack until you turn it off. Using the Rage feature enters or ends it. |
 | 🔗 **Linked sheets** | For a character with two sheets (e.g. two personalities): they share **spell slots by level** and **items with the same name**. Whatever is spent or recovered on one is mirrored on the other. |
 | 🎨 **D&D5e colours** | Monitor and panel use the parchment and crimson of the dnd5e sheet, in light and dark themes. |
-| 🫧 **Floating monitor** | In combat the window disappears: cards float as glass over the scene, **horizontal or vertical** as each user prefers, and fit the available space on their own. |
+| 🫧 **Floating monitor** | In combat the window disappears: cards float as glass over the scene, **horizontal or vertical** as each user prefers, and fit the available space on their own. Optional **ghost mode** 👻: nearly transparent, opaque on hover. |
 
 <p align="center">
   <img src="docs/img/panel-en.webp" alt="Quick panel opened from the dnd5e sheet" width="78%">

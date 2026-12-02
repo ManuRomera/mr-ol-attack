@@ -1,5 +1,5 @@
 import { engancharTarjetas } from "./panel-rapido.js";
-import { SOCKET_NS } from "../shared/constants.js";
+import { MODULE_ID, SOCKET_NS, SETTING_MONITOR_FANTASMA } from "../shared/constants.js";
 import { OLApp } from "./base-app.js";
 import { jq } from "../shared/compat.js";
 import { safeNum } from "../lib/utils.js";
@@ -121,13 +121,14 @@ export class OLSceneTrackerPlayerApp extends OLApp {
         activeName: publicMeta.activeName || null
       }),
       isCombatMode: true,
+      fantasma: !!game.settings.get(MODULE_ID, SETTING_MONITOR_FANTASMA),
       isCombatVertical: this.combatOrientation === "vertical"
     };
   }
 
   async _onRender(context, options) {
     await super._onRender(context, options);
-    this._modoFlotante(true, this.combatOrientation === "vertical");
+    this._modoFlotante(true, this.combatOrientation === "vertical", game.settings.get(MODULE_ID, SETTING_MONITOR_FANTASMA));
     this._registerHooks();
   }
 
@@ -139,6 +140,10 @@ export class OLSceneTrackerPlayerApp extends OLApp {
   activateListeners(html) {
     engancharTarjetas(html[0]);
     html.on("click", '[data-action="refresh"]', (ev) => { ev.preventDefault(); this.render(); });
+    html.on("click", '[data-action="toggle-fantasma"]', async (ev) => {
+      ev.preventDefault();
+      await game.settings.set(MODULE_ID, SETTING_MONITOR_FANTASMA, !game.settings.get(MODULE_ID, SETTING_MONITOR_FANTASMA));
+    });
     html.on("click", '[data-action="toggle-orientation"]', (ev) => {
       ev.preventDefault();
       this.combatOrientation = this.combatOrientation === "vertical" ? "horizontal" : "vertical";

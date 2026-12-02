@@ -13,6 +13,7 @@
     </div>
 
     <div class="ol-scene-toolbar">
+      <button type="button" class="ol-icon-btn {{#if fantasma}}is-on{{/if}}" data-action="toggle-fantasma" data-tooltip="{{localize 'OLATTACK.Scene.Ghost'}}" aria-label="{{localize 'OLATTACK.Scene.Ghost'}}" aria-pressed="{{#if fantasma}}true{{else}}false{{/if}}"><i class="fa-solid fa-ghost"></i></button>
       <button type="button" class="ol-icon-btn" data-action="toggle-orientation" data-tooltip="{{localize 'OLATTACK.Scene.Orientation'}}" aria-label="{{localize 'OLATTACK.Scene.Orientation'}}"><i class="fa-solid {{#if isCombatVertical}}fa-grip{{else}}fa-grip-lines-vertical{{/if}}"></i></button>
       <button type="button" class="ol-icon-btn" data-action="refresh" data-tooltip="{{localize 'OLATTACK.Scene.Refresh'}}" aria-label="{{localize 'OLATTACK.Scene.Refresh'}}"><i class="fa-solid fa-rotate"></i></button>
     </div>

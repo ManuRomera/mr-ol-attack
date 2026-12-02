@@ -1,5 +1,5 @@
 import { engancharTarjetas } from "./panel-rapido.js";
-import { MODULE_ID, SETTING_SCENE_TRACKER_WINDOW_STATE, SETTING_PLAYER_SCENE_PUBLIC_STATE, SOCKET_NS } from "../shared/constants.js";
+import { MODULE_ID, SETTING_SCENE_TRACKER_WINDOW_STATE, SETTING_PLAYER_SCENE_PUBLIC_STATE, SOCKET_NS, SETTING_MONITOR_FANTASMA } from "../shared/constants.js";
 import { OLApp } from "./base-app.js";
 import { olConfirm, olNumber } from "./dialogs.js";
 import { jq, filePicker } from "../shared/compat.js";
@@ -640,6 +640,7 @@ export class OLSceneTrackerApp extends OLApp {
       combatMeta: this._buildCombatMeta(isCombatMode ? rows : []),
       damageLedger: getDamageLedgerView(),
       combatOrientation: this.combatOrientation,
+      fantasma: !!game.settings.get(MODULE_ID, SETTING_MONITOR_FANTASMA),
       isCombatVertical: this.combatOrientation === "vertical",
       open: { ledger: this.abierto("ledger", false) }
     };
@@ -647,7 +648,7 @@ export class OLSceneTrackerApp extends OLApp {
 
   async _onRender(context, options) {
     await super._onRender(context, options);
-    this._modoFlotante(this.displayMode === "combat", this.combatOrientation === "vertical");
+    this._modoFlotante(this.displayMode === "combat", this.combatOrientation === "vertical", game.settings.get(MODULE_ID, SETTING_MONITOR_FANTASMA));
     this._registerHooks();
     this._schedulePublish();
   }
@@ -671,6 +672,10 @@ export class OLSceneTrackerApp extends OLApp {
 
     html.on("click", '[data-action="open-config"]', (ev) => { ev.preventDefault(); this._openSelectionConfig(); });
 
+    html.on("click", '[data-action="toggle-fantasma"]', async (ev) => {
+      ev.preventDefault();
+      await game.settings.set(MODULE_ID, SETTING_MONITOR_FANTASMA, !game.settings.get(MODULE_ID, SETTING_MONITOR_FANTASMA));
+    });
     html.on("click", '[data-action="toggle-orientation"]', (ev) => {
       ev.preventDefault();
       this.combatOrientation = this.combatOrientation === "vertical" ? "horizontal" : "vertical";

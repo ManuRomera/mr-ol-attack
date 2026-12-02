@@ -364,5 +364,8 @@
   "OLATTACK.Conflict": "MR- OL Attack no se ha iniciado porque OL Attack también está activo. Activa solo uno de los dos en Gestionar módulos.",
   "OLATTACK.Eco.actionShort": "Acc",
   "OLATTACK.Eco.bonusShort": "Adic",
-  "OLATTACK.Eco.reactionShort": "Reac"
+  "OLATTACK.Eco.reactionShort": "Reac",
+  "OLATTACK.Settings.Ghost": "Monitor de combate casi transparente",
+  "OLATTACK.Settings.GhostHint": "En combate, las piezas del monitor se ven muy transparentes para dejar ver la escena; cada una se vuelve opaca al pasar el cursor por encima. Solo para este navegador.",
+  "OLATTACK.Scene.Ghost": "Modo fantasma: casi transparente, opaco al pasar el cursor"
 }

@@ -20,6 +20,7 @@ export const FLAG_RASGOS_EXTRA_DICE = "ol-attack-rasgos-extra-dice";
 export const FLAG_CONCENTRATION = "ol-attack-concentration";
 export const FLAG_RAGE_ACTIVE = "ol-attack-rage-active";
 export const SETTING_SHEET_ROUTE = "sheetRoute";
+export const SETTING_MONITOR_FANTASMA = "monitorFantasma";
 export const SETTING_AJUSTES_IMPORTADOS = "ajustesImportadosDeOlAttack";
 
 export const FLAG_ACTION_PROFILE_OVERRIDE = "ol-attack-action-profile-override";
