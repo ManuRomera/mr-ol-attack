@@ -124,7 +124,7 @@ async function applyDamage(btn, message, data) {
 
     const content = `
       <div class="ol-prev">
-        <p class="ol-nota">${isImpacto ? tr("OLATTACK.Impact.RulesNote") : isHomebrew ? tr("OLATTACK.Chat.RulesHomebrew") : tr("OLATTACK.Chat.RulesNormal")}</p>
+        <p class="ol-nota">${tr("OLATTACK.Impact.RulesNote")}</p>
         ${previews.map((p) => `
           <label class="ol-prev-target">
             <input type="checkbox" class="ol-pre-check" data-uuid="${escapeHtml(p.uuid)}" checked>

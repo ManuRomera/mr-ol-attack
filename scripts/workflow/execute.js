@@ -2,7 +2,6 @@ import { SOCKET_NS } from "../shared/constants.js";
 import { flagsTarjeta } from "../lib/flags.js";
 import { gp, safeNum, escapeHtml, cleanDiceBonus, translateDamageType, sanitizeFormulaLoose } from "../lib/utils.js";
 import { getProfBonus, autoAbilityForItem, getActorDamageBonusFormula } from "../lib/actor.js";
-import { getExhaustionInfo } from "../lib/exhaustion.js";
 import { getDamagePartsDetailed, getHealingPartsDetailed, inferHpGrantParts } from "../lib/damage.js";
 import { getItemUses, consumeItemUse } from "../lib/uses.js";
 import { inferBonusDie, inferAutoEffectRoll } from "../lib/trait-infer.js";
@@ -24,6 +23,7 @@ import { esTiradaDeAtaque, claveObjetivo, bonoAtaque, baseDeAtaque, evaluarObjet
 // Todo el aspecto vive en styles/ol-attack.css (clases `ol-chat-*`), de modo que respeta el tema
 // claro/oscuro del chat y el modo de alto contraste en lugar de llevar colores en línea.
 const tt = (key, data) => game.i18n.format(key, data ?? {});
+const nombreCar = (ab) => String(game.i18n.localize(CONFIG.DND5E?.abilities?.[ab]?.abbreviation ?? ab ?? "")).toUpperCase();
 
 function chatHead({ img, title, tags = [] }) {
   return `<header class="ol-chat-head">
@@ -139,7 +139,7 @@ export async function postChoiceModeCard({ actor, token, item, targetUuids = [],
           spellLevel: Number(spellLevel || 0),
           slotKey: slotKey || null,
           consumeSlot: !!consumeSlot,
-          systemMode: "normal",
+          systemMode: "impacto",
           attackTags: [],
           templateUuid: null,
           saveDefs: [],
@@ -338,11 +338,11 @@ export async function runAction({ actor, token, item, opts }) {
   let traitExtraPrimary = false;
 
   const isOffhand = !!opts.isOffhand;
-  const isHomebrew = opts.systemMode === "homebrew";
+  const isHomebrew = false;
   // Impacto automático: suma los extras como el homebrew, pero sin competencia ni doble tirada;
   // la ventaja, el Agotamiento y la CA van a M (ver lib/impacto.js).
-  const isImpacto = opts.systemMode === "impacto";
-  const sumaExtras = isHomebrew || isImpacto;
+  const isImpacto = true;
+  const sumaExtras = true;
   // Seguridad: Ataque Temerario / Reckless debe forzar ventaja aunque el caller no haya pasado mode.
   // (En impacto el temerario cuenta como su propia fuente de ventaja, ver evaluarObjetivo.)
   const modoAtaque = (opts.applyReckless && !isImpacto) ? "adv" : (opts.mode ?? "normal");
@@ -357,10 +357,7 @@ else if (opts.ability === "auto") ab = autoAbilityForItem(item, actor);
 else ab = opts.ability;
 
 const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
-  const prof = (opts.prof && !isImpacto) ? getProfBonus(actor) : 0;
   const temp = safeNum(opts.temp, 0);
-  const ex = getExhaustionInfo(actor);
-  const exhaustionPenalty = ex.penalty;
 
   // Bonos/penalizadores de daño del actor (derivados de estados/ActiveEffects)
   // En Homebrew solo aplicamos los que sean claramente numéricos para evitar mezclar daños de tipo distinto.
@@ -531,59 +528,38 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
     const part = rollParts[i] || {};
     const baseF = String(part.formula || "0");
     let f = baseF;
-    let sumMod = 0, sumProf = 0, sumTemp = 0, sumExh = 0, sumDef = 0;
+    // Sumandos fijos de la primera parte, con su origen, para el desglose «1d12 [12] + 3 (FUE) + 2 (Furia)».
+    const sumandos = [];
     let bonusApplied = "";
 
-    if (cardKind === "damage" && i === 0 && !isOffhand) {
-      const allowAutoDamageAddons = opts.dmgMode !== "manual";
-      if (sumaExtras) {
-        const allowHomebrewAbilityMod = !(item?.type === "spell" && opts.ability === "auto");
-        if (allowAutoDamageAddons && allowHomebrewAbilityMod && mod) { f += ` + ${mod}`; sumMod = mod; }
-        if (allowAutoDamageAddons && prof) { f += ` + ${prof}`; sumProf = prof; }
-        if (allowAutoDamageAddons && temp) { f += ` + ${temp}`; sumTemp = temp; }
-        if (allowAutoDamageAddons && opts.applyRage) f += ` + ${safeNum(opts.rageBonus, 0)}`;
-        if (allowAutoDamageAddons && !isImpacto && ex.level > 0 && exhaustionPenalty > 0) { f += ` - ${exhaustionPenalty}`; sumExh = -exhaustionPenalty; }
-
-        // Bonos/penalizadores de estados (si son numéricos)
-        if (allowAutoDamageAddons && actorDmgBonusSafe) { f += ` + (${actorDmgBonusSafe})`; bonusApplied = actorDmgBonusSafe; }
-      } else {
-        if (allowAutoDamageAddons && temp) { f += ` + ${temp}`; sumTemp = temp; }
-      }
-
-      // Atacante Salvaje se gestiona como reroll del daño del arma (más abajo), no como sustitución de fórmula.
-    } else if (cardKind !== "damage" && i === 0 && cardKind !== "effectRoll") {
-      if (temp) { f += ` + ${temp}`; sumTemp = temp; }
+    if (cardKind === "damage" && i === 0 && !isOffhand && opts.dmgMode !== "manual") {
+      const allowAbilityMod = !(item?.type === "spell" && opts.ability === "auto");
+      if (allowAbilityMod && mod) sumandos.push({ n: mod, de: nombreCar(ab) });
+      if (temp) sumandos.push({ n: temp, de: tt("OLATTACK.Chat.Bonus") });
+      if (opts.applyRage && safeNum(opts.rageBonus, 0)) sumandos.push({ n: safeNum(opts.rageBonus, 0), de: tt("OLATTACK.Impact.Rage") });
+      if (actorDmgBonusSafe) bonusApplied = actorDmgBonusSafe;
+    } else if (cardKind !== "damage" && i === 0 && cardKind !== "effectRoll" && temp) {
+      sumandos.push({ n: temp, de: tt("OLATTACK.Chat.Bonus") });
     }
+    for (const s of sumandos) f += ` + ${s.n}`;
+    if (bonusApplied) f += ` + (${bonusApplied})`;
 
     // Atacante Salvaje (arma): tirar 2 veces los dados del arma y elegir el resultado.
     const savageActive = !!(opts.applySavage && cardKind === "damage" && i === 0 && !isOffhand && isSavageAttackerEligible(item));
 
     let chosen, other, allRolls;
     if (savageActive) {
-      const doBase = async () => {
-        const r = new Roll(baseF, rollData);
-        await r.evaluate();
-        return r;
-      };
+      const doBase = async () => new Roll(baseF, rollData).evaluate();
       const r1 = await doBase();
       const r2 = await doBase();
       const baseChosen = r1.total >= r2.total ? r1 : r2;
       const baseOther = baseChosen === r1 ? r2 : r1;
       allRolls = [r1, r2];
-
-      // Valor numérico de bonusApplied (expresión sin dados)
       let bonusVal = 0;
       if (bonusApplied) {
-        try {
-          const br = new Roll(String(bonusApplied), rollData);
-          await br.evaluate();
-          bonusVal = safeNum(br.total, 0);
-        } catch {}
+        try { bonusVal = safeNum((await new Roll(String(bonusApplied), rollData).evaluate()).total, 0); } catch {}
       }
-
-      const rageVal = (sumaExtras && opts.applyRage && opts.dmgMode !== "manual") ? safeNum(opts.rageBonus, 0) : 0;
-      const adds = [sumMod, sumProf, sumTemp, rageVal, sumExh, bonusVal];
-
+      const adds = [...sumandos.map((s) => s.n), bonusVal];
       chosen = augmentRoll(baseChosen, adds);
       other = augmentRoll(baseOther, adds);
     } else {
@@ -593,37 +569,25 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
     if (game.dice3d && allRolls) dice3dPromises.push(...allRolls.map((r) => game.dice3d.showForRoll(r, game.user, true)));
     else if (game.dice3d) dice3dPromises.push(game.dice3d.showForRoll(chosen, game.user, true));
 
-    let rollTotal = chosen.total;
-
+    const rollTotal = chosen.total;
     total += rollTotal;
     appData.push({ amount: rollTotal, type: part.type || "bludgeoning", applyCurrent: !!part.applyCurrent, formula: chosen.formula || part.formula || "", label: part.label || "" });
 
-    const diceResults = chosen.dice?.map((d) => `[${d.total}]`).join(" + ") || "";
+    const diceResults = chosen.dice?.map((d) => d.results?.filter((r) => r.active !== false).map((r) => r.result).join(", ") ?? d.total) ?? [];
+    const sig = (n) => (n < 0 ? ` − ${-n}` : ` + ${n}`);
+    const desglose = `${escapeHtml(baseF)}${diceResults.length ? ` [${escapeHtml(diceResults.join(" | "))}]` : ""}`
+      + sumandos.map((s) => `${sig(s.n)} <small>(${escapeHtml(s.de)})</small>`).join("")
+      + (bonusApplied ? ` + <code>${escapeHtml(bonusApplied)}</code> <small>(${tt("OLATTACK.Chat.States")})</small>` : "");
     const labelTxt = part.label ? ` <small>(${escapeHtml(part.label)})</small>` : "";
-    const totalAjustes = sumMod + sumProf + sumTemp + sumExh + sumDef;
-    const signed = (n) => `${n >= 0 ? "+" : ""}${n}`;
 
     breakdown += `
       <div class="ol-chat-row">
         <div class="ol-chat-line"><span><strong>${rollTotal}</strong> ${escapeHtml(translateDamageType(part.type))}${labelTxt}</span></div>
+        <div class="ol-chat-desglose">${desglose} = <b>${rollTotal}</b></div>
         <div class="ol-hidden-details">
-          ${part.label ? `${tt("OLATTACK.Chat.Bonus")}: <b>${escapeHtml(part.label)}</b><br>` : ""}
-          ${tt("OLATTACK.Chat.Formula")}: <code>${escapeHtml(chosen.formula)}</code><br>
-          ${tt("OLATTACK.Chat.Dice")}: <span class="ol-chat-dice">${escapeHtml(diceResults)}</span> = <b>${chosen.total}</b>
-          ${other ? `<br>${tt("OLATTACK.Chat.DoubleRoll")}: [${other.total}] vs [${chosen.total}]` : ""}
-          ${ex.level > 0 && isHomebrew && i === 0 && cardKind === "damage" ? `<br>${tt("OLATTACK.Chat.Exhaustion", { level: ex.level, penalty: exhaustionPenalty })}` : ""}
-          ${bonusApplied ? `<br>${tt("OLATTACK.Chat.StatesBonus")}: <code>${escapeHtml(bonusApplied)}</code>` : ""}
+          ${tt("OLATTACK.Chat.Formula")}: <code>${escapeHtml(chosen.formula)}</code>
+          ${other ? `<br>${tt("OLATTACK.Chat.Savage")}: [${other.total}] / [${chosen.total}]` : ""}
           ${part.isScaled ? `<br>${tt("OLATTACK.Chat.Upcast")}` : ""}
-          <dl class="ol-chat-sums">
-            <dt>${tt("OLATTACK.Chat.Base")}</dt><dd><code>${escapeHtml(String(part.formula || "0"))}</code></dd>
-            <dt>Mod</dt><dd>${signed(sumMod)}</dd>
-            <dt>Prof</dt><dd>${signed(sumProf)}</dd>
-            <dt>Temp</dt><dd>${signed(sumTemp)}</dd>
-            <dt>${tt("OLATTACK.Chat.ExhaustionShort")}</dt><dd>${signed(sumExh)}</dd>
-            ${bonusApplied ? `<dt>${tt("OLATTACK.Chat.States")}</dt><dd><code>${escapeHtml(bonusApplied)}</code></dd>` : ""}
-            <dt>${tt("OLATTACK.Chat.Defense")}</dt><dd>${signed(sumDef)}</dd>
-            <dt>${tt("OLATTACK.Chat.TotalAdjust")}</dt><dd><b>${signed(totalAjustes)}</b></dd>
-          </dl>
         </div>
       </div>`;
   }
@@ -676,33 +640,37 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
         } catch {}
       }
       impacto.base = baseDeAtaque({ actor, token, item, isOffhand, A, modo: modoAtaque, temerario: !!opts.applyReckless, dadoAtaque, dadoAtaqueFormula: fDado, cobertura: opts.cover });
+      const b = impacto.base;
+      const ventajaTxt = (ev) => [...ev.ventajas.map((v) => `+5 ${v}`), ...ev.desventajas.map((v) => `−5 ${v}`)].join(", ");
+      // Desglose de M por objetivo: A + 10 − CA ± ventaja + dado − agotamiento − cobertura.
+      const desgloseM = (ev) => [
+        `A ${fmtM(b.A)}`, "+10", `−${ev.critico ? 0 : ev.ca} CA${ev.critico ? ` (${tt("OLATTACK.Impact.AutoCrit")})` : ""}`,
+        ev.ventaja ? `${ev.ventaja > 0 ? "+5" : "−5"} (${escapeHtml(ventajaTxt(ev))})` : "",
+        b.dadoAtaque ? `${fmtM(b.dadoAtaque)} (${escapeHtml(b.dadoAtaqueFormula)})` : "",
+        b.agotamiento ? `−${2 * b.agotamiento} (${tt("OLATTACK.Chat.ExhaustionShort")})` : "",
+        b.cobertura ? `−${b.cobertura} (${tt("OLATTACK.Impact.Cover")})` : ""
+      ].filter(Boolean).join(" ") + ` = <b>M ${fmtM(ev.M)}</b> → F = (11 ${ev.M < 0 ? "−" : "+"} ${Math.abs(ev.M)}) / 10 = <b>${fmtF(ev.F)}</b>${b.roce && ev.F <= 1 ? ` · ${tt("OLATTACK.Impact.Graze")}` : ""}`;
       const filas = [];
       for (const tg of targets) {
-        const ev = evaluarObjetivo(impacto.base, tg);
+        const ev = evaluarObjetivo(b, tg);
         impacto.objetivos[claveObjetivo(tg.document.uuid)] = ev;
         const dano = tg.actor ? previaImpacto(tg.actor, appData, ev.F, attackTags) : null;
-        const fuentes = [...ev.ventajas.map((v) => `+ ${v}`), ...ev.desventajas.map((v) => `− ${v}`)].join(" · ");
+        ev.final = dano?.applied ?? Math.floor(total * ev.F);
+        const mods = dano ? [...new Set(dano.partes.filter((x) => x.label).map((x) => x.label))].join(" · ") : "";
         filas.push(`<li class="ol-impacto-fila ${ev.solido ? "is-solido" : "is-flojo"}">
           <span class="ol-impacto-nombre">${escapeHtml(ev.nombre)}</span>
-          <span>${tt("OLATTACK.Impact.Row", { ca: ev.critico ? `0 (${tt("OLATTACK.Impact.AutoCrit")})` : ev.ca, m: fmtM(ev.M), f: fmtF(ev.F) })}</span>
-          <b>${dano ? `${dano.applied} ${tt("OLATTACK.Chat.DamageWord")}` : ""}</b>
-          <em>${tt(ev.solido ? "OLATTACK.Impact.Solid" : "OLATTACK.Impact.Weak")}</em>
-          ${fuentes ? `<small>${escapeHtml(fuentes)}</small>` : ""}
+          <b class="ol-impacto-final">${ev.final}</b>
+          <span class="ol-impacto-cuenta">${total} × F ${fmtF(ev.F)}${mods ? ` · ${escapeHtml(mods)}` : ""} · <em>${tt(ev.solido ? "OLATTACK.Impact.Solid" : "OLATTACK.Impact.Weak")}</em></span>
+          <small>${tt("OLATTACK.Impact.Row", { ca: ev.critico ? `0 (${tt("OLATTACK.Impact.AutoCrit")})` : ev.ca, m: fmtM(ev.M), f: fmtF(ev.F) })}${ev.ventaja ? ` · ${escapeHtml(ventajaTxt(ev))}` : ""}</small>
+          <div class="ol-hidden-details">${desgloseM(ev)}</div>
         </li>`);
       }
-      const b = impacto.base;
-      const ajustes = [
-        `A ${fmtM(b.A)}`,
-        b.dadoAtaque ? `${tt("OLATTACK.Impact.AttackDie")} ${escapeHtml(b.dadoAtaqueFormula)} = ${fmtM(b.dadoAtaque)}` : "",
-        b.cobertura ? `${tt("OLATTACK.Impact.Cover")} −${b.cobertura}` : "",
-        b.agotamiento ? `${tt("OLATTACK.Chat.ExhaustionShort")} −${2 * b.agotamiento}` : "",
-        b.roce ? tt("OLATTACK.Impact.Graze") : ""
-      ].filter(Boolean).join(" · ");
       const maestria = gp(item, "system.mastery");
       const nombreMaestria = maestria ? (CONFIG.DND5E?.weaponMasteries?.[maestria]?.label ?? maestria) : "";
       breakdown += `
+        <div class="ol-chat-row ol-chat-total"><span>${tt("OLATTACK.Impact.FullRoll")}</span><b>${total}</b></div>
         <div class="ol-chat-row ol-impacto">
-          <div class="ol-chat-line"><span><strong><i class="fa-solid fa-bullseye" inert></i> ${tt("OLATTACK.Impact.Title")}</strong> <small>${ajustes}</small></span></div>
+          <div class="ol-chat-line"><span><strong><i class="fa-solid fa-bullseye" inert></i> ${tt("OLATTACK.Impact.Title")}</strong> <small>A ${fmtM(b.A)}</small></span></div>
           ${filas.length ? `<ul class="ol-impacto-lista">${filas.join("")}</ul>` : `<p class="ol-impacto-sin">${tt("OLATTACK.Impact.NoTargets")}</p>`}
           ${nombreMaestria && maestria !== "graze" ? `<p class="ol-impacto-nota">${tt("OLATTACK.Impact.Mastery", { m: escapeHtml(game.i18n.localize(nombreMaestria)) })}</p>` : ""}
         </div>`;
@@ -737,8 +705,15 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
   const firstType = String(rollParts[0]?.type || "").toLowerCase();
   const isTempHp = firstType === "temphp" || firstType.includes("temp");
   const isTempMax = firstType === "tempmax";
+  const finales = impacto?.ataque ? Object.values(impacto.objetivos).map((o) => o.final) : [];
   const centerLabel = cardKind === "damage"
-    ? `<b>${total}</b> ${tt("OLATTACK.Chat.DamageWord")}`
+    ? (finales.length === 1
+      ? `<b>${finales[0]}</b> ${tt("OLATTACK.Chat.DamageWord")} <small class="ol-center-sub">${total} × F ${fmtF(Object.values(impacto.objetivos)[0].F)}</small>`
+      : finales.length
+        ? `<b>${finales.join(" / ")}</b> ${tt("OLATTACK.Chat.DamageWord")} <small class="ol-center-sub">${tt("OLATTACK.Impact.PerTarget")}</small>`
+        : impacto?.ataque
+          ? `<b>${total}</b> × F <small class="ol-center-sub">${tt("OLATTACK.Impact.FAtApply")}</small>`
+          : `<b>${total}</b> ${tt("OLATTACK.Chat.DamageWord")}`)
     : cardKind === "heal"
       ? (isTempMax ? `<b>+${total}</b> ${tt("OLATTACK.Chat.TempMaxWord")}` : (isTempHp ? `<b>+${total}</b> ${tt("OLATTACK.Chat.TempHpWord")}` : `<b>+${total}</b> ${tt("OLATTACK.Chat.HealWord")}`))
       : cardKind === "bonusdie"

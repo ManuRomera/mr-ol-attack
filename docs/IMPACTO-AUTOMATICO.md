@@ -2,7 +2,7 @@
 
 *English below.*
 
-Variante alternativa de combate: **todo ataque impacta** y el daño se multiplica por un factor **F** que sale de comparar el bonificador de ataque con la CA del objetivo. Se activa en **Configurar ajustes → MR- OL Attack → Reglas de ataque → Impacto automático (D&D 2024)** (ajuste del mundo, solo el máster; recarga Foundry). Con «OL Attack» todo sigue como siempre (homebrew de OL o 5e normal por objeto).
+Desde la 0.7.0 es **la única regla de ataque** del módulo (las reglas caseras de OL —competencia al daño, ventaja que tira el daño dos veces, defensa CA − 10, resistencia −33 %— quedaron obsoletas). **Todo ataque impacta** y el daño se multiplica por un factor **F** que sale de comparar el bonificador de ataque con la CA del objetivo.
 
 ## Cómo calcula
 
@@ -42,7 +42,7 @@ Lo demás (alcance largo, Ayuda, rasgos de monstruo…) se marca con los botones
 
 ## Aplicar el daño
 
-La tarjeta muestra por objetivo **CA · M · F · daño final · sólido/flojo** y las fuentes de ventaja. **Aplicar daño** usa la F de cada objetivo (si aplicas a tokens que no eran objetivo, se calcula en ese momento), con la vista previa «tirada → final». El daño pendiente del monitor guarda la F de cada objetivo.
+El **número grande** de la tarjeta es el **daño final** contra el objetivo (con varios, uno por objetivo). Debajo, cada tipo de daño con su cuenta (`1d12 [12] + 3 (FUE) + 2 (Furia) = 17`, Frenesí `2d6 [9]`…), la **tirada completa** y, por objetivo, `26 × F 1,3`, **CA · M · F**, sólido/flojo y las fuentes de ventaja; **Ver detalles** enseña cómo sale M. **Aplicar daño** usa la F de cada objetivo (si aplicas a tokens que no eran objetivo, se calcula en ese momento), con la vista previa «tirada → final». El daño pendiente del monitor guarda la F de cada objetivo.
 
 ## Lo que se queda a mano
 
@@ -55,7 +55,7 @@ La tarjeta muestra por objetivo **CA · M · F · daño final · sólido/flojo**
 
 # Automatic Impact (D&D 2024) in MR- OL Attack
 
-An alternative way to fight: **every attack hits** and damage is multiplied by a factor **F** that comes from the attack bonus against the target's AC. Turn it on in **Configure Settings → MR- OL Attack → Attack rules → Automatic Impact (D&D 2024)** (world setting, GM only; Foundry reloads). With "OL Attack" everything stays as before.
+Since 0.7.0 it is **the module's only attack rule** (the old OL house rules —proficiency to damage, advantage rolling damage twice, AC − 10 defense, −33% resistance— are obsolete). **Every attack hits** and damage is multiplied by a factor **F** that comes from the attack bonus against the target's AC.
 
 ## How it works
 
@@ -95,7 +95,7 @@ Everything else (long range, Help, monster traits…) uses the **Advantage** or 
 
 ## Applying damage
 
-The card shows **AC · M · F · final damage · solid/weak** per target, plus the advantage sources. **Apply damage** uses each target's F (for tokens that weren't targeted, it is worked out then), with a "roll → final" preview. The monitor's pending damage keeps each target's F.
+The card's **big number** is the **final damage** against the target (with several, one per target). Below, each damage type with its sum (`1d12 [12] + 3 (STR) + 2 (Rage) = 17`, Frenzy `2d6 [9]`…), the **full roll** and, per target, `26 × F 1.3`, **AC · M · F**, solid/weak and the advantage sources; **Show details** shows how M comes out. **Apply damage** uses each target's F (for tokens that weren't targeted, it is worked out then), with a "roll → final" preview. The monitor's pending damage keeps each target's F.
 
 ## Left to the table
 

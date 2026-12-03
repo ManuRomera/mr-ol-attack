@@ -36,6 +36,5 @@ export const SETTING_PLAYER_SCENE_PUBLIC_STATE = "playerScenePublicState";
 export const SETTING_SYSTEM_ADAPTER_CONFIG = "systemAdapterConfig";
 
 // Variante «Impacto automático» (D&D 2024): ajuste del mundo y marcas del actor.
-export const SETTING_REGLAS_ATAQUE = "reglasAtaque";
 export const FLAG_TEMERARIO = "ol-impacto-temerario";
 export const FLAG_PREPARADO = "ol-impacto-preparado";

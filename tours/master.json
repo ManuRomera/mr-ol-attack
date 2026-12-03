@@ -72,21 +72,9 @@
       "tooltipDirection": "LEFT"
     },
     {
-      "id": "reglas-ol",
-      "title": "OLATTACK.Tour.Step.reglas_ol.T",
-      "content": "OLATTACK.Tour.Step.reglas_ol.C"
-    },
-    {
       "id": "reglas-impacto",
       "title": "OLATTACK.Tour.Step.reglas_impacto.T",
       "content": "OLATTACK.Tour.Step.reglas_impacto.C"
-    },
-    {
-      "id": "ajuste-reglas",
-      "title": "OLATTACK.Tour.Step.ajuste_reglas.T",
-      "content": "OLATTACK.Tour.Step.ajuste_reglas.C",
-      "selector": "#settings button[data-action=openApp][data-app=configure]",
-      "tooltipDirection": "LEFT"
     },
     {
       "id": "monitor",

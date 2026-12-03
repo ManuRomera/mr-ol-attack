@@ -9,7 +9,7 @@
  *    objetivo nuevo al aplicar el daño (p. ej. el máster aplica a tokens seleccionados).
  *  - objetivos: {claveObjetivo(uuidDelToken): {nombre, ca, M, F, solido, fuentes, critico}} al tirar.
  */
-import { MODULE_ID, SETTING_REGLAS_ATAQUE, FLAG_TEMERARIO } from "../shared/constants.js";
+import { FLAG_TEMERARIO } from "../shared/constants.js";
 import { calcularMF, ventajaNeta, danoFinal, esSolido } from "./impacto-formula.js";
 import { getActorAcValue, getActorHpData, updateActorHpData } from "../shared/system-data.js";
 import { getExhaustionInfo } from "./exhaustion.js";
@@ -19,9 +19,8 @@ import { gp, safeNum } from "./utils.js";
 
 const t = (k, d) => game.i18n.format(k, d ?? {});
 
-export const reglaImpacto = () => {
-  try { return game.settings.get(MODULE_ID, SETTING_REGLAS_ATAQUE) === "impacto"; } catch { return false; }
-};
+/** Impacto automático es la única regla de ataque del módulo (las reglas de OL quedaron obsoletas). */
+export const reglaImpacto = () => true;
 
 const actividades = (item) => Array.from(item?.system?.activities ?? []);
 const actividadDeAtaque = (item) => actividades(item).find((a) => a.type === "attack") ?? null;
@@ -152,4 +151,4 @@ export async function aplicarImpacto(tActor, damages, F = 1, attackTags = []) {
 }
 
 export const fmtF = (F) => (Math.round(F * 100) / 100).toLocaleString(game.i18n.lang, { maximumFractionDigits: 2 });
-export const fmtM = (M) => (M > 0 ? `+${M}` : `${M}`);
+export const fmtM = (M) => (M > 0 ? `+${M}` : M < 0 ? `−${-M}` : "0");

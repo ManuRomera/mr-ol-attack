@@ -747,9 +747,9 @@ body.ol-sin-movimiento :is(.ol-window, .ol-chat, .ol-hovercard) { transition: no
 .ol-chat-dice { font-weight: 700; color: var(--ol-chat-accent); }
 .ol-hidden-details { display: none; margin-top: .3em; padding: .4em .55em; font-size: .85em; color: var(--ol-muted); background: var(--ol-surface); border-radius: .4em; }
 .ol-details-open .ol-hidden-details { display: block; }
-.ol-chat-sums { display: grid; grid-template-columns: auto 1fr; gap: .1em .8em; margin: .4em 0 0; padding-top: .4em; border-top: 1px dashed var(--ol-line); }
-.ol-chat-sums dt { font-weight: 700; }
-.ol-chat-sums dd { margin: 0; text-align: right; }
+.ol-chat-desglose { font-size: .85em; opacity: .9; }
+.ol-chat-total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px dashed var(--ol-line); padding-top: .3em; }
+.ol-center-sub { display: block; font-size: .7em; font-weight: 400; opacity: .8; }
 .ol-chat-targets { display: flex; flex-wrap: wrap; gap: .25em; }
 .ol-chat-target { padding: .05em .6em; font-size: .82em; background: var(--ol-surface); border: 1px solid var(--ol-line-soft); border-radius: 99px; }
 .ol-chat-buttons { display: flex; flex-wrap: wrap; gap: .35em; }
@@ -1040,8 +1040,9 @@ body.theme-dark .application.ol-window.ol-flotante:not(.theme-light) {
 .ol-impacto-fila.is-solido { border-left-color: var(--ol-chat-accent); }
 .ol-impacto-fila.is-flojo { border-left-color: #b58900; }
 .ol-impacto-nombre { font-weight: 700; }
-.ol-impacto-fila b { text-align: end; color: var(--ol-chat-accent); }
+.ol-impacto-final { grid-row: span 2; align-self: center; text-align: end; font-size: 1.6em; line-height: 1; color: var(--ol-chat-accent); }
+.ol-impacto-cuenta { font-size: .85em; }
 .ol-impacto-fila em, .ol-impacto-fila small { font-size: .82em; opacity: .85; }
-.ol-impacto-fila small { grid-column: 1 / -1; }
+.ol-impacto-fila small, .ol-impacto-fila .ol-hidden-details { grid-column: 1 / -1; }
 .ol-impacto-nota, .ol-impacto-sin { margin: .3em 0 0; font-size: .82em; opacity: .9; }
 .ol-quick-preparados { color: var(--ol-chat-accent, var(--ol-accent)); font-weight: 600; }

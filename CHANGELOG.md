@@ -1,5 +1,21 @@
 # Cambios
 
+## 0.7.0
+
+- **Impacto automático es ya la única regla.** Fuera las reglas caseras de OL: el ajuste *Reglas de ataque*, el selector Homebrew/Normal, sumar la competencia al daño, la ventaja que tiraba el daño dos veces, la defensa CA − 10 y la resistencia −33 %. La ventaja es **+5 a M** (desventaja −5), la resistencia **×½** y la vulnerabilidad **×2** en todo, también al aplicar daño desde el monitor.
+- **Tarjeta del chat rehecha:** el número grande es el **daño final** contra el objetivo (p. ej. 33, no los 26 de la tirada); con varios objetivos, uno por objetivo. Cada tipo de daño sale con su cuenta (`1d12 [12] + 3 (FUE) + 2 (Furia) = 17`; Frenesí `2d6 [9]`), luego la **tirada completa** y, por objetivo, `26 × F 1,3`, CA · M · F y golpe sólido o flojo. **Ver detalles** desglosa M (A + 10 − CA ± ventaja + dado − agotamiento − cobertura). Fuera los campos viejos (Mod, Prof, Temp, Cansancio, Defensa, Total de ajustes).
+- Botones **Atacar**, **Ventaja (+5 a M)** y **Desventaja (−5 a M)**; «Bonificador al daño».
+- Corregido: algunas armas (las ocultas en la lista de la ventana de ajustes) tiraban como dnd5e en vez de abrir el panel; ahora todo lo que pide tirada de ataque abre el panel.
+- **Tutorial reescrito** sin las reglas viejas: cómo se resuelve un ataque con Impacto, qué hace la ventaja y cómo leer la tarjeta (19 pasos del máster, 11 del jugador).
+
+---
+
+- **Automatic Impact is now the only rule.** The old OL house rules are gone: the *Attack rules* setting, the Homebrew/Normal selector, proficiency added to damage, advantage rolling damage twice, AC − 10 defense and −33% resistance. Advantage is **+5 to M** (disadvantage −5), resistance **×½** and vulnerability **×2** everywhere, also when applying damage from the monitor.
+- **Chat card rebuilt:** the big number is the **final damage** against the target (e.g. 33, not the 26 rolled); with several targets, one per target. Each damage type shows its sum (`1d12 [12] + 3 (STR) + 2 (Rage) = 17`; Frenzy `2d6 [9]`), then the **full roll** and, per target, `26 × F 1.3`, AC · M · F and solid or weak hit. **Show details** breaks M down (A + 10 − AC ± advantage + die − exhaustion − cover). The old fields (Mod, Prof, Temp, Exhaustion, Defense, Total adjustments) are gone.
+- **Attack**, **Advantage (+5 to M)** and **Disadvantage (−5 to M)** buttons; "Damage bonus".
+- Fixed: some weapons (those hidden in the settings window list) rolled as plain dnd5e instead of opening the panel; anything with an attack roll now opens the panel.
+- **Tutorial rewritten** without the old rules: how an attack is resolved with Impact, what advantage does and how to read the card (19 GM steps, 11 player steps).
+
 ## 0.6.0
 
 - **Tutorial guiado** con los tours de Foundry, en español e inglés. **Recorrido del máster** (21 pasos): interruptor y ajustes de la ficha, ventana de ajustes, panel rápido, rasgos, Furtivo/Temerario/Frenesí preparados desde la ficha, ajustes de la tirada, tirar, tarjeta del chat, las dos formas de jugar (reglas de OL e Impacto automático), dónde se eligen, monitor de escena, tarjetas, economía de acciones, ataques rápidos, daño pendiente, combate y macros con fichas vinculadas. **Recorrido del jugador** (11 pasos) con lo que usa quien lleva un personaje. Abre ventanas de ejemplo sin tirar ni cambiar nada.

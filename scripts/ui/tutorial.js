@@ -75,7 +75,6 @@ const ANTES = {
   "jugador.panel-ajustes": () => abrirPanel({ ajustes: true }),
   "master.tarjeta": alChat,
   "jugador.tarjeta": alChat,
-  "master.ajuste-reglas": async () => { ui.settings?.activate?.(); await esperar(300); },
   "master.monitor": abrirMonitor,
   "master.vincular": () => cerrar(".ol-scene-tracker")
 };

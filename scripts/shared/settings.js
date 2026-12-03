@@ -1,4 +1,4 @@
-import { MODULE_ID, SETTING_ACTION_PROFILE_REGISTRY, SETTING_SCENE_TRACKER_WINDOW_STATE, SETTING_DAMAGE_LEDGER_STATE, SETTING_PLAYER_SCENE_PUBLIC_STATE, SETTING_SYSTEM_ADAPTER_CONFIG, SETTING_AJUSTES_IMPORTADOS, SETTING_SHEET_ROUTE, SETTING_MONITOR_FANTASMA, SETTING_REGLAS_ATAQUE, MODULO_ORIGEN } from "./constants.js";
+import { MODULE_ID, SETTING_ACTION_PROFILE_REGISTRY, SETTING_SCENE_TRACKER_WINDOW_STATE, SETTING_DAMAGE_LEDGER_STATE, SETTING_PLAYER_SCENE_PUBLIC_STATE, SETTING_SYSTEM_ADAPTER_CONFIG, SETTING_AJUSTES_IMPORTADOS, SETTING_SHEET_ROUTE, SETTING_MONITOR_FANTASMA, MODULO_ORIGEN } from "./constants.js";
 import { ActionProfileConfigApp } from "../ui/action-profile-config.js";
 import { SystemAdapterConfigApp } from "../ui/system-adapter-config.js";
 import { getDefaultSystemAdapterConfig } from "./system-data.js";
@@ -25,17 +25,6 @@ export function registerSettings() {
   });
 
   // Monitor en combate casi transparente; cada pieza se vuelve opaca al pasar el cursor.
-  game.settings.register(MODULE_ID, SETTING_REGLAS_ATAQUE, {
-    name: "OLATTACK.Settings.Rules",
-    hint: "OLATTACK.Settings.RulesHint",
-    scope: "world",
-    config: true,
-    type: String,
-    choices: { ol: "OLATTACK.Settings.RulesOl", impacto: "OLATTACK.Settings.RulesImpact" },
-    default: "ol",
-    requiresReload: true
-  });
-
   game.settings.register(MODULE_ID, SETTING_MONITOR_FANTASMA, {
     name: "OLATTACK.Settings.Ghost",
     hint: "OLATTACK.Settings.GhostHint",

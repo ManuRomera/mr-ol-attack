@@ -14,7 +14,7 @@
  */
 import { FLAG_RASGOS_EXTRA_DICE, FLAG_CONCENTRATION, FLAG_RAGE_ACTIVE, FLAG_OFFHAND_WEAPON, FLAG_TEMERARIO, FLAG_PREPARADO } from "../shared/constants.js";
 import { leerFlag, escribirFlag, borrarFlag } from "../lib/flags.js";
-import { reglaImpacto, esTiradaDeAtaque } from "../lib/impacto.js";
+import { esTiradaDeAtaque } from "../lib/impacto.js";
 import { gp, safeNum, escapeHtml, cleanDiceBonus, sanitizeFormulaLoose, enrichDescription } from "../lib/utils.js";
 import { getWeaponDamageType } from "../lib/actor.js";
 import { getActorFeatures } from "../lib/features.js";
@@ -215,8 +215,8 @@ export async function resolverTirada({ actor, token = null, item = null, estado 
     }
   }
 
-  const impacto = reglaImpacto();
-  const systemMode = impacto ? "impacto" : (estado.systemMode || "homebrew");
+  const impacto = true;
+  const systemMode = "impacto";
   const extraDiceFormula = cleanDiceBonus(estado.extraDiceFormula || "");
   const extraDiceLabel = String(estado.extraDiceLabel || "").trim();
   const isMagic = !!estado.isMagic;

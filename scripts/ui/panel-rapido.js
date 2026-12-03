@@ -18,7 +18,7 @@ import { loadActorPrefs, saveActorPrefs } from "../lib/prefs.js";
 import { getItemUses } from "../lib/uses.js";
 import { isItemHiddenByProfile } from "../lib/action-profiles.js";
 import { resolverTirada, estaEnFuria, activarFuria, terminarFuria, prepararRasgo, rasgoPreparable, rasgosPreparados } from "../workflow/resolve.js";
-import { reglaImpacto } from "../lib/impacto.js";
+import { esTiradaDeAtaque } from "../lib/impacto.js";
 import { olActivoEn } from "./sheet-buttons.js";
 import { alternarAccion, reponerMovimiento, combatientePorId } from "../lib/acciones.js";
 
@@ -26,7 +26,7 @@ const t = (key, data) => game.i18n.format(key, data ?? {});
 
 /** Valores de un objeto sin preferencias guardadas: los mismos que muestra la ventana. */
 const POR_DEFECTO = {
-  systemMode: "homebrew", ability: "auto", dmgMode: "auto", prof: true, temp: 0, manualFormula: "1d6",
+  ability: "auto", dmgMode: "auto", temp: 0, manualFormula: "1d6",
   useExtraDice: false, extraDiceFormula: "", extraDiceLabel: "", offhandFormula: "1d6",
   useReckless: false, useFrenzy: false, useSneak: false, useSavage: false, useWails: false, useHex: false
 };
@@ -39,6 +39,8 @@ const CAMPOS_PREFS = Object.keys(POR_DEFECTO);
  */
 export function clasificarObjeto(actor, item) {
   if (!actor || !item) return null;
+  // Todo ataque se resuelve con Impacto automático, esté o no visible en la lista de la ventana.
+  if (esTiradaDeAtaque(item)) return { isMagic: !isCombatItem(item) };
   const visibilityMap = leerFlag(actor, FLAG_VISIBLE) || {};
   if (visibilityMap?.[item.id] === false || isItemHiddenByProfile(item, actor)) return null;
   if (getAttackItems(actor).some((i) => i.id === item.id)) return { isMagic: !isCombatItem(item) };
@@ -221,7 +223,6 @@ export class PanelRapido extends OLApp {
       esConjuro, niveles, puedeSubir: nivelBase > 0,
       extraRasgo: { ...extraRasgo, enabled: extraRasgo.enabled ?? !!String(extraRasgo.formula || "").trim() },
       admiteExtraRasgo: this.isMagic && item.type !== "weapon",
-      impacto: reglaImpacto(),
       preparados: Object.entries(rasgosPreparados(actor)).filter(([, v]) => v)
         .map(([k]) => t({ useSneak: "OLATTACK.Impact.SneakShort", useReckless: "OLATTACK.Impact.RecklessShort", useFrenzy: "OLATTACK.Impact.FrenzyShort" }[k] ?? "OLATTACK.Main.Extras")).join(", "),
       manoDebil: !this.isMagic && item.type === "weapon" && !!leerFlag(actor, FLAG_OFFHAND_ENABLED),
@@ -241,10 +242,8 @@ export class PanelRapido extends OLApp {
     const opt = nivel?.selectedOptions?.[0];
     return {
       mode, isOffhand, isMagic: this.isMagic,
-      systemMode: val("systemMode") || POR_DEFECTO.systemMode,
       ability: val("ability") || POR_DEFECTO.ability,
       dmgMode: val("dmgMode") || POR_DEFECTO.dmgMode,
-      prof: bool("prof"),
       temp: safeNum(val("temp"), 0),
       manualFormula: val("manualFormula") || "0",
       useExtraDice: bool("useExtraDice"),

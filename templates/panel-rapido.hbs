@@ -22,8 +22,8 @@
     {{#unless isMagic}}
     <div class="ol-toggles" role="group" aria-label="{{localize 'OLATTACK.Main.Extras'}}">
       {{#if features.hasRage}}<label class="ol-toggle"><input type="checkbox" name="useRage" {{#if enFuria}}checked{{/if}}><span>{{localize "OLATTACK.Main.Rage" bonus=features.rageBonus}}</span></label>{{/if}}
-      {{#if features.hasReckless}}<label class="ol-toggle"><input type="checkbox" name="useReckless" {{#if prefs.useReckless}}checked{{/if}}><span>{{#if impacto}}{{localize "OLATTACK.Impact.RecklessLabel"}}{{else}}{{localize "OLATTACK.Main.Reckless"}}{{/if}}</span></label>{{/if}}
-      {{#if features.hasFrenzy}}<label class="ol-toggle"><input type="checkbox" name="useFrenzy" {{#if prefs.useFrenzy}}checked{{/if}}><span>{{#if impacto}}{{localize "OLATTACK.Impact.FrenzyLabel" n=features.rageBonus}}{{else}}{{localize "OLATTACK.Main.Frenzy"}}{{/if}}</span></label>{{/if}}
+      {{#if features.hasReckless}}<label class="ol-toggle"><input type="checkbox" name="useReckless" {{#if prefs.useReckless}}checked{{/if}}><span>{{localize "OLATTACK.Impact.RecklessLabel"}}</span></label>{{/if}}
+      {{#if features.hasFrenzy}}<label class="ol-toggle"><input type="checkbox" name="useFrenzy" {{#if prefs.useFrenzy}}checked{{/if}}><span>{{localize "OLATTACK.Impact.FrenzyLabel" n=features.rageBonus}}</span></label>{{/if}}
       {{#if features.hasSneak}}<label class="ol-toggle"><input type="checkbox" name="useSneak" {{#if prefs.useSneak}}checked{{/if}}><span>{{localize "OLATTACK.Main.Sneak" formula=features.sneakFormula}}</span></label>{{/if}}
       {{#if features.hasSavage}}<label class="ol-toggle"><input type="checkbox" name="useSavage" {{#if prefs.useSavage}}checked{{/if}}><span>{{localize "OLATTACK.Main.Savage"}}</span></label>{{/if}}
       {{#if features.hasWails}}<label class="ol-toggle"><input type="checkbox" name="useWails" {{#if prefs.useWails}}checked{{/if}}><span>{{localize "OLATTACK.Main.Wails" formula=features.wailsFormula remaining=features.wailsUses.remaining max=features.wailsUses.max}}</span></label>{{/if}}
@@ -31,7 +31,6 @@
       <label class="ol-toggle"><input type="checkbox" name="useExtraDice" {{#if prefs.useExtraDice}}checked{{/if}}><span>{{localize "OLATTACK.Main.ExtraDie"}}</span></label>
     </div>
     {{#if preparados}}<p class="ol-nota ol-quick-preparados"><i class="fa-solid fa-bolt" inert></i> {{localize "OLATTACK.Impact.PreparedList" lista=preparados}}</p>{{/if}}
-    {{#if impacto}}
     <div class="ol-fields ol-quick-impacto">
       <label class="ol-field"><span>{{localize "OLATTACK.Impact.Cover"}}</span>
         <select name="cover" class="ol-input">
@@ -44,7 +43,6 @@
         <input type="text" name="attackDie" class="ol-input" placeholder="{{localize 'OLATTACK.Impact.AttackDiePlaceholder'}}">
       </label>
     </div>
-    {{/if}}
     <div class="ol-quick-extra {{#if prefs.useExtraDice}}is-on{{/if}}">
       <input type="text" name="extraDiceFormula" class="ol-input" placeholder="{{localize 'OLATTACK.Main.ExtraFormula'}}" aria-label="{{localize 'OLATTACK.Main.ExtraFormula'}}" value="{{prefs.extraDiceFormula}}">
       <input type="text" name="extraDiceLabel" class="ol-input" placeholder="{{localize 'OLATTACK.Main.ExtraLabel'}}" aria-label="{{localize 'OLATTACK.Main.ExtraLabel'}}" value="{{prefs.extraDiceLabel}}">
@@ -53,14 +51,6 @@
     <details class="ol-settings">
       <summary><i class="fa-solid fa-sliders"></i> {{localize "OLATTACK.Main.RollSettings"}}</summary>
       <div class="ol-fields">
-        {{#unless impacto}}
-        <label class="ol-field"><span>{{localize "OLATTACK.Main.System"}}</span>
-          <select name="systemMode" class="ol-input">
-            <option value="homebrew" {{#if (eq prefs.systemMode "homebrew")}}selected{{/if}}>{{localize "OLATTACK.Main.SystemHomebrew"}}</option>
-            <option value="normal" {{#if (eq prefs.systemMode "normal")}}selected{{/if}}>{{localize "OLATTACK.Main.SystemNormal"}}</option>
-          </select>
-        </label>
-        {{/unless}}
         <label class="ol-field"><span>{{localize "OLATTACK.Main.DamageMode"}}</span>
           <select name="dmgMode" class="ol-input">
             <option value="auto" {{#if (eq prefs.dmgMode "auto")}}selected{{/if}}>{{localize "OLATTACK.Main.DamageAuto"}}</option>
@@ -80,9 +70,8 @@
           </select>
         </label>
         <label class="ol-field"><span>{{localize "OLATTACK.Main.Bonus"}}</span><input type="number" name="temp" value="{{prefs.temp}}" class="ol-input"></label>
-        {{#unless impacto}}<label class="ol-field ol-field-check"><input type="checkbox" name="prof" {{#if prefs.prof}}checked{{/if}}><span>{{localize "OLATTACK.Main.AddProf"}}</span></label>{{/unless}}
       </div>
-      {{#if impacto}}<p class="ol-nota">{{localize "OLATTACK.Impact.PanelNote"}}</p>{{/if}}
+      <p class="ol-nota">{{localize "OLATTACK.Impact.PanelNote"}}</p>
       <input type="text" name="manualFormula" class="ol-input ol-manual-input" placeholder="{{localize 'OLATTACK.Main.ManualPlaceholder'}}" aria-label="{{localize 'OLATTACK.Main.DamageManual'}}" value="{{prefs.manualFormula}}">
       {{#if manoDebil}}
       <label class="ol-field"><span>{{localize "OLATTACK.Main.OffhandFormula"}}</span><input type="text" name="offhandFormula" class="ol-input" value="{{prefs.offhandFormula}}"></label>

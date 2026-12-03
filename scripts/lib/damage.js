@@ -547,15 +547,13 @@ export function getDamageModifiers(targetActor, damageType, { homebrew = false, 
   if (traitHasType(drSet, damageType)) {
     const hit = firstIntersection(atk, drBy);
     if (hit) return { multiplier: 1, label: `Ignora resistencia (${bypassLabel(hit)})` };
-    if (impacto) return { multiplier: 0.5, label: "Resistente (×½)" };
-    return { multiplier: 0.67, label: "Resistente (-33%)" };
+    return { multiplier: 0.5, label: "Resistente (×½)" };
   }
 
   if (traitHasType(dvSet, damageType)) {
     const hit = firstIntersection(atk, dvBy);
     if (hit) return { multiplier: 1, label: `Ignora vulnerabilidad (${bypassLabel(hit)})` };
-    if (impacto) return { multiplier: 2, label: "Vulnerable (×2)" };
-    return { multiplier: 1.33, label: "Vulnerable (+33%)" };
+    return { multiplier: 2, label: "Vulnerable (×2)" };
   }
 
   return { multiplier: 1, label: null };
@@ -565,9 +563,8 @@ export function getDamagePreview(targetActor, amount, damageType = "bludgeoning"
   amount = Math.max(0, safeNum(amount, 0));
   if (!amount) return { applied: 0, modified: false, original: 0, defended: 0, defense: 0, multiplier: 1, type: damageType, modifier: null };
 
-  const defense = (homebrew && !disableDefense)
-    ? Math.max(0, safeNum(getActorAcValue(targetActor), 10) - 10)
-    : 0;
+  // La defensa «CA − 10» de las reglas de OL ya no existe: la CA entra en F (Impacto automático).
+  const defense = 0;
   const defended = Math.max(0, Math.floor(amount - defense));
   const { multiplier, label } = getDamageModifiers(targetActor, damageType, { homebrew, attackTags });
   const applied = Math.floor(defended * multiplier);

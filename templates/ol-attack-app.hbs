@@ -153,12 +153,6 @@
             <details class="ol-settings" data-memoria="ajustes" {{#if (lookup @root.open "ajustes")}}open{{/if}}>
               <summary><i class="fa-solid fa-sliders"></i> {{localize "OLATTACK.Main.RollSettings"}}</summary>
               <div class="ol-fields">
-                <label class="ol-field"><span>{{localize "OLATTACK.Main.System"}}</span>
-                  <select name="systemMode" class="ol-input">
-                    <option value="homebrew">{{localize "OLATTACK.Main.SystemHomebrew"}}</option>
-                    <option value="normal">{{localize "OLATTACK.Main.SystemNormal"}}</option>
-                  </select>
-                </label>
                 <label class="ol-field"><span>{{localize "OLATTACK.Main.DamageMode"}}</span>
                   <select name="dmgMode" class="ol-input">
                     <option value="auto">{{localize "OLATTACK.Main.DamageAuto"}}</option>
@@ -178,7 +172,6 @@
                   </select>
                 </label>
                 <label class="ol-field"><span>{{localize "OLATTACK.Main.Bonus"}}</span><input type="number" name="temp" value="0" class="ol-input"></label>
-                <label class="ol-field ol-field-check"><input type="checkbox" name="prof" checked><span>{{localize "OLATTACK.Main.AddProf"}}</span></label>
               </div>
               <input type="text" name="manualFormula" class="ol-input ol-manual-input" placeholder="{{localize 'OLATTACK.Main.ManualPlaceholder'}}" aria-label="{{localize 'OLATTACK.Main.DamageManual'}}" value="1d6">
 

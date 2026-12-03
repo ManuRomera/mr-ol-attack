@@ -14,6 +14,7 @@ import { getAvailableSpellSlots, hasMagicActor, getSpellLevel } from "../lib/spe
 import { migrateUserPrefsToActorIfNeeded, saveActorPrefs } from "../lib/prefs.js";
 import { getItemUses } from "../lib/uses.js";
 import { getDamagePartsDetailed, getHealingPartsDetailed } from "../lib/damage.js";
+import { esTiradaDeAtaque } from "../lib/impacto.js";
 import { resolverTirada, estaEnFuria, activarFuria, terminarFuria } from "../workflow/resolve.js";
 import { fichaVinculada, vincular, desvincular, copiarEstado } from "../lib/vinculo.js";
 import { resolveActionProfile, isItemHiddenByProfile } from "../lib/action-profiles.js";
@@ -1192,15 +1193,14 @@ form.on("click", ".ol-counter-chip", (ev) => {
     if (!item) { preview.text("—"); return; }
     const lbl = (k) => t(`OLATTACK.Preview.${k}`);
 
-    const systemMode = form.find('select[name="systemMode"]').val();
-    const isHomebrew = systemMode === "homebrew";
+    // Impacto automático: daño = arma + característica + Furia + extras del ataque, todo × F.
+    const isHomebrew = true;
 
     const dmgMode = form.find('select[name="dmgMode"]').val();
     const isManual = dmgMode === "manual";
     form.toggleClass("ol-manual-mode", isManual);
 
     const ability = form.find('select[name="ability"]').val();
-    const prof = form.find('input[name="prof"]').is(":checked");
     const temp = safeNum(form.find('input[name="temp"]').val(), 0);
 
     // Extras/rasgos (para reflejar en preview)
@@ -1237,17 +1237,13 @@ form.on("click", ".ol-counter-chip", (ev) => {
       const abilitySel = form.find('select[name="ability"]').val();
       const isSpellItem = item?.type === "spell";
       if (!isManual && abilitySel !== "none" && !(isSpellItem && abilitySel === "auto")) mods.push("+MOD");
-      if (!isManual && prof) mods.push("+PROF");
 
       // Rasgos/Extras en fórmula (para que se vean al seleccionar)
       const feats = getActorFeatures(this.actor);
       if (!isManual && applyRage) mods.push(`+${safeNum(feats.rageBonus, 0)} (${lbl("Rage")})`);
-      if (applyFrenzy) mods.push(`+2d6 (${lbl("Frenzy")})`);
+      if (applyFrenzy) mods.push(`+${Math.max(1, safeNum(feats.rageBonus, 2))}d6 (${lbl("Frenzy")})`);
       if (applySneak && feats.sneakFormula && feats.sneakFormula !== "0") mods.push(`+${feats.sneakFormula} (${lbl("Sneak")})`);
 
-      // Cansancio apilable / penalización
-      const ex = getExhaustionInfo(this.actor);
-      if (ex.level > 0 && ex.penalty > 0) mods.push(`-${ex.penalty} (${lbl("Exhaustion")} ${ex.level})`);
 
       // Bonos/penalizadores de estados (solo numéricos para preview)
       const rawBonus = String(getActorDamageBonusFormula(this.actor, item) || "").trim();
@@ -1266,7 +1262,8 @@ form.on("click", ".ol-counter-chip", (ev) => {
     const baseSpellLevel = getSpellLevel(item);
     if (isSpell && castLevel > baseSpellLevel) extraTxt += ` <span class="ol-upcast">(${lbl("Upcast")} ${castLevel})</span>`;
 
-    preview.html(`<span class="ol-preview-label">${lbl("Formula")}</span> <b>${escapeHtml(baseTxt)} ${escapeHtml(mods.join(" "))}${extraTxt}</b>`);
+    const porF = esTiradaDeAtaque(item) ? " × F" : "";
+    preview.html(`<span class="ol-preview-label">${lbl("Formula")}</span> <b>(${escapeHtml(baseTxt)} ${escapeHtml(mods.join(" "))}${extraTxt})${porF}</b>`);
   }
 
   /** Lo que se decide al tirar (botón, pestaña, nivel de conjuro) más lo guardado del objeto. */
