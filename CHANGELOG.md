@@ -1,5 +1,17 @@
 # Cambios
 
+## 0.5.0
+
+- **Impacto automático (D&D 2024), una forma alternativa de jugar:** ajuste del mundo *Reglas de ataque*. Todo ataque impacta y el daño se multiplica por **F = (11 + M) / 10**, con **M = bonificador de ataque + 10 − CA**. Ventaja +5 y desventaja −5 a M (leídas también de los estados de dnd5e), cobertura, Agotamiento, dados al ataque (Bendición, Palabras cortantes), crítico automático (CA 0), Rozar (F mínimo 1) y golpe sólido (F ≥ 1) para maestrías. Resistencia **×½** y vulnerabilidad **×2**, redondeo una sola vez al final. La tarjeta muestra CA · M · F y el daño final de cada objetivo. Todo explicado en `docs/IMPACTO-AUTOMATICO.md`.
+- **Ataque furtivo, Ataque temerario y Frenesí desde la ficha:** pulsarlos los prepara para el siguiente ataque (antes solo mostraban la descripción). Frenesí exige Furia y activa el temerario; en Impacto hace d6 × bonificador de Furia, y el temerario da ventaja a quien te ataque hasta tu siguiente turno.
+- Corregido: las armas sutiles (daga, estoque…) sumaban la FUE aunque la DES fuese mejor.
+
+---
+
+- **Automatic Impact (D&D 2024), an alternative way to play:** world setting *Attack rules*. Every attack hits and damage is multiplied by **F = (11 + M) / 10**, with **M = attack bonus + 10 − AC**. Advantage +5 and disadvantage −5 to M (also read from dnd5e conditions), cover, exhaustion, attack dice (Bless, Cutting Words), auto-crit (AC 0), Graze (F at least 1) and solid hit (F ≥ 1) for masteries. Resistance **×½** and vulnerability **×2**, rounded down once at the end. The card shows AC · M · F and the final damage for each target. Fully explained in `docs/IMPACTO-AUTOMATICO.md`.
+- **Sneak Attack, Reckless Attack and Frenzy from the sheet:** clicking them readies them for the next attack (before, they only showed the description). Frenzy requires Rage and turns on Reckless; in Impact it deals d6 × Rage bonus, and Reckless gives attackers advantage against you until your next turn.
+- Fixed: finesse weapons (dagger, rapier…) added STR even when DEX was higher.
+
 ## 0.4.0
 
 - **Interruptor en la cabecera de la ficha:** encendido (de serie), los ataques de la ficha abren el panel rápido; apagado, esa ficha tira como dnd5e. Al lado, el botón de **ajustes de OL Attack** (la ventana de antes, ya solo para configurar). El HUD del token también abre los ajustes, y el doble clic en una tarjeta del monitor abre la ficha.

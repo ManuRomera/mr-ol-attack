@@ -12,8 +12,9 @@
  * `ui` son avisos opcionales para quien llama: `desmarcar(campo)` cuando una casilla de rasgo se
  * apaga sola y `usosCambiados(item, res)` cuando se gasta un uso.
  */
-import { FLAG_RASGOS_EXTRA_DICE, FLAG_CONCENTRATION, FLAG_RAGE_ACTIVE, FLAG_OFFHAND_WEAPON } from "../shared/constants.js";
-import { leerFlag, escribirFlag } from "../lib/flags.js";
+import { FLAG_RASGOS_EXTRA_DICE, FLAG_CONCENTRATION, FLAG_RAGE_ACTIVE, FLAG_OFFHAND_WEAPON, FLAG_TEMERARIO, FLAG_PREPARADO } from "../shared/constants.js";
+import { leerFlag, escribirFlag, borrarFlag } from "../lib/flags.js";
+import { reglaImpacto, esTiradaDeAtaque } from "../lib/impacto.js";
 import { gp, safeNum, escapeHtml, cleanDiceBonus, sanitizeFormulaLoose, enrichDescription } from "../lib/utils.js";
 import { getWeaponDamageType } from "../lib/actor.js";
 import { getActorFeatures } from "../lib/features.js";
@@ -45,9 +46,9 @@ export function buscarRasgo(actor, kind) {
   if (fromProfile) return fromProfile;
   const matchers = {
     rage: [/(^|\b)(rage|furia|rabia)(\b|$)/i],
-    reckless: [/Reckless|Temerari/i],
+    reckless: [/Reckless|Temerari|^reckless-attack$/i],
     frenzy: [/Frenzy|Frenes[ií]/i],
-    sneak: [/Sneak Attack|Ataque\s+Furtivo/i],
+    sneak: [/Sneak Attack|Ataque\s+Furtivo|^sneak-attack$/i],
     savage: [/Savage Attacker|Atacante\s+Salvaje/i],
     wails: [/Wails from the Grave|Lamentos\s+desde\s+la\s+tumba|Lamentos\s+de\s+la\s+tumba/i],
     hex: [/\bHex\b|Maldici[oó]n|Maleficio/i]
@@ -113,6 +114,37 @@ export async function terminarFuria(actor) {
   await escribirFlag(actor, FLAG_RAGE_ACTIVE, false);
   ui.notifications.info(`${actor.name} sale de la Furia.`);
 }
+
+/* ------------------------------------------------------------------ */
+/*  Rasgos que se preparan desde la ficha                              */
+/* ------------------------------------------------------------------ */
+
+const PREPARABLES = { sneak: "useSneak", reckless: "useReckless", frenzy: "useFrenzy" };
+
+/**
+ * Pulsar Ataque furtivo, Ataque temerario o Frenesí en la ficha no tira nada: lo deja preparado
+ * para el siguiente ataque (o lo quita si ya lo estaba).
+ * @returns {Promise<boolean>} true si el objeto era uno de esos rasgos
+ */
+export const rasgoPreparable = (actor, item) => (item ? Object.keys(PREPARABLES).find((k) => buscarRasgo(actor, k)?.id === item.id) ?? null : null);
+
+export async function prepararRasgo(actor, item) {
+  const kind = rasgoPreparable(actor, item);
+  if (!kind) return false;
+  const campo = PREPARABLES[kind];
+  const prep = { ...(leerFlag(actor, FLAG_PREPARADO) || {}) };
+  if (kind === "frenzy" && !prep[campo] && !estaEnFuria(actor)) {
+    ui.notifications.warn(game.i18n.localize("OLATTACK.Impact.FrenzyNeedsRage"));
+    return true;
+  }
+  prep[campo] = !prep[campo];
+  if (kind === "frenzy" && prep[campo]) prep.useReckless = true;
+  await escribirFlag(actor, FLAG_PREPARADO, prep);
+  ui.notifications.info(game.i18n.format(prep[campo] ? "OLATTACK.Impact.Prepared" : "OLATTACK.Impact.Unprepared", { rasgo: item.name }));
+  return true;
+}
+
+export const rasgosPreparados = (actor) => leerFlag(actor, FLAG_PREPARADO) || {};
 
 /* ------------------------------------------------------------------ */
 /*  Tirada                                                             */
@@ -183,7 +215,8 @@ export async function resolverTirada({ actor, token = null, item = null, estado 
     }
   }
 
-  const systemMode = estado.systemMode || "homebrew";
+  const impacto = reglaImpacto();
+  const systemMode = impacto ? "impacto" : (estado.systemMode || "homebrew");
   const extraDiceFormula = cleanDiceBonus(estado.extraDiceFormula || "");
   const extraDiceLabel = String(estado.extraDiceLabel || "").trim();
   const isMagic = !!estado.isMagic;
@@ -208,6 +241,11 @@ export async function resolverTirada({ actor, token = null, item = null, estado 
 
   const features = getActorFeatures(actor);
   const aplicar = Object.fromEntries(RASGOS_POR_TIRADA.map((r) => [r.campo, !!estado[r.campo]]));
+  // Rasgos preparados desde la ficha (pulsar Ataque furtivo, Ataque temerario o Frenesí): se suman
+  // al siguiente ataque y se gastan con él.
+  const esAtaque = esTiradaDeAtaque(item, { isOffhand });
+  const preparados = esAtaque ? (leerFlag(actor, FLAG_PREPARADO) || {}) : {};
+  for (const campo of Object.keys(preparados)) if (preparados[campo] && campo in aplicar) aplicar[campo] = true;
   const pendingFeatureConsumes = [];
 
   for (const r of RASGOS_POR_TIRADA) {
@@ -236,10 +274,12 @@ export async function resolverTirada({ actor, token = null, item = null, estado 
     if (i >= 0) pendingFeatureConsumes.splice(i, 1);
     ui.notifications.warn("⚠️ Frenesí solo se aplica en Furia: activa la Furia primero.");
   }
+  // 2024: Frenesí exige Ataque temerario; se activa solo con él.
+  if (applyFrenzy && impacto) aplicar.useReckless = true;
 
   const offhandFormula = estado.offhandFormula || "1d6";
   const opts = {
-    mode: aplicar.useReckless ? "adv" : mode,
+    mode: (aplicar.useReckless && !impacto) ? "adv" : mode,
     systemMode,
     ability: estado.ability || "auto",
     dmgMode: estado.dmgMode || "auto",
@@ -259,9 +299,9 @@ export async function resolverTirada({ actor, token = null, item = null, estado 
     spellLevel,
     castLevelUp,
 
-    applyRage: applyRage && systemMode === "homebrew",
+    applyRage: applyRage && systemMode !== "normal",
     applyReckless: aplicar.useReckless,
-    applyFrenzy: applyFrenzy && systemMode === "homebrew",
+    applyFrenzy: applyFrenzy && systemMode !== "normal",
     applySneak: aplicar.useSneak,
     applySavage: aplicar.useSavage,
     applyWails: aplicar.useWails,
@@ -272,6 +312,9 @@ export async function resolverTirada({ actor, token = null, item = null, estado 
 
     effectExtraDiceFormula: rasgosExtraFormula,
     effectExtraDiceLabel: rasgosExtraLabel,
+
+    attackDie: String(estado.attackDie || "").trim(),
+    cover: safeNum(estado.cover, 0),
 
     rageBonus: features.rageBonus,
     sneakFormula: features.sneakFormula,
@@ -297,6 +340,10 @@ export async function resolverTirada({ actor, token = null, item = null, estado 
       console.warn('[ol-attack] Error consumiendo uso del item seleccionado', item?.name, err);
     }
   }
+
+  if (esAtaque && Object.keys(preparados).length) await borrarFlag(actor, FLAG_PREPARADO);
+  // Impacto: tras un Ataque temerario, los ataques contra él tienen ventaja hasta su siguiente turno.
+  if (impacto && esAtaque && aplicar.useReckless) await escribirFlag(actor, FLAG_TEMERARIO, true);
 
   // Usar el rasgo de Furia la activa; su uso ya se ha gastado arriba, según su perfil.
   if (esRasgoFuria) await activarFuria(actor, { gastar: false });

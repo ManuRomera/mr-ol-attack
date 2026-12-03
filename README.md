@@ -37,6 +37,7 @@ Tiene su propio id (`mr-ol-attack`), así que **puedes tener los dos instalados*
 | 🔗 **Fichas vinculadas** | Para un personaje con dos fichas (p. ej. dos personalidades): comparten **espacios de conjuro por nivel** y **objetos con el mismo nombre**. Lo que se gasta o recupera en una se refleja en la otra. |
 | 🎨 **Colores de D&D5e** | Monitor y panel con el pergamino y el granate de la hoja de dnd5e, en tema claro y oscuro. |
 | 🔘 **Interruptor en la ficha** | En la cabecera de la ficha: encendido, los ataques usan OL Attack; apagado, dnd5e normal. Al lado, el botón de ajustes. |
+| 🎯 **Impacto automático (D&D 2024)** | Forma alternativa de jugar (ajuste del mundo): todo ataque impacta y el daño se multiplica según el bonificador de ataque frente a la CA de cada objetivo, con ventaja, cobertura, críticos automáticos y resistencias ×½. Furtivo, Temerario y Frenesí se preparan pulsándolos en la ficha. Ver [docs/IMPACTO-AUTOMATICO.md](docs/IMPACTO-AUTOMATICO.md). |
 | 🫧 **Monitor flotante** | Se abre solo al empezar un encuentro (también desde Encuentros de Foundry), con la cara de cada personaje y enemigo, opciones y **reiniciar combate**. En combate la ventana desaparece: las tarjetas flotan como cristal sobre la escena, en **horizontal o vertical** a elección de cada usuario, y se ajustan solas al espacio. Opcional: **modo fantasma** 👻, casi transparente y opaco al pasar el cursor. |
 
 <p align="center">
@@ -100,6 +101,7 @@ It has its own id (`mr-ol-attack`), so **you can keep both installed** and pick 
 | 🔗 **Linked sheets** | For a character with two sheets (e.g. two personalities): they share **spell slots by level** and **items with the same name**. Whatever is spent or recovered on one is mirrored on the other. |
 | 🎨 **D&D5e colours** | Monitor and panel use the parchment and crimson of the dnd5e sheet, in light and dark themes. |
 | 🔘 **Sheet switch** | In the sheet header: on, attacks use OL Attack; off, regular dnd5e. Next to it, the settings button. |
+| 🎯 **Automatic Impact (D&D 2024)** | An alternative way to play (world setting): every attack hits and damage is multiplied by the attack bonus against each target's AC, with advantage, cover, auto-crits and ×½ resistance. Sneak Attack, Reckless and Frenzy are readied by clicking them on the sheet. See [docs/IMPACTO-AUTOMATICO.md](docs/IMPACTO-AUTOMATICO.md). |
 | 🫧 **Floating monitor** | Opens on its own when an encounter starts (also from Foundry's Encounters), with each character's and enemy's face, options and **reset combat**. In combat the window disappears: cards float as glass over the scene, **horizontal or vertical** as each user prefers, and fit the available space on their own. Optional **ghost mode** 👻: nearly transparent, opaque on hover. |
 
 <p align="center">

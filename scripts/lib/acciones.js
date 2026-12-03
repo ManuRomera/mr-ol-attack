@@ -7,7 +7,8 @@
  * Los jugadores pueden escribir flags de sus combatientes, así que no hace falta pasar por el GM.
  * Todo se repone al empezar el turno de ese combatiente (lo hace el GM activo).
  */
-import { MODULE_ID } from "../shared/constants.js";
+import { MODULE_ID, FLAG_TEMERARIO } from "../shared/constants.js";
+import { leerFlag, borrarFlag } from "./flags.js";
 
 const FLAG = "acciones";
 export const TIPOS_ACCION = ["action", "bonus", "reaction"];
@@ -105,6 +106,8 @@ export function registrarAcciones() {
   Hooks.on("combatTurnChange", async (combat, _previo, actual) => {
     if (!game.user.isActiveGM) return;
     const c = combat.combatants.get(actual?.combatantId);
+    // Impacto automático: el Ataque temerario dura hasta el inicio de su siguiente turno.
+    if (c?.actor && leerFlag(c.actor, FLAG_TEMERARIO)) await borrarFlag(c.actor, FLAG_TEMERARIO);
     if (c?.getFlag(MODULE_ID, FLAG)) {
       const { ultimo } = leerAcciones(c);
       await c.setFlag(MODULE_ID, FLAG, { action: false, bonus: false, reaction: false, move: 0, ultimo });

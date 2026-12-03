@@ -11,6 +11,7 @@ import { getItemUses, consumeItemUse } from "../lib/uses.js";
 import { shouldConsumeItemUseForProfile, shouldConsumeSpellSlotForProfile, shouldAutoApplyDamageOnFailedSave, shouldAutoApplyStatusOnFailedSave, getFailedSaveStatusId } from "../lib/action-profiles.js";
 import { consumeSpellSlot } from "../lib/spells.js";
 import { setStatusOnSubject } from "../lib/statuses.js";
+import { factorPara, previaImpacto, aplicarImpacto } from "../lib/impacto.js";
 
 const tr = (key, data) => game.i18n.format(key, data ?? {});
 
@@ -64,7 +65,14 @@ async function applyDamage(btn, message, data) {
     if (!resolved.length) return ui.notifications.warn("⚠️ No hay objetivos: targets (T) o tokens seleccionados (GM).");
 
     // Preview simple + selector si varios
+    const isImpacto = data.systemMode === "impacto";
     const previews = resolved.map((r) => {
+      if (isImpacto) {
+        const F = factorPara(data.impacto, r.tokDoc);
+        const pv = previaImpacto(r.tActor, damages, F, attackTags);
+        const lines = pv.partes.map((p) => ({ type: p.type, original: p.amount, applied: Math.floor(p.amount * F * p.mult), multiplier: p.mult, label: p.label }));
+        return { ...r, F, preview: { lines, totalOriginal: pv.original, totalApplied: pv.applied, hasMods: !!pv.label, label: pv.label } };
+      }
       const lines = damages.map((dmg, index) => {
         const original = safeNum(dmg.amount, 0);
         const preview = getDamagePreview(r.tActor, original, dmg.type, { homebrew: isHomebrew, attackTags, disableDefense: index > 0 });
@@ -85,7 +93,11 @@ async function applyDamage(btn, message, data) {
     const applyToOne = async (entry) => {
       let totalForActor = 0, actDetails = [];
       const originalAmount = damages.reduce((sum, dmg) => sum + safeNum(dmg.amount, 0), 0);
-      for (const [index, dmg] of damages.entries()) {
+      if (isImpacto) {
+        const res = await aplicarImpacto(entry.tActor, damages, entry.F, attackTags);
+        totalForActor = res.applied;
+        actDetails.push(`${res.original}→${res.applied}${res.label ? ` (${escapeHtml(res.label)})` : ""}`);
+      } else for (const [index, dmg] of damages.entries()) {
         const res = await applyDamageToActor(entry.tActor, dmg.amount, dmg.type, { homebrew: isHomebrew, attackTags, disableDefense: index > 0 });
         totalForActor += res.applied;
         actDetails.push(`${safeNum(dmg.amount, 0)}→${res.applied} ${dmg.type}${res.modified ? ` (${escapeHtml(res.modifier || "")})` : ""}`);
@@ -112,14 +124,14 @@ async function applyDamage(btn, message, data) {
 
     const content = `
       <div class="ol-prev">
-        <p class="ol-nota">${isHomebrew ? tr("OLATTACK.Chat.RulesHomebrew") : tr("OLATTACK.Chat.RulesNormal")}</p>
+        <p class="ol-nota">${isImpacto ? tr("OLATTACK.Impact.RulesNote") : isHomebrew ? tr("OLATTACK.Chat.RulesHomebrew") : tr("OLATTACK.Chat.RulesNormal")}</p>
         ${previews.map((p) => `
           <label class="ol-prev-target">
             <input type="checkbox" class="ol-pre-check" data-uuid="${escapeHtml(p.uuid)}" checked>
             <img src="${escapeHtml(p.tActor.img)}" alt="">
             <span class="ol-prev-body">
               <span class="ol-prev-name">${escapeHtml(p.tName)}</span>
-              <span class="ol-prev-total">${p.preview.totalOriginal} → <b>${p.preview.totalApplied}</b> ${p.preview.hasMods ? `<span class="ol-riv">RIV</span>` : ""}</span>
+              <span class="ol-prev-total">${p.preview.totalOriginal} → <b>${p.preview.totalApplied}</b> ${p.preview.label ? `<em>${escapeHtml(p.preview.label)}</em>` : p.preview.hasMods ? `<span class="ol-riv">RIV</span>` : ""}</span>
               <span class="ol-prev-lines">
                 ${p.preview.lines.map((l) => `
                   <span class="ol-prev-line"><span>${escapeHtml(l.type)}</span><span><b>${l.original}</b> → <b>${l.applied}</b> ${l.multiplier !== 1 || l.label ? `<em>${escapeHtml(l.label || "")}</em>` : ""}</span></span>`).join("")}
@@ -252,7 +264,11 @@ async function applyFailedSaveConsequences({ message, data, target } = {}) {
       const attackTags = Array.isArray(data?.attackTags) ? data.attackTags : [];
       let totalApplied = 0;
       const details = [];
-      for (const [index, dmg] of damages.entries()) {
+      if (data?.systemMode === "impacto") {
+        const res = await aplicarImpacto(target.actor, damages, factorPara(data.impacto, target.tokenDoc), attackTags);
+        totalApplied = res.applied;
+        details.push(`${res.original}→${res.applied}`);
+      } else for (const [index, dmg] of damages.entries()) {
         try {
           const res = await applyDamageToActor(target.actor, dmg.amount, dmg.type, { homebrew: isHomebrew, attackTags, disableDefense: index > 0 });
           const applied = safeNum(res?.applied, 0);

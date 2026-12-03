@@ -1033,3 +1033,15 @@ body.theme-dark .application.ol-window.ol-flotante:not(.theme-light) {
 .ol-vinc-titulo { margin: .7em 0 .2em; font-size: .95em; }
 .ol-vinc-lista { list-style: none; padding: 0; margin: 0 0 .4em; }
 .ol-vinc-par { display: flex; align-items: center; justify-content: space-between; gap: .5em; padding: .3em 0; border-bottom: 1px solid var(--ol-line); }
+
+/* Impacto automático: F por objetivo en la tarjeta de daño */
+.ol-impacto-lista { list-style: none; margin: .3em 0 0; padding: 0; display: grid; gap: .25em; }
+.ol-impacto-fila { display: grid; grid-template-columns: 1fr auto; gap: 0 .6em; padding: .3em .5em; border-radius: .4em; border-left: 3px solid var(--ol-line-soft); background: color-mix(in srgb, var(--ol-text) 5%, transparent); }
+.ol-impacto-fila.is-solido { border-left-color: var(--ol-chat-accent); }
+.ol-impacto-fila.is-flojo { border-left-color: #b58900; }
+.ol-impacto-nombre { font-weight: 700; }
+.ol-impacto-fila b { text-align: end; color: var(--ol-chat-accent); }
+.ol-impacto-fila em, .ol-impacto-fila small { font-size: .82em; opacity: .85; }
+.ol-impacto-fila small { grid-column: 1 / -1; }
+.ol-impacto-nota, .ol-impacto-sin { margin: .3em 0 0; font-size: .82em; opacity: .9; }
+.ol-quick-preparados { color: var(--ol-chat-accent, var(--ol-accent)); font-weight: 600; }

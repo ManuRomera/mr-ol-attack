@@ -1,6 +1,7 @@
 import { MODULE_ID, SETTING_DAMAGE_LEDGER_STATE, SOCKET_NS } from "../shared/constants.js";
 import { safeNum, translateDamageType } from "./utils.js";
 import { applyDamageToActor } from "./damage.js";
+import { aplicarImpacto, claveObjetivo } from "./impacto.js";
 import { getActorHpData } from "../shared/system-data.js";
 
 const FALLBACK_IMG = "icons/svg/mystery-man.svg";
@@ -231,6 +232,8 @@ export async function addPendingDamageLines(payload = {}, { remote = false } = {
       before: null,
       after: null,
       systemMode: payload.systemMode || "normal",
+      // Impacto automático: F de este objetivo (1 si no es una tirada de ataque).
+      factor: payload.impacto?.ataque ? (payload.impacto.objetivos?.[claveObjetivo(target?.tokenUuid)]?.F ?? 1) : 1,
       attackTags: Array.isArray(payload.attackTags) ? payload.attackTags : []
     };
 
@@ -505,7 +508,11 @@ export async function applyDamageLedgerLine(lineId) {
   let totalApplied = 0;
   const isHomebrew = line.systemMode === "homebrew";
 
-  for (const [index, part] of (line.parts || []).entries()) {
+  if (line.systemMode === "impacto") {
+    const res = await aplicarImpacto(actor, line.parts || [], safeNum(line.factor, 1), Array.isArray(line.attackTags) ? line.attackTags : []);
+    totalApplied = res.applied;
+    details.push(`${res.original}->${res.applied}${res.label ? ` (${res.label})` : ""}`);
+  } else for (const [index, part] of (line.parts || []).entries()) {
     const amount = Math.max(0, Math.floor(safeNum(part.amount, 0)));
     if (!amount) continue;
     const res = await applyDamageToActor(actor, amount, part.type || line.damageType || "bludgeoning", {

@@ -66,6 +66,14 @@ export const autoAbilityForItem = (item, actor=null) => {
   const ab = String(gp(a, "attack.ability") ?? "").toLowerCase();
   if (ABIL_SET.has(ab)) return ab;
 
+  // La característica que ya resuelve dnd5e (sutileza incluida: la mejor de FUE y DES).
+  const resuelta = String(a?.ability ?? gp(item, "system.abilityMod") ?? "").toLowerCase();
+  if (ABIL_SET.has(resuelta)) return resuelta;
+  if (gp(item, "system.properties")?.has?.("fin") && actor) {
+    const mod = (k) => Number(gp(actor, `system.abilities.${k}.mod`)) || 0;
+    return mod("dex") > mod("str") ? "dex" : "str";
+  }
+
   const actionType = String(gp(item, "system.actionType") ?? gp(a, "attack.actionType") ?? gp(a, "attack.type") ?? "").toLowerCase();
   if (/(rwak|rsak|ranged)/i.test(actionType)) return "dex";
   return "str";

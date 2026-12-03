@@ -15,6 +15,7 @@ import { resolveActionProfile, getActionExecutionPlan, getWorkflowConfigFromProf
 import { setStatusOnSubject } from "../lib/statuses.js";
 import { olChoose } from "../ui/dialogs.js";
 import { getActorHpData, getActorAbilityMod, getActorProfValue } from "../shared/system-data.js";
+import { esTiradaDeAtaque, claveObjetivo, bonoAtaque, baseDeAtaque, evaluarObjetivo, previaImpacto, fmtF, fmtM } from "../lib/impacto.js";
 
 
 
@@ -338,8 +339,14 @@ export async function runAction({ actor, token, item, opts }) {
 
   const isOffhand = !!opts.isOffhand;
   const isHomebrew = opts.systemMode === "homebrew";
+  // Impacto automático: suma los extras como el homebrew, pero sin competencia ni doble tirada;
+  // la ventaja, el Agotamiento y la CA van a M (ver lib/impacto.js).
+  const isImpacto = opts.systemMode === "impacto";
+  const sumaExtras = isHomebrew || isImpacto;
   // Seguridad: Ataque Temerario / Reckless debe forzar ventaja aunque el caller no haya pasado mode.
-  const mode = opts.applyReckless ? "adv" : (opts.mode ?? "normal");
+  // (En impacto el temerario cuenta como su propia fuente de ventaja, ver evaluarObjetivo.)
+  const modoAtaque = (opts.applyReckless && !isImpacto) ? "adv" : (opts.mode ?? "normal");
+  const mode = isImpacto ? "normal" : modoAtaque;
 
   // Ability used to derive the ability modifier (Homebrew damage only).
 // opts.ability = "none" disables adding any ability modifier.
@@ -350,7 +357,7 @@ else if (opts.ability === "auto") ab = autoAbilityForItem(item, actor);
 else ab = opts.ability;
 
 const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
-  const prof = opts.prof ? getProfBonus(actor) : 0;
+  const prof = (opts.prof && !isImpacto) ? getProfBonus(actor) : 0;
   const temp = safeNum(opts.temp, 0);
   const ex = getExhaustionInfo(actor);
   const exhaustionPenalty = ex.penalty;
@@ -359,7 +366,7 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
   // En Homebrew solo aplicamos los que sean claramente numéricos para evitar mezclar daños de tipo distinto.
   let actorDmgBonusRaw = "";
   let actorDmgBonusSafe = "";
-  if (isHomebrew && !isOffhand && item && !opts.disableActorDamageBonuses) {
+  if (sumaExtras && !isOffhand && item && !opts.disableActorDamageBonuses) {
     actorDmgBonusRaw = String(getActorDamageBonusFormula(actor, item) || "").trim();
     // Solo expresiones numéricas sencillas (p.ej. -2, +3, (2), 1+2, etc.)
     // Si contiene dados (@, d6, etc.) lo ignoramos aquí.
@@ -496,7 +503,7 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
   const extras = [];
   if (cardKind === "damage" && !isOffhand) {
     // Frenesí (Berserker) es fijo en esta macro: +2d6
-    if (opts.applyFrenzy) extras.push({ formula: `2d6`, type: rollParts[0]?.type || "bludgeoning", label: "Frenesí" });
+    if (opts.applyFrenzy) extras.push({ formula: isImpacto ? `${Math.max(1, safeNum(opts.rageBonus, 2))}d6` : `2d6`, type: rollParts[0]?.type || "bludgeoning", label: "Frenesí" });
     if (opts.applySneak && opts.sneakFormula) extras.push({ formula: String(opts.sneakFormula), type: rollParts[0]?.type || "bludgeoning", label: "Ataque Furtivo" });
     if (opts.applyHex && opts.hexFormula) extras.push({ formula: String(opts.hexFormula), type: "necrotic", label: "Maldición" });
     if (opts.applyExtraDice && opts.extraDiceFormula) extras.push({ formula: String(opts.extraDiceFormula), type: rollParts[0]?.type || "bludgeoning", label: opts.extraDiceLabel || "Dados extra" });
@@ -529,13 +536,13 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
 
     if (cardKind === "damage" && i === 0 && !isOffhand) {
       const allowAutoDamageAddons = opts.dmgMode !== "manual";
-      if (isHomebrew) {
+      if (sumaExtras) {
         const allowHomebrewAbilityMod = !(item?.type === "spell" && opts.ability === "auto");
         if (allowAutoDamageAddons && allowHomebrewAbilityMod && mod) { f += ` + ${mod}`; sumMod = mod; }
         if (allowAutoDamageAddons && prof) { f += ` + ${prof}`; sumProf = prof; }
         if (allowAutoDamageAddons && temp) { f += ` + ${temp}`; sumTemp = temp; }
         if (allowAutoDamageAddons && opts.applyRage) f += ` + ${safeNum(opts.rageBonus, 0)}`;
-        if (allowAutoDamageAddons && ex.level > 0 && exhaustionPenalty > 0) { f += ` - ${exhaustionPenalty}`; sumExh = -exhaustionPenalty; }
+        if (allowAutoDamageAddons && !isImpacto && ex.level > 0 && exhaustionPenalty > 0) { f += ` - ${exhaustionPenalty}`; sumExh = -exhaustionPenalty; }
 
         // Bonos/penalizadores de estados (si son numéricos)
         if (allowAutoDamageAddons && actorDmgBonusSafe) { f += ` + (${actorDmgBonusSafe})`; bonusApplied = actorDmgBonusSafe; }
@@ -574,7 +581,7 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
         } catch {}
       }
 
-      const rageVal = (isHomebrew && opts.applyRage && opts.dmgMode !== "manual") ? safeNum(opts.rageBonus, 0) : 0;
+      const rageVal = (sumaExtras && opts.applyRage && opts.dmgMode !== "manual") ? safeNum(opts.rageBonus, 0) : 0;
       const adds = [sumMod, sumProf, sumTemp, rageVal, sumExh, bonusVal];
 
       chosen = augmentRoll(baseChosen, adds);
@@ -651,6 +658,57 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
 
   if (dice3dPromises.length) Promise.allSettled(dice3dPromises);
 
+  // Impacto automático: F por objetivo (todo ataque impacta; el daño se multiplica por F).
+  const attackTags = Array.from(getAttackBypassTags(item));
+  let impacto = null;
+  if (isImpacto && cardKind === "damage" && appData.length) {
+    impacto = { ataque: esTiradaDeAtaque(item, { isOffhand }), objetivos: {} };
+    if (impacto.ataque) {
+      const pb = getProfBonus(actor);
+      const A = isOffhand ? safeNum(getActorAbilityMod(actor, "dex"), 0) + pb : bonoAtaque(actor, item, { mod, prof: pb });
+      let dadoAtaque = 0;
+      const fDado = sanitizeFormulaLoose(String(opts.attackDie || "").trim());
+      if (fDado) {
+        try {
+          const r = await new Roll(fDado, rollData).evaluate();
+          dadoAtaque = safeNum(r.total, 0);
+          if (game.dice3d) game.dice3d.showForRoll(r, game.user, true);
+        } catch {}
+      }
+      impacto.base = baseDeAtaque({ actor, token, item, isOffhand, A, modo: modoAtaque, temerario: !!opts.applyReckless, dadoAtaque, dadoAtaqueFormula: fDado, cobertura: opts.cover });
+      const filas = [];
+      for (const tg of targets) {
+        const ev = evaluarObjetivo(impacto.base, tg);
+        impacto.objetivos[claveObjetivo(tg.document.uuid)] = ev;
+        const dano = tg.actor ? previaImpacto(tg.actor, appData, ev.F, attackTags) : null;
+        const fuentes = [...ev.ventajas.map((v) => `+ ${v}`), ...ev.desventajas.map((v) => `− ${v}`)].join(" · ");
+        filas.push(`<li class="ol-impacto-fila ${ev.solido ? "is-solido" : "is-flojo"}">
+          <span class="ol-impacto-nombre">${escapeHtml(ev.nombre)}</span>
+          <span>${tt("OLATTACK.Impact.Row", { ca: ev.critico ? `0 (${tt("OLATTACK.Impact.AutoCrit")})` : ev.ca, m: fmtM(ev.M), f: fmtF(ev.F) })}</span>
+          <b>${dano ? `${dano.applied} ${tt("OLATTACK.Chat.DamageWord")}` : ""}</b>
+          <em>${tt(ev.solido ? "OLATTACK.Impact.Solid" : "OLATTACK.Impact.Weak")}</em>
+          ${fuentes ? `<small>${escapeHtml(fuentes)}</small>` : ""}
+        </li>`);
+      }
+      const b = impacto.base;
+      const ajustes = [
+        `A ${fmtM(b.A)}`,
+        b.dadoAtaque ? `${tt("OLATTACK.Impact.AttackDie")} ${escapeHtml(b.dadoAtaqueFormula)} = ${fmtM(b.dadoAtaque)}` : "",
+        b.cobertura ? `${tt("OLATTACK.Impact.Cover")} −${b.cobertura}` : "",
+        b.agotamiento ? `${tt("OLATTACK.Chat.ExhaustionShort")} −${2 * b.agotamiento}` : "",
+        b.roce ? tt("OLATTACK.Impact.Graze") : ""
+      ].filter(Boolean).join(" · ");
+      const maestria = gp(item, "system.mastery");
+      const nombreMaestria = maestria ? (CONFIG.DND5E?.weaponMasteries?.[maestria]?.label ?? maestria) : "";
+      breakdown += `
+        <div class="ol-chat-row ol-impacto">
+          <div class="ol-chat-line"><span><strong><i class="fa-solid fa-bullseye" inert></i> ${tt("OLATTACK.Impact.Title")}</strong> <small>${ajustes}</small></span></div>
+          ${filas.length ? `<ul class="ol-impacto-lista">${filas.join("")}</ul>` : `<p class="ol-impacto-sin">${tt("OLATTACK.Impact.NoTargets")}</p>`}
+          ${nombreMaestria && maestria !== "graze" ? `<p class="ol-impacto-nota">${tt("OLATTACK.Impact.Mastery", { m: escapeHtml(game.i18n.localize(nombreMaestria)) })}</p>` : ""}
+        </div>`;
+    }
+  }
+
   // Saves
   const suppressSavesForItem = item && isTollTheDeadItem(item, actor) && profilePlan?.showSaves !== true;
   const saves = (opts.showSaves && item && !suppressSavesForItem) ? await getSavesFromItem(item, actor, { isHomebrew }) : [];
@@ -659,7 +717,6 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
   const saveTrack = {};
   const savesHtml = saveDefs.length ? renderSavesHtml({ saveDefs, targetsMeta, saveTrack }) : "";
 
-  const attackTags = Array.from(getAttackBypassTags(item));
   const tags = getItemTags(item, {
     rage: !!opts.applyRage,
     reckless: !!opts.applyReckless,
@@ -670,6 +727,7 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
     hex: !!opts.applyHex,
     extraDice: !!opts.applyExtraDice,
     isHomebrew,
+    isImpacto,
     castLevel: opts.castLevelUp ? opts.spellLevel : null
   });
 
@@ -721,7 +779,8 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
           targetsMeta,
           strictTargets: false,
           itemName: opts.itemName,
-          systemMode: isHomebrew ? "homebrew" : "normal",
+          systemMode: isImpacto ? "impacto" : isHomebrew ? "homebrew" : "normal",
+          impacto,
           attackTags,
           templateUuid: null,
           saveDefs,
@@ -754,7 +813,8 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
       })),
       parts: appData,
       damageType: appData[0]?.type || "damage",
-      systemMode: isHomebrew ? "homebrew" : "normal",
+      systemMode: isImpacto ? "impacto" : isHomebrew ? "homebrew" : "normal",
+      impacto,
       attackTags,
       saveSuccessDamageMode
     });

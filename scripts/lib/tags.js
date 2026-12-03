@@ -35,7 +35,8 @@ export function getItemTags(item, activeFeatures = {}) {
   if (activeFeatures.hex) tags.push("🧿 Maldición");
   if (activeFeatures.extraDice) tags.push("✨ Dados extra");
 
-  if (activeFeatures.isHomebrew) tags.push("🛡️ Homebrew");
+  if (activeFeatures.isImpacto) tags.push("🎯 Impacto");
+  else if (activeFeatures.isHomebrew) tags.push("🛡️ Homebrew");
   else tags.push("✨ Normal");
 
   return Array.from(new Set(tags.map(tagToString).filter((t) => typeof t === "string" && t.trim().length).map((t) => t.toUpperCase().trim())));

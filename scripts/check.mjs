@@ -32,7 +32,7 @@ for (const f of [...todos("scripts", [".js", ".mjs"]), ...todos("templates", [".
   for (const x of leer(f).matchAll(/OLATTACK(?:\.[A-Za-z0-9_-]+)+/g)) usadas.add(x[0]);
 }
 // Prefijos de claves dinámicas (se construyen en tiempo de ejecución).
-const dinamicas = ["OLATTACK.Counter", "OLATTACK.Preview", "OLATTACK.Scene.Death", "OLATTACK.Scene.Img", "OLATTACK.Eco"];
+const dinamicas = ["OLATTACK.Counter", "OLATTACK.Preview", "OLATTACK.Scene.Death", "OLATTACK.Scene.Img", "OLATTACK.Eco", "OLATTACK.Impact.Cond"];
 for (const k of usadas) {
   if (dinamicas.includes(k)) continue;
   if (!(k in es)) fallos.push(`Clave de idioma sin definir: ${k}`);
@@ -46,8 +46,11 @@ for (const f of todos("scripts", [".js"])) {
   if (/[^.\w]Function\(|\beval\(/.test(t)) fallos.push(`${f}: evalúa código dinámico`);
 }
 
+// Variante Impacto automático: las cifras del informe (fórmulas puras, sin Foundry).
+try { (await import("./lib/impacto-formula.js")).comprobar(); } catch (e) { fallos.push(e.message); }
+
 if (fallos.length) {
   console.error(fallos.map((f) => `✗ ${f}`).join("\n"));
   process.exit(1);
 }
-console.log(`✓ MR- OL Attack ${m.version}: manifiesto, idiomas (${Object.keys(es).length} claves) y código correctos`);
+console.log(`✓ MR- OL Attack ${m.version}: manifiesto, idiomas (${Object.keys(es).length} claves) código e impacto automático correctos`);

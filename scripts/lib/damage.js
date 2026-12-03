@@ -521,7 +521,7 @@ export function getHealingPartsDetailed(item, { upcastLevel = 0 } = {}) {
   return out;
 }
 
-export function getDamageModifiers(targetActor, damageType, { homebrew = false, attackTags = [] } = {}) {
+export function getDamageModifiers(targetActor, damageType, { homebrew = false, impacto = false, attackTags = [] } = {}) {
   const atkRaw = toSet(attackTags);
   const atk = new Set();
   for (const t of atkRaw) {
@@ -547,12 +547,14 @@ export function getDamageModifiers(targetActor, damageType, { homebrew = false, 
   if (traitHasType(drSet, damageType)) {
     const hit = firstIntersection(atk, drBy);
     if (hit) return { multiplier: 1, label: `Ignora resistencia (${bypassLabel(hit)})` };
+    if (impacto) return { multiplier: 0.5, label: "Resistente (×½)" };
     return { multiplier: 0.67, label: "Resistente (-33%)" };
   }
 
   if (traitHasType(dvSet, damageType)) {
     const hit = firstIntersection(atk, dvBy);
     if (hit) return { multiplier: 1, label: `Ignora vulnerabilidad (${bypassLabel(hit)})` };
+    if (impacto) return { multiplier: 2, label: "Vulnerable (×2)" };
     return { multiplier: 1.33, label: "Vulnerable (+33%)" };
   }
 

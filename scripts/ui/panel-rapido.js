@@ -17,7 +17,8 @@ import { getAvailableSpellSlots, getSpellLevel } from "../lib/spells.js";
 import { loadActorPrefs, saveActorPrefs } from "../lib/prefs.js";
 import { getItemUses } from "../lib/uses.js";
 import { isItemHiddenByProfile } from "../lib/action-profiles.js";
-import { resolverTirada, estaEnFuria, activarFuria, terminarFuria } from "../workflow/resolve.js";
+import { resolverTirada, estaEnFuria, activarFuria, terminarFuria, prepararRasgo, rasgoPreparable, rasgosPreparados } from "../workflow/resolve.js";
+import { reglaImpacto } from "../lib/impacto.js";
 import { olActivoEn } from "./sheet-buttons.js";
 import { alternarAccion, reponerMovimiento, combatientePorId } from "../lib/acciones.js";
 
@@ -154,6 +155,7 @@ export function registrarRutaFicha() {
     const actor = item?.actor;
     if (!actor?.isOwner || !olActivoEn(actor)) return;
     if (mayusPulsada(usageConfig?.event)) return;
+    if (rasgoPreparable(actor, item)) { prepararRasgo(actor, item); return false; }
     const clase = clasificarObjeto(actor, item);
     if (!clase) return;
     PanelRapido.abrir({ actor, item, isMagic: clase.isMagic, token: tokenDe(actor) });
@@ -219,6 +221,9 @@ export class PanelRapido extends OLApp {
       esConjuro, niveles, puedeSubir: nivelBase > 0,
       extraRasgo: { ...extraRasgo, enabled: extraRasgo.enabled ?? !!String(extraRasgo.formula || "").trim() },
       admiteExtraRasgo: this.isMagic && item.type !== "weapon",
+      impacto: reglaImpacto(),
+      preparados: Object.entries(rasgosPreparados(actor)).filter(([, v]) => v)
+        .map(([k]) => t({ useSneak: "OLATTACK.Impact.SneakShort", useReckless: "OLATTACK.Impact.RecklessShort", useFrenzy: "OLATTACK.Impact.FrenzyShort" }[k] ?? "OLATTACK.Main.Extras")).join(", "),
       manoDebil: !this.isMagic && item.type === "weapon" && !!leerFlag(actor, FLAG_OFFHAND_ENABLED),
       manoDebilArma: offhandWeaponId ? actor.items.get(offhandWeaponId)?.name : null
     };
@@ -250,7 +255,9 @@ export class PanelRapido extends OLApp {
       useSavage: bool("useSavage"), useWails: bool("useWails"), useHex: bool("useHex"),
       spellLevel: nivel ? parseInt(nivel.value) : getSpellLevel(this.item),
       slotKey: opt?.dataset?.key || (getSpellLevel(this.item) > 0 ? `spell${getSpellLevel(this.item)}` : null),
-      consumeSlot: get("consumeSlot") ? !!get("consumeSlot").checked : true
+      consumeSlot: get("consumeSlot") ? !!get("consumeSlot").checked : true,
+      cover: safeNum(get("cover")?.value, 0),
+      attackDie: String(get("attackDie")?.value || "").trim()
     };
   }
 
