@@ -1,0 +1,75 @@
+{
+  "title": "OLATTACK.Tour.jugador.Title",
+  "description": "OLATTACK.Tour.jugador.Desc",
+  "display": true,
+  "canBeResumed": true,
+  "steps": [
+    {
+      "id": "bienvenida-jugador",
+      "title": "OLATTACK.Tour.Step.bienvenida_jugador.T",
+      "content": "OLATTACK.Tour.Step.bienvenida_jugador.C"
+    },
+    {
+      "id": "interruptor",
+      "title": "OLATTACK.Tour.Step.interruptor.T",
+      "content": "OLATTACK.Tour.Step.interruptor.C",
+      "selector": "{ficha} .ol-attack-toggle",
+      "tooltipDirection": "DOWN"
+    },
+    {
+      "id": "panel",
+      "title": "OLATTACK.Tour.Step.panel.T",
+      "content": "OLATTACK.Tour.Step.panel.C",
+      "selector": ".ol-quick .ol-quick-head",
+      "tooltipDirection": "RIGHT"
+    },
+    {
+      "id": "rasgos",
+      "title": "OLATTACK.Tour.Step.rasgos.T",
+      "content": "OLATTACK.Tour.Step.rasgos.C",
+      "selector": ".ol-quick .ol-toggles",
+      "tooltipDirection": "RIGHT"
+    },
+    {
+      "id": "preparar",
+      "title": "OLATTACK.Tour.Step.preparar.T",
+      "content": "OLATTACK.Tour.Step.preparar.C"
+    },
+    {
+      "id": "panel-ajustes",
+      "title": "OLATTACK.Tour.Step.panel_ajustes.T",
+      "content": "OLATTACK.Tour.Step.panel_ajustes.C",
+      "selector": ".ol-quick details.ol-settings",
+      "tooltipDirection": "RIGHT"
+    },
+    {
+      "id": "tirar",
+      "title": "OLATTACK.Tour.Step.tirar.T",
+      "content": "OLATTACK.Tour.Step.tirar.C",
+      "selector": ".ol-quick .ol-quick-roll",
+      "tooltipDirection": "UP"
+    },
+    {
+      "id": "tarjeta",
+      "title": "OLATTACK.Tour.Step.tarjeta.T",
+      "content": "OLATTACK.Tour.Step.tarjeta.C",
+      "selector": "#sidebar",
+      "tooltipDirection": "LEFT"
+    },
+    {
+      "id": "jugador-reglas",
+      "title": "OLATTACK.Tour.Step.jugador_reglas.T",
+      "content": "OLATTACK.Tour.Step.jugador_reglas.C"
+    },
+    {
+      "id": "jugador-monitor",
+      "title": "OLATTACK.Tour.Step.jugador_monitor.T",
+      "content": "OLATTACK.Tour.Step.jugador_monitor.C"
+    },
+    {
+      "id": "fin",
+      "title": "OLATTACK.Tour.Step.fin.T",
+      "content": "OLATTACK.Tour.Step.fin.C"
+    }
+  ]
+}

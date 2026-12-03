@@ -333,9 +333,10 @@ export class PanelRapido extends OLApp {
     });
 
     form.addEventListener("click", (ev) => {
-      const btn = ev.target.closest("button[data-mode], button[data-offhand], button[data-open-window]");
+      const btn = ev.target.closest("button[data-mode], button[data-offhand], button[data-open-window], button[data-tutorial]");
       if (!btn) return;
       ev.preventDefault();
+      if (btn.dataset.tutorial !== undefined) return game.olAttack?.tutorial();
       if (btn.dataset.openWindow !== undefined) {
         game.olAttack?.open({ actor: this.actor, token: this.token });
         return this.close();

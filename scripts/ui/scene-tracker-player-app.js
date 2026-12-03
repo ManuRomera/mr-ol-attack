@@ -140,6 +140,7 @@ export class OLSceneTrackerPlayerApp extends OLApp {
   activateListeners(html) {
     engancharTarjetas(html[0]);
     html.on("click", '[data-action="refresh"]', (ev) => { ev.preventDefault(); this.render(); });
+    html.on("click", '[data-action="tutorial"]', (ev) => { ev.preventDefault(); game.olAttack?.tutorial(); });
     html.on("click", '[data-action="toggle-fantasma"]', async (ev) => {
       ev.preventDefault();
       await game.settings.set(MODULE_ID, SETTING_MONITOR_FANTASMA, !game.settings.get(MODULE_ID, SETTING_MONITOR_FANTASMA));

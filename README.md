@@ -38,6 +38,7 @@ Tiene su propio id (`mr-ol-attack`), así que **puedes tener los dos instalados*
 | 🎨 **Colores de D&D5e** | Monitor y panel con el pergamino y el granate de la hoja de dnd5e, en tema claro y oscuro. |
 | 🔘 **Interruptor en la ficha** | En la cabecera de la ficha: encendido, los ataques usan OL Attack; apagado, dnd5e normal. Al lado, el botón de ajustes. |
 | 🎯 **Impacto automático (D&D 2024)** | Forma alternativa de jugar (ajuste del mundo): todo ataque impacta y el daño se multiplica según el bonificador de ataque frente a la CA de cada objetivo, con ventaja, cobertura, críticos automáticos y resistencias ×½. Furtivo, Temerario y Frenesí se preparan pulsándolos en la ficha. Ver [docs/IMPACTO-AUTOMATICO.md](docs/IMPACTO-AUTOMATICO.md). |
+| 🎓 **Tutorial guiado** | Recorrido del máster y del jugador por todo el módulo, paso a paso sobre la propia interfaz. Se ofrece la primera vez; se repite desde *Configurar ajustes → Tours* o con el botón 🎓. |
 | 🫧 **Monitor flotante** | Se abre solo al empezar un encuentro (también desde Encuentros de Foundry), con la cara de cada personaje y enemigo, opciones y **reiniciar combate**. En combate la ventana desaparece: las tarjetas flotan como cristal sobre la escena, en **horizontal o vertical** a elección de cada usuario, y se ajustan solas al espacio. Opcional: **modo fantasma** 👻, casi transparente y opaco al pasar el cursor. |
 
 <p align="center">
@@ -65,6 +66,7 @@ Activa **MR- OL Attack** y desactiva **OL Attack** en tu mundo de D&D 5e. Para v
 
 ### 🎲 Cómo se usa
 
+0. **Tutorial:** al entrar la primera vez se ofrece un recorrido guiado; luego, en *Configurar ajustes → Tours* o con el botón 🎓.
 1. **Desde la ficha:** pulsa un arma o conjuro y elige *Normal · Ventaja · Desventaja* en el panel (o `Intro`, `Mayús+Intro`, `Alt+Intro`).
 2. **Ajustes:** botón de ajustes en la cabecera de la ficha o en el HUD del token (armas visibles, perfiles, ajustes por arma). El interruptor de al lado apaga OL Attack en esa ficha.
 3. **En combate:** al empezar un encuentro el monitor se abre solo para todos; cada jugador ve y usa las acciones y ataques de sus personajes.
@@ -102,6 +104,7 @@ It has its own id (`mr-ol-attack`), so **you can keep both installed** and pick 
 | 🎨 **D&D5e colours** | Monitor and panel use the parchment and crimson of the dnd5e sheet, in light and dark themes. |
 | 🔘 **Sheet switch** | In the sheet header: on, attacks use OL Attack; off, regular dnd5e. Next to it, the settings button. |
 | 🎯 **Automatic Impact (D&D 2024)** | An alternative way to play (world setting): every attack hits and damage is multiplied by the attack bonus against each target's AC, with advantage, cover, auto-crits and ×½ resistance. Sneak Attack, Reckless and Frenzy are readied by clicking them on the sheet. See [docs/IMPACTO-AUTOMATICO.md](docs/IMPACTO-AUTOMATICO.md). |
+| 🎓 **Guided tutorial** | GM and player tours of the whole module, step by step on the interface itself. Offered the first time; repeat it from *Configure Settings → Tours* or with the 🎓 button. |
 | 🫧 **Floating monitor** | Opens on its own when an encounter starts (also from Foundry's Encounters), with each character's and enemy's face, options and **reset combat**. In combat the window disappears: cards float as glass over the scene, **horizontal or vertical** as each user prefers, and fit the available space on their own. Optional **ghost mode** 👻: nearly transparent, opaque on hover. |
 
 <p align="center">
@@ -129,6 +132,7 @@ Enable **MR- OL Attack** and disable **OL Attack** in your D&D 5e world. To go b
 
 ### 🎲 How to use it
 
+0. **Tutorial:** a guided tour is offered the first time you enter; afterwards, in *Configure Settings → Tours* or with the 🎓 button.
 1. **From the sheet:** click a weapon or spell and choose *Normal · Advantage · Disadvantage* in the panel (or `Enter`, `Shift+Enter`, `Alt+Enter`).
 2. **Settings:** settings button in the sheet header or in the token HUD (visible items, profiles, per-weapon settings). The switch next to it turns OL Attack off for that sheet.
 3. **In combat:** when an encounter starts the monitor opens on its own for everyone; each player sees and uses the actions and attacks of their own characters.

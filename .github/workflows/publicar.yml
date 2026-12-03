@@ -19,7 +19,8 @@ jobs:
       - name: Empaquetar
         run: |
           mkdir -p dist
-          zip -r dist/mr-ol-attack.zip module.json scripts templates styles lang README.md CHANGELOG.md
+          zip -r dist/mr-ol-attack.zip module.json scripts templates styles lang tours README.md CHANGELOG.md
+          unzip -l dist/mr-ol-attack.zip | grep -q "tours/master.json"
           cp module.json dist/module.json
       - name: Notas de la versión
         run: |

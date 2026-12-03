@@ -1,0 +1,144 @@
+{
+  "title": "OLATTACK.Tour.master.Title",
+  "description": "OLATTACK.Tour.master.Desc",
+  "display": true,
+  "canBeResumed": true,
+  "restricted": true,
+  "steps": [
+    {
+      "id": "bienvenida",
+      "title": "OLATTACK.Tour.Step.bienvenida.T",
+      "content": "OLATTACK.Tour.Step.bienvenida.C"
+    },
+    {
+      "id": "interruptor",
+      "title": "OLATTACK.Tour.Step.interruptor.T",
+      "content": "OLATTACK.Tour.Step.interruptor.C",
+      "selector": "{ficha} .ol-attack-toggle",
+      "tooltipDirection": "DOWN"
+    },
+    {
+      "id": "ajustes-boton",
+      "title": "OLATTACK.Tour.Step.ajustes_boton.T",
+      "content": "OLATTACK.Tour.Step.ajustes_boton.C",
+      "selector": "{ficha} .ol-attack-open",
+      "tooltipDirection": "DOWN"
+    },
+    {
+      "id": "ventana",
+      "title": "OLATTACK.Tour.Step.ventana.T",
+      "content": "OLATTACK.Tour.Step.ventana.C",
+      "selector": "#ol-attack-app .ol-tools",
+      "tooltipDirection": "DOWN"
+    },
+    {
+      "id": "panel",
+      "title": "OLATTACK.Tour.Step.panel.T",
+      "content": "OLATTACK.Tour.Step.panel.C",
+      "selector": ".ol-quick .ol-quick-head",
+      "tooltipDirection": "RIGHT"
+    },
+    {
+      "id": "rasgos",
+      "title": "OLATTACK.Tour.Step.rasgos.T",
+      "content": "OLATTACK.Tour.Step.rasgos.C",
+      "selector": ".ol-quick .ol-toggles",
+      "tooltipDirection": "RIGHT"
+    },
+    {
+      "id": "preparar",
+      "title": "OLATTACK.Tour.Step.preparar.T",
+      "content": "OLATTACK.Tour.Step.preparar.C"
+    },
+    {
+      "id": "panel-ajustes",
+      "title": "OLATTACK.Tour.Step.panel_ajustes.T",
+      "content": "OLATTACK.Tour.Step.panel_ajustes.C",
+      "selector": ".ol-quick details.ol-settings",
+      "tooltipDirection": "RIGHT"
+    },
+    {
+      "id": "tirar",
+      "title": "OLATTACK.Tour.Step.tirar.T",
+      "content": "OLATTACK.Tour.Step.tirar.C",
+      "selector": ".ol-quick .ol-quick-roll",
+      "tooltipDirection": "UP"
+    },
+    {
+      "id": "tarjeta",
+      "title": "OLATTACK.Tour.Step.tarjeta.T",
+      "content": "OLATTACK.Tour.Step.tarjeta.C",
+      "selector": "#sidebar",
+      "tooltipDirection": "LEFT"
+    },
+    {
+      "id": "reglas-ol",
+      "title": "OLATTACK.Tour.Step.reglas_ol.T",
+      "content": "OLATTACK.Tour.Step.reglas_ol.C"
+    },
+    {
+      "id": "reglas-impacto",
+      "title": "OLATTACK.Tour.Step.reglas_impacto.T",
+      "content": "OLATTACK.Tour.Step.reglas_impacto.C"
+    },
+    {
+      "id": "ajuste-reglas",
+      "title": "OLATTACK.Tour.Step.ajuste_reglas.T",
+      "content": "OLATTACK.Tour.Step.ajuste_reglas.C",
+      "selector": "#settings button[data-action=openApp][data-app=configure]",
+      "tooltipDirection": "LEFT"
+    },
+    {
+      "id": "monitor",
+      "title": "OLATTACK.Tour.Step.monitor.T",
+      "content": "OLATTACK.Tour.Step.monitor.C",
+      "selector": "#ol-scene-tracker-app .ol-scene-toolbar",
+      "tooltipDirection": "DOWN"
+    },
+    {
+      "id": "tarjetas",
+      "title": "OLATTACK.Tour.Step.tarjetas.T",
+      "content": "OLATTACK.Tour.Step.tarjetas.C",
+      "selector": "#ol-scene-tracker-app .ol-scene-card",
+      "tooltipDirection": "RIGHT"
+    },
+    {
+      "id": "economia",
+      "title": "OLATTACK.Tour.Step.economia.T",
+      "content": "OLATTACK.Tour.Step.economia.C",
+      "selector": "#ol-scene-tracker-app .ol-scene-card",
+      "tooltipDirection": "RIGHT"
+    },
+    {
+      "id": "ataques-rapidos",
+      "title": "OLATTACK.Tour.Step.ataques_rapidos.T",
+      "content": "OLATTACK.Tour.Step.ataques_rapidos.C",
+      "selector": "#ol-scene-tracker-app .ol-scene-card",
+      "tooltipDirection": "RIGHT"
+    },
+    {
+      "id": "ledger",
+      "title": "OLATTACK.Tour.Step.ledger.T",
+      "content": "OLATTACK.Tour.Step.ledger.C",
+      "selector": "#ol-scene-tracker-app .ol-ledger",
+      "tooltipDirection": "DOWN"
+    },
+    {
+      "id": "combate",
+      "title": "OLATTACK.Tour.Step.combate.T",
+      "content": "OLATTACK.Tour.Step.combate.C"
+    },
+    {
+      "id": "vincular",
+      "title": "OLATTACK.Tour.Step.vincular.T",
+      "content": "OLATTACK.Tour.Step.vincular.C",
+      "selector": "#hotbar",
+      "tooltipDirection": "UP"
+    },
+    {
+      "id": "fin",
+      "title": "OLATTACK.Tour.Step.fin.T",
+      "content": "OLATTACK.Tour.Step.fin.C"
+    }
+  ]
+}

@@ -1,5 +1,15 @@
 # Cambios
 
+## 0.6.0
+
+- **Tutorial guiado** con los tours de Foundry, en español e inglés. **Recorrido del máster** (21 pasos): interruptor y ajustes de la ficha, ventana de ajustes, panel rápido, rasgos, Furtivo/Temerario/Frenesí preparados desde la ficha, ajustes de la tirada, tirar, tarjeta del chat, las dos formas de jugar (reglas de OL e Impacto automático), dónde se eligen, monitor de escena, tarjetas, economía de acciones, ataques rápidos, daño pendiente, combate y macros con fichas vinculadas. **Recorrido del jugador** (11 pasos) con lo que usa quien lleva un personaje. Abre ventanas de ejemplo sin tirar ni cambiar nada.
+- Se ofrece la primera vez que se entra al mundo y se repite desde **Configurar ajustes → Tours** o con el botón 🎓 del panel rápido y del monitor.
+
+---
+
+- **Guided tutorial** using Foundry tours, in Spanish and English. **GM tour** (21 steps): sheet switch and settings, settings window, quick panel, features, Sneak Attack/Reckless/Frenzy readied from the sheet, roll settings, rolling, the chat card, both ways to play (OL rules and Automatic Impact), where to choose them, scene monitor, cards, action economy, quick attacks, pending damage, combat, and macros with linked sheets. **Player tour** (11 steps) with what someone running a character uses. It opens sample windows without rolling or changing anything.
+- It is offered the first time you enter the world and can be repeated from **Configure Settings → Tours** or with the 🎓 button in the quick panel and the monitor.
+
 ## 0.5.0
 
 - **Impacto automático (D&D 2024), una forma alternativa de jugar:** ajuste del mundo *Reglas de ataque*. Todo ataque impacta y el daño se multiplica por **F = (11 + M) / 10**, con **M = bonificador de ataque + 10 − CA**. Ventaja +5 y desventaja −5 a M (leídas también de los estados de dnd5e), cobertura, Agotamiento, dados al ataque (Bendición, Palabras cortantes), crítico automático (CA 0), Rozar (F mínimo 1) y golpe sólido (F ≥ 1) para maestrías. Resistencia **×½** y vulnerabilidad **×2**, redondeo una sola vez al final. La tarjeta muestra CA · M · F y el daño final de cada objetivo. Todo explicado en `docs/IMPACTO-AUTOMATICO.md`.

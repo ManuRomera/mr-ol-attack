@@ -13,6 +13,7 @@ import { registerChatHandlers } from "./chat/chat-handlers.js";
 import { registerDamageLedger } from "./lib/damage-ledger.js";
 import { installHotbarMacros } from "./lib/hotbar-macros.js";
 import { OLAttackAPI } from "./api.js";
+import { registrarTutorial, ofrecerTutorial, SETTING_TUTORIAL } from "./ui/tutorial.js";
 
 /** Con OL Attack activo a la vez, todo se haría dos veces: este módulo no arranca y avisa. */
 const conflicto = () => !!game.modules.get(MODULO_ORIGEN)?.active;
@@ -20,6 +21,7 @@ const conflicto = () => !!game.modules.get(MODULO_ORIGEN)?.active;
 Hooks.once("init", () => {
   if (conflicto()) return;
   registerSettings();
+  game.settings.register(MODULE_ID, SETTING_TUTORIAL, { scope: "client", config: false, type: Boolean, default: false });
   registrarAccesibilidad();
   loadTemplates([
     `modules/${MODULE_ID}/templates/ol-attack-app.hbs`,
@@ -33,7 +35,7 @@ Hooks.once("init", () => {
   game.modules.get(MODULE_ID).api = game.olAttack;
 });
 
-Hooks.once("ready", () => {
+Hooks.once("ready", async () => {
   if (conflicto()) {
     if (game.user?.isGM) ui.notifications.error(game.i18n.localize("OLATTACK.Conflict"), { permanent: true });
     return;
@@ -50,6 +52,9 @@ Hooks.once("ready", () => {
   importarAjustesDeOlAttack();
 
   if (game.user?.isGM) registrarMonitorAutomatico();
+
+  await registrarTutorial();
+  setTimeout(ofrecerTutorial, 2500);
 
   if (!game.user?.isGM) {
     const recibir = () => {

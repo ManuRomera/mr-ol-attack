@@ -680,6 +680,7 @@ export class OLSceneTrackerApp extends OLApp {
   activateListeners(html) {
     engancharTarjetas(html[0]);
     html.on("click", '[data-action="refresh"]', (ev) => { ev.preventDefault(); this.render(); });
+    html.on("click", '[data-action="tutorial"]', (ev) => { ev.preventDefault(); game.olAttack?.tutorial(); });
 
     html.on("click", '[data-action="set-mode"]', (ev) => {
       ev.preventDefault();

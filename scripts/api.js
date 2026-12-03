@@ -54,6 +54,9 @@ export class OLAttackAPI {
       || null;
   }
 
+  /** Tutorial guiado del módulo (máster o jugador según quien lo abra). */
+  tutorial(clave) { return import("./ui/tutorial.js").then((m) => m.empezarTutorial(clave)); }
+
   /** Máster: vincular o desvincular dos fichas cualesquiera del mundo. */
   vincularFichas() { return abrirGestorVinculos(); }
 

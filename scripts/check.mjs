@@ -28,7 +28,7 @@ const en = JSON.parse(leer("lang/en.json"));
 for (const k of Object.keys(es)) if (!(k in en)) fallos.push(`lang/en.json: falta ${k}`);
 for (const k of Object.keys(en)) if (!(k in es)) fallos.push(`lang/es.json: falta ${k}`);
 const usadas = new Set();
-for (const f of [...todos("scripts", [".js", ".mjs"]), ...todos("templates", [".hbs"])]) {
+for (const f of [...todos("scripts", [".js", ".mjs"]), ...todos("templates", [".hbs"]), ...todos("tours", [".json"])]) {
   for (const x of leer(f).matchAll(/OLATTACK(?:\.[A-Za-z0-9_-]+)+/g)) usadas.add(x[0]);
 }
 // Prefijos de claves dinámicas (se construyen en tiempo de ejecución).
