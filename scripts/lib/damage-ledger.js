@@ -1,7 +1,7 @@
 import { MODULE_ID, SETTING_DAMAGE_LEDGER_STATE, SOCKET_NS } from "../shared/constants.js";
 import { safeNum, translateDamageType } from "./utils.js";
 import { applyDamageToActor } from "./damage.js";
-import { aplicarImpacto, claveObjetivo } from "./impacto.js";
+import { aplicarImpacto, claveObjetivo, factorPara } from "./impacto.js";
 import { getActorHpData } from "../shared/system-data.js";
 
 const FALLBACK_IMG = "icons/svg/mystery-man.svg";
@@ -234,6 +234,8 @@ export async function addPendingDamageLines(payload = {}, { remote = false } = {
       systemMode: payload.systemMode || "normal",
       // Impacto automático: F de este objetivo (1 si no es una tirada de ataque).
       factor: payload.impacto?.ataque ? (payload.impacto.objetivos?.[claveObjetivo(target?.tokenUuid)]?.F ?? 1) : 1,
+      // Lo necesario para recalcular F si la CA del objetivo cambia antes de aplicar (Escudo).
+      impacto: payload.impacto?.ataque ? { ataque: true, base: payload.impacto.base, objetivos: { [claveObjetivo(target?.tokenUuid)]: payload.impacto.objetivos?.[claveObjetivo(target?.tokenUuid)] ?? null } } : null,
       attackTags: Array.isArray(payload.attackTags) ? payload.attackTags : []
     };
 
@@ -509,7 +511,9 @@ export async function applyDamageLedgerLine(lineId) {
   const isHomebrew = line.systemMode === "homebrew";
 
   if (line.systemMode === "impacto") {
-    const res = await aplicarImpacto(actor, line.parts || [], safeNum(line.factor, 1), Array.isArray(line.attackTags) ? line.attackTags : []);
+    const tokDoc = line.target?.tokenUuid ? fromUuidSync(line.target.tokenUuid) : null;
+    const F = line.impacto?.objetivos && tokDoc ? factorPara(line.impacto, tokDoc) : safeNum(line.factor, 1);
+    const res = await aplicarImpacto(actor, line.parts || [], F, Array.isArray(line.attackTags) ? line.attackTags : []);
     totalApplied = res.applied;
     details.push(`${res.original}->${res.applied}${res.label ? ` (${res.label})` : ""}`);
   } else for (const [index, part] of (line.parts || []).entries()) {

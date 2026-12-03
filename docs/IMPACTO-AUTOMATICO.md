@@ -25,19 +25,21 @@ Desde la 0.7.0 es **la única regla de ataque** del módulo (las reglas caseras 
 
 Se leen de los estados de dnd5e al tirar, por objetivo, y la tarjeta muestra la lista:
 
-- **Atacante** Cegado, Envenenado, Derribado, Apresado o Asustado → desventaja. Atacante Invisible → ventaja.
+- **Atacante** Cegado, Envenenado, Derribado, Apresado o Asustado → desventaja. Atacante Invisible o **Escondido** → ventaja.
+- **Ataque a distancia** con un enemigo consciente a 1,5 m del atacante → desventaja. **Más allá del alcance normal** del arma → desventaja.
+- **Arma pesada** sin Fuerza 13 (cuerpo a cuerpo) o Destreza 13 (a distancia) → desventaja.
 - **Objetivo** Cegado, Apresado, Aturdido, Paralizado, Petrificado o Inconsciente → ventaja. Objetivo Invisible o Esquivando → desventaja.
 - **Objetivo Derribado**: ventaja a 5 pies, desventaja más lejos.
 - **Objetivo que usó Ataque temerario** → ventaja contra él hasta el inicio de su siguiente turno.
 
-Lo demás (alcance largo, Ayuda, rasgos de monstruo…) se marca con los botones **Ventaja** o **Desventaja**, que cuentan como una fuente más.
+Lo demás (Ayuda, atacante agarrado que ataca a otro, rasgos de monstruo…) se marca con los botones **Ventaja** o **Desventaja**, que cuentan como una fuente más.
 
 ## Rasgos
 
 - **Ataque furtivo, Ataque temerario y Frenesí**: al pulsarlos en la ficha ya no salen solo como explicación: quedan **preparados para el siguiente ataque** (aviso y línea «Preparado para este ataque» en el panel) y se gastan con él. Pulsar otra vez los quita. También se pueden marcar en el panel del arma.
 - **Furia**: como siempre, activa hasta quitarla; su bonificador se suma al daño antes de ×F.
 - **Frenesí**: exige estar en Furia (si no, avisa y no se aplica) y **activa Ataque temerario** solo. Daño extra **d6 × bonificador de Furia** (2d6 a nivel 3).
-- **Ataque temerario**: +5 a M en tus ataques y, hasta el inicio de tu siguiente turno, quien te ataque tiene ventaja.
+- **Ataque temerario**: +5 a M en tus ataques **de Fuerza** y, hasta el inicio de tu siguiente turno, quien te ataque tiene ventaja.
 - Pulsar el arma sin rasgos preparados da un ataque normal con su característica (Sutil usa la mejor de FUE y DES), con ventaja o desventaja si se elige.
 
 ## Aplicar el daño
@@ -46,7 +48,7 @@ El **número grande** de la tarjeta es el **daño final** contra el objetivo (co
 
 ## Lo que se queda a mano
 
-- **Reacciones del objetivo** (Escudo −5, Parada −2…): resta con el campo **Dado al ataque** (`-5`) o desmarca y aplica a mano.
+- **Reacciones que suben la CA** (Escudo, Parada…): si la CA del objetivo ha cambiado al aplicar el daño, la F se recalcula sola (también en el daño pendiente del monitor). Si el efecto no sube la CA en la ficha, resta con el campo **Dado al ataque** (`-5`).
 - **Ataques estudiados** (ventaja al siguiente si F < 1) y **Puntería sin par** (M = 0 si F < 1): pulsa Ventaja en el siguiente ataque o ajusta con el dado al ataque.
 - **Flecha ácida** (la parte retardada solo con F ≥ 1, sin multiplicar), **salto de Orbe cromático** (nueva F: vuelve a tirar contra el segundo objetivo), **Vorpal** (×1,5) y **Afilada** (×0,7 y d20 aparte).
 - Las **repeticiones del d20** se convierten en repetir el daño y quedarse el mejor: usa Atacante salvaje o vuelve a tirar.
@@ -78,19 +80,21 @@ Since 0.7.0 it is **the module's only attack rule** (the old OL house rules —p
 
 Read from dnd5e conditions when rolling, per target; the card lists them:
 
-- **Attacker** Blinded, Poisoned, Prone, Restrained or Frightened → disadvantage. Attacker Invisible → advantage.
+- **Attacker** Blinded, Poisoned, Prone, Restrained or Frightened → disadvantage. Attacker Invisible or **Hiding** → advantage.
+- **Ranged attack** with a conscious enemy within 5 ft of the attacker → disadvantage. **Beyond the weapon's normal range** → disadvantage.
+- **Heavy weapon** without Strength 13 (melee) or Dexterity 13 (ranged) → disadvantage.
 - **Target** Blinded, Restrained, Stunned, Paralyzed, Petrified or Unconscious → advantage. Target Invisible or Dodging → disadvantage.
 - **Prone target**: advantage within 5 ft, disadvantage farther away.
 - **Target that used Reckless Attack** → advantage against it until the start of its next turn.
 
-Everything else (long range, Help, monster traits…) uses the **Advantage** or **Disadvantage** buttons, which count as one more source.
+Everything else (Help, a grappled attacker attacking someone else, monster traits…) uses the **Advantage** or **Disadvantage** buttons, which count as one more source.
 
 ## Features
 
 - **Sneak Attack, Reckless Attack and Frenzy**: clicking them on the sheet no longer just shows the description: they are **readied for the next attack** (notice plus a "Readied for this attack" line in the panel) and spent with it. Click again to cancel. They can also be ticked in the weapon's panel.
 - **Rage**: as before, on until you end it; its bonus is added to damage before × F.
 - **Frenzy**: requires Rage (otherwise you get a warning and it doesn't apply) and **turns on Reckless Attack** by itself. Extra damage **d6 × Rage bonus** (2d6 at level 3).
-- **Reckless Attack**: +5 to M on your attacks and, until the start of your next turn, attackers have advantage against you.
+- **Reckless Attack**: +5 to M on your **Strength** attacks and, until the start of your next turn, attackers have advantage against you.
 - Clicking the weapon with nothing readied gives a plain attack with its ability (Finesse uses the better of STR and DEX), with advantage or disadvantage if chosen.
 
 ## Applying damage
@@ -99,7 +103,7 @@ The card's **big number** is the **final damage** against the target (with sever
 
 ## Left to the table
 
-- **Target reactions** (Shield −5, Parry −2…): subtract with the **Attack die** field (`-5`) or untick and apply by hand.
+- **Reactions that raise AC** (Shield, Parry…): if the target's AC has changed when damage is applied, F is worked out again (also for the monitor's pending damage). If the effect doesn't raise AC on the sheet, subtract with the **Attack die** field (`-5`).
 - **Studied Attacks** (advantage on the next attack if F < 1) and **Peerless Aim** (M = 0 if F < 1): press Advantage on the next attack or adjust with the attack die.
 - **Acid Arrow** (delayed part only on F ≥ 1, unmultiplied), **Chromatic Orb leap** (new F: roll again against the second target), **Vorpal** (×1.5) and **Sharpness** (×0.7 and a separate d20).
 - **d20 rerolls** become damage rerolls, keeping the best: use Savage Attacker or roll again.

@@ -1,5 +1,25 @@
 # Cambios
 
+## 0.7.1
+
+- **Más fuentes de ventaja y desventaja automáticas** (sección «Ventaja y desventaja» del informe):
+  - atacante **escondido** → ventaja;
+  - **ataque a distancia** con un enemigo consciente a 1,5 m → desventaja;
+  - **más allá del alcance normal** del arma → desventaja;
+  - **arma pesada** sin FUE 13 (cuerpo a cuerpo) o DES 13 (a distancia) → desventaja.
+- **Ataque temerario** da ventaja solo en los ataques de Fuerza (con un arma sutil usada con DES, no).
+- **Escudo y otras reacciones que suben la CA:** si la CA del objetivo cambia entre la tirada y la aplicación del daño, F se recalcula (también en el daño pendiente del monitor). Ejemplo del informe: +6 contra CA 13 = 140 %; con Escudo (CA 18), 90 %.
+
+---
+
+- **More automatic advantage and disadvantage sources** (report's "Advantage and disadvantage" section):
+  - **hiding** attacker → advantage;
+  - **ranged attack** with a conscious enemy within 5 ft → disadvantage;
+  - **beyond the weapon's normal range** → disadvantage;
+  - **heavy weapon** without STR 13 (melee) or DEX 13 (ranged) → disadvantage.
+- **Reckless Attack** only gives advantage on Strength attacks (not with a finesse weapon used with DEX).
+- **Shield and other AC-raising reactions:** if the target's AC changes between the roll and applying damage, F is worked out again (also for the monitor's pending damage). Report example: +6 against AC 13 = 140%; with Shield (AC 18), 90%.
+
 ## 0.7.0
 
 - **Impacto automático es ya la única regla.** Fuera las reglas caseras de OL: el ajuste *Reglas de ataque*, el selector Homebrew/Normal, sumar la competencia al daño, la ventaja que tiraba el daño dos veces, la defensa CA − 10 y la resistencia −33 %. La ventaja es **+5 a M** (desventaja −5), la resistencia **×½** y la vulnerabilidad **×2** en todo, también al aplicar daño desde el monitor.

@@ -61,16 +61,47 @@ function adyacentes(a, b) {
   try { return Math.round(Number(canvas.grid.measurePath([a.center, b.center]).spaces) || 0) <= 1; } catch { return false; }
 }
 
+/** Unidades de dnd5e (ft, m, mi…) a pies; 1,5 m = 5 pies, como hace dnd5e. */
+const aPies = (v, u) => safeNum(v, 0) * safeNum(CONFIG.DND5E?.movementUnits?.[u]?.conversion ?? (u === "m" ? 10 / 3 : 1), 1);
+
+/** Distancia en pies entre dos tokens (centro a centro). */
+// ponytail: centro a centro, así que exagera con criaturas grandes; medir de borde a borde si molesta.
+function distanciaPies(a, b) {
+  if (!a || !b || !canvas?.grid) return null;
+  try { return aPies(canvas.grid.measurePath([a.center, b.center]).distance, canvas.scene?.grid?.units); } catch { return null; }
+}
+
+const INCAPACES = ["incapacitated", "paralyzed", "stunned", "unconscious", "petrified"];
+
+/** ¿Hay un enemigo consciente a 1,5 m del atacante? (desventaja en ataques a distancia) */
+function enemigoAlLado(atacanteTok) {
+  const disp = atacanteTok?.document?.disposition;
+  if (!disp || !canvas?.tokens) return null;
+  return canvas.tokens.placeables.find((o) => o !== atacanteTok && o.actor && !o.document.hidden
+    && o.document.disposition === -disp && !INCAPACES.some((id) => estados(o.actor).has(id))
+    && safeNum(gp(o.actor, "system.attributes.hp.value"), 1) > 0 && adyacentes(atacanteTok, o)) ?? null;
+}
+
 /** El objetivo usó Ataque temerario: hasta el inicio de su siguiente turno le atacan con ventaja. */
 export const esTemerario = (actor) => !!leerFlag(actor, FLAG_TEMERARIO);
 
 /** Datos del ataque que no dependen del objetivo. `modo` es el botón pulsado: normal, adv o dis. */
-export function baseDeAtaque({ actor, token, item, isOffhand = false, A, modo = "normal", temerario = false, dadoAtaque = 0, dadoAtaqueFormula = "", cobertura = 0, ajuste = 0 }) {
+export function baseDeAtaque({ actor, token, item, isOffhand = false, A, modo = "normal", temerario = false, caracteristica = null, dadoAtaque = 0, dadoAtaqueFormula = "", cobertura = 0, ajuste = 0 }) {
+  const melee = esCuerpoACuerpo(item, { isOffhand });
+  // Arma pesada sin Fuerza 13 (cuerpo a cuerpo) o Destreza 13 (a distancia): desventaja.
+  const car = melee ? "str" : "dex";
+  const pesada = !isOffhand && item?.type === "weapon" && !!gp(item, "system.properties")?.has?.("hvy")
+    && actor?.type === "character" && safeNum(gp(actor, `system.abilities.${car}.value`), 10) < 13;
+  const rango = !melee && item?.type === "weapon" ? gp(item, "system.range") : null;
   return {
-    A, modo, temerario, dadoAtaque, dadoAtaqueFormula, cobertura: safeNum(cobertura, 0), ajuste: safeNum(ajuste, 0),
+    A, modo, dadoAtaque, dadoAtaqueFormula, cobertura: safeNum(cobertura, 0), ajuste: safeNum(ajuste, 0),
+    // Ataque temerario: ventaja solo en los ataques que usan Fuerza.
+    temerario: !!temerario && (caracteristica ? caracteristica === "str" : melee),
     agotamiento: safeNum(getExhaustionInfo(actor)?.level, 0),
     roce: !isOffhand && tieneRoce(actor, item),
-    melee: esCuerpoACuerpo(item, { isOffhand }),
+    melee,
+    pesada: pesada ? car : null,
+    alcance: rango?.value ? { normal: aPies(rango.value, rango.units), largo: aPies(rango.long, rango.units) } : null,
     atacante: token?.document?.uuid ?? token?.uuid ?? null,
     actorAtacante: actor?.uuid ?? null
   };
@@ -78,8 +109,8 @@ export function baseDeAtaque({ actor, token, item, isOffhand = false, A, modo = 
 
 /**
  * F contra un objetivo, con las fuentes de ventaja y desventaja de 5e (sección 4.3 del informe)
- * que se pueden leer de los estados. Las demás (alcance, Ayuda, rasgos de monstruo…) las marca
- * quien tira con los botones Ventaja o Desventaja.
+ * que se pueden leer de los estados, la escena y el arma. Las demás (Ayuda, agarrado, rasgos de
+ * monstruo…) las marca quien tira con los botones Ventaja o Desventaja.
  */
 export function evaluarObjetivo(base, objetivo) {
   const tActor = objetivo?.actor;
@@ -96,6 +127,14 @@ export function evaluarObjetivo(base, objetivo) {
   const enObjetivo = (id) => t("OLATTACK.Impact.TargetCond", { c: cond(id) });
   for (const id of ["blinded", "poisoned", "prone", "restrained", "frightened"]) if (ea.has(id)) desventajas.push(cond(id));
   if (ea.has("invisible")) ventajas.push(cond("invisible"));
+  else if (ea.has("hiding")) ventajas.push(cond("hiding"));
+  if (base.pesada) desventajas.push(t("OLATTACK.Impact.SrcHeavy", { c: base.pesada === "str" ? t("OLATTACK.Impact.AbStr") : t("OLATTACK.Impact.AbDex") }));
+  if (!base.melee && atacanteTok) {
+    const lado = enemigoAlLado(atacanteTok);
+    if (lado) desventajas.push(t("OLATTACK.Impact.SrcAdjacent", { n: lado.name }));
+    const d = base.alcance ? distanciaPies(atacanteTok, objetivo) : null;
+    if (d != null && d > base.alcance.normal && (!base.alcance.largo || d <= base.alcance.largo)) desventajas.push(t("OLATTACK.Impact.SrcLongRange"));
+  }
   for (const id of ["blinded", "restrained", "stunned", "paralyzed", "petrified", "unconscious"]) if (eo.has(id)) ventajas.push(enObjetivo(id));
   if (eo.has("invisible")) desventajas.push(enObjetivo("invisible"));
   if (eo.has("dodging")) desventajas.push(enObjetivo("dodging"));
@@ -120,8 +159,14 @@ export const claveObjetivo = (uuid) => String(uuid ?? "").replace(/\./g, "_");
 export function factorPara(impacto, tokenDoc) {
   if (!impacto?.ataque) return 1;
   const guardado = impacto.objetivos?.[claveObjetivo(tokenDoc?.uuid)];
-  if (guardado) return guardado.F;
   const tok = tokenDoc?.object ?? null;
+  if (guardado) {
+    // Si la CA cambió después de tirar (Escudo como reacción, un escudo que se pone…), se recalcula F.
+    const caAhora = safeNum(getActorAcValue(tok?.actor ?? tokenDoc?.actor), guardado.ca);
+    if (guardado.critico || caAhora === guardado.ca || !impacto.base) return guardado.F;
+    const b = impacto.base;
+    return calcularMF({ A: b.A, ca: caAhora, ventaja: guardado.ventaja, dadoAtaque: b.dadoAtaque, agotamiento: b.agotamiento, cobertura: b.cobertura, ajuste: b.ajuste, roce: b.roce }).F;
+  }
   return tok && impacto.base ? evaluarObjetivo(impacto.base, tok).F : 1;
 }
 

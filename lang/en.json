@@ -443,7 +443,7 @@
   "OLATTACK.Tour.Step.tarjeta.T": "The chat card",
   "OLATTACK.Tour.Step.tarjeta.C": "Every roll leaves a card in chat. The <b>big number is the final damage</b> against your target (with several, one per target).\n• Each damage type with its sum: <i>1d12 [12] + 3 (STR) + 2 (Rage) = 17</i>, then the extras (Frenzy, Sneak Attack…) and the <b>full roll</b>.\n• Per target: <b>final damage</b>, <i>26 × F 1.3</i>, AC · M · F, solid or weak hit and the advantage sources. <b>Show details</b> shows how M comes out.\n• <b>Apply damage</b>: to the targets or, for the GM, to the selected tokens, with a \"roll → final\" preview (resistance ×½, vulnerability ×2).\nIf the item calls for a save its buttons appear; healing has its own button.",
   "OLATTACK.Tour.Step.reglas_impacto.T": "How an attack is resolved: Automatic Impact",
-  "OLATTACK.Tour.Step.reglas_impacto.C": "<b>Every attack hits</b> and damage is multiplied by <b>F = (11 + M) / 10</b>, with <b>M = attack bonus + 10 − AC</b>.\n• <b>Damage</b> = weapon + ability + Rage + Frenzy + extras, all <b>× F</b>.\n• Advantage <b>+5</b> and disadvantage <b>−5 to M</b>, also from dnd5e conditions (blinded, prone, invisible, paralyzed…) and the target's Reckless Attack.\n• Cover −2 / −5, Exhaustion −2 per level, attack dice.\n• Paralyzed or unconscious within 5 ft = <b>auto-crit</b> (AC 0). No natural 20s or 1s.\n• F ≥ 1 is a <b>solid hit</b> (masteries); Graze ensures F 1.\n• Resistance <b>×½</b>, vulnerability <b>×2</b>, round down at the end. Frenzy: d6 × Rage bonus.\nAll the detail in <i>docs/IMPACTO-AUTOMATICO.md</i>.",
+  "OLATTACK.Tour.Step.reglas_impacto.C": "<b>Every attack hits</b> and damage is multiplied by <b>F = (11 + M) / 10</b>, with <b>M = attack bonus + 10 − AC</b>.\n• <b>Damage</b> = weapon + ability + Rage + Frenzy + extras, all <b>× F</b>.\n• Advantage <b>+5</b> and disadvantage <b>−5 to M</b>, also automatic: dnd5e conditions (blinded, prone, invisible, hiding, paralyzed…), an enemy within 5 ft on ranged attacks, long range, a heavy weapon without STR/DEX 13 and the target's Reckless Attack. If the target's AC changes before applying (Shield), F is worked out again.\n• Cover −2 / −5, Exhaustion −2 per level, attack dice.\n• Paralyzed or unconscious within 5 ft = <b>auto-crit</b> (AC 0). No natural 20s or 1s.\n• F ≥ 1 is a <b>solid hit</b> (masteries); Graze ensures F 1.\n• Resistance <b>×½</b>, vulnerability <b>×2</b>, round down at the end. Frenzy: d6 × Rage bonus.\nAll the detail in <i>docs/IMPACTO-AUTOMATICO.md</i>.",
   "OLATTACK.Tour.Step.monitor.T": "The scene monitor",
   "OLATTACK.Tour.Step.monitor.C": "The <b>monitor</b> (\"OL Combat monitor\" macro or the settings window button) shows everyone on the scene, or whoever you choose. It has two modes: <b>General</b> and <b>Combat</b>. ⚙️ picks who is shown and 🔄 refreshes it.\n<b>It opens by itself when an encounter starts</b>, also from Foundry's Encounters, and players get it at the same time; when it ends it goes back to General.",
   "OLATTACK.Tour.Step.tarjetas.T": "The cards",
@@ -472,5 +472,11 @@
   "OLATTACK.Impact.FullRoll": "Full damage roll",
   "OLATTACK.Impact.PerTarget": "final damage per target",
   "OLATTACK.Impact.FAtApply": "F is worked out on apply",
-  "OLATTACK.Chat.Savage": "Savage Attacker"
+  "OLATTACK.Chat.Savage": "Savage Attacker",
+  "OLATTACK.Impact.Cond.hiding": "hiding",
+  "OLATTACK.Impact.SrcHeavy": "heavy weapon without {c} 13",
+  "OLATTACK.Impact.SrcAdjacent": "{n} within 5 ft",
+  "OLATTACK.Impact.SrcLongRange": "long range",
+  "OLATTACK.Impact.AbStr": "STR",
+  "OLATTACK.Impact.AbDex": "DEX"
 }

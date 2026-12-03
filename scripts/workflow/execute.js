@@ -639,7 +639,7 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
           if (game.dice3d) game.dice3d.showForRoll(r, game.user, true);
         } catch {}
       }
-      impacto.base = baseDeAtaque({ actor, token, item, isOffhand, A, modo: modoAtaque, temerario: !!opts.applyReckless, dadoAtaque, dadoAtaqueFormula: fDado, cobertura: opts.cover });
+      impacto.base = baseDeAtaque({ actor, token, item, isOffhand, A, modo: modoAtaque, temerario: !!opts.applyReckless, caracteristica: isOffhand ? "dex" : ab, dadoAtaque, dadoAtaqueFormula: fDado, cobertura: opts.cover });
       const b = impacto.base;
       const ventajaTxt = (ev) => [...ev.ventajas.map((v) => `+5 ${v}`), ...ev.desventajas.map((v) => `−5 ${v}`)].join(", ");
       // Desglose de M por objetivo: A + 10 − CA ± ventaja + dado − agotamiento − cobertura.

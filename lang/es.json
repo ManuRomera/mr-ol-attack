@@ -443,7 +443,7 @@
   "OLATTACK.Tour.Step.tarjeta.T": "La tarjeta del chat",
   "OLATTACK.Tour.Step.tarjeta.C": "Cada tirada deja una tarjeta en el chat. El <b>número grande es el daño final</b> contra tu objetivo (con varios, uno por objetivo).\n• Cada tipo de daño con su cuenta: <i>1d12 [12] + 3 (FUE) + 2 (Furia) = 17</i>, luego los extras (Frenesí, Ataque furtivo…) y la <b>tirada completa</b>.\n• Por objetivo: <b>daño final</b>, <i>26 × F 1,3</i>, CA · M · F, golpe sólido o flojo y las fuentes de ventaja. <b>Ver detalles</b> enseña cómo sale M.\n• <b>Aplicar daño</b>: a los objetivos o, el máster, a los tokens seleccionados, con vista previa «tirada → final» (resistencia ×½, vulnerabilidad ×2).\nSi el objeto pide salvación, salen sus botones; la curación tiene su propio botón.",
   "OLATTACK.Tour.Step.reglas_impacto.T": "Cómo se resuelve un ataque: Impacto automático",
-  "OLATTACK.Tour.Step.reglas_impacto.C": "<b>Todo ataque impacta</b> y el daño se multiplica por <b>F = (11 + M) / 10</b>, con <b>M = bonificador de ataque + 10 − CA</b>.\n• <b>Daño</b> = arma + característica + Furia + Frenesí + extras, todo <b>× F</b>.\n• Ventaja <b>+5</b> y desventaja <b>−5 a M</b>, también por los estados de dnd5e (cegado, derribado, invisible, paralizado…) y por el Ataque temerario del objetivo.\n• Cobertura −2 / −5, Agotamiento −2 por nivel, dados al ataque.\n• Paralizado o inconsciente a 5 pies = <b>crítico automático</b> (CA 0). Sin 20 ni 1 naturales.\n• F ≥ 1 es <b>golpe sólido</b> (maestrías); Rozar asegura F 1.\n• Resistencia <b>×½</b>, vulnerabilidad <b>×2</b>, redondeo hacia abajo al final. Frenesí: d6 × bonificador de Furia.\nTodo detallado en <i>docs/IMPACTO-AUTOMATICO.md</i>.",
+  "OLATTACK.Tour.Step.reglas_impacto.C": "<b>Todo ataque impacta</b> y el daño se multiplica por <b>F = (11 + M) / 10</b>, con <b>M = bonificador de ataque + 10 − CA</b>.\n• <b>Daño</b> = arma + característica + Furia + Frenesí + extras, todo <b>× F</b>.\n• Ventaja <b>+5</b> y desventaja <b>−5 a M</b>, también solas: estados de dnd5e (cegado, derribado, invisible, escondido, paralizado…), enemigo a 1,5 m en ataques a distancia, alcance largo, arma pesada sin FUE/DES 13 y el Ataque temerario del objetivo. Si la CA del objetivo cambia antes de aplicar (Escudo), F se recalcula.\n• Cobertura −2 / −5, Agotamiento −2 por nivel, dados al ataque.\n• Paralizado o inconsciente a 5 pies = <b>crítico automático</b> (CA 0). Sin 20 ni 1 naturales.\n• F ≥ 1 es <b>golpe sólido</b> (maestrías); Rozar asegura F 1.\n• Resistencia <b>×½</b>, vulnerabilidad <b>×2</b>, redondeo hacia abajo al final. Frenesí: d6 × bonificador de Furia.\nTodo detallado en <i>docs/IMPACTO-AUTOMATICO.md</i>.",
   "OLATTACK.Tour.Step.monitor.T": "El monitor de escena",
   "OLATTACK.Tour.Step.monitor.C": "El <b>monitor</b> (macro «OL Monitor de combate» o el botón de la ventana de ajustes) muestra a todos los de la escena, o a los que elijas. Tiene dos modos: <b>General</b> y <b>Combate</b>. ⚙️ elige quién sale y 🔄 lo refresca.\n<b>Se abre solo al empezar un encuentro</b>, también desde Encuentros de Foundry, y los jugadores lo reciben a la vez; al terminar vuelve a General.",
   "OLATTACK.Tour.Step.tarjetas.T": "Las tarjetas",
@@ -472,5 +472,11 @@
   "OLATTACK.Impact.FullRoll": "Tirada de daño completa",
   "OLATTACK.Impact.PerTarget": "daño final por objetivo",
   "OLATTACK.Impact.FAtApply": "F se calcula al aplicar",
-  "OLATTACK.Chat.Savage": "Atacante salvaje"
+  "OLATTACK.Chat.Savage": "Atacante salvaje",
+  "OLATTACK.Impact.Cond.hiding": "escondido",
+  "OLATTACK.Impact.SrcHeavy": "arma pesada sin {c} 13",
+  "OLATTACK.Impact.SrcAdjacent": "{n} a 1,5 m",
+  "OLATTACK.Impact.SrcLongRange": "alcance largo",
+  "OLATTACK.Impact.AbStr": "FUE",
+  "OLATTACK.Impact.AbDex": "DES"
 }
