@@ -420,7 +420,8 @@ export function getDamagePartsDetailed(item, { stripRedundant = false, abilityMo
         isScaled = !!scaled3.isScaled;
       }
 
-      out.push({ formula: stripRedundant ? stripRedundantAbilityBonus(clean, abilityMod) : clean, type: dtype, isScaled });
+      // De qué actividad sale: un ataque solo multiplica el daño de su actividad de ataque.
+      out.push({ formula: stripRedundant ? stripRedundantAbilityBonus(clean, abilityMod) : clean, type: dtype, isScaled, activityId: a.id ?? a._id ?? null, activityType: a.type ?? null });
     });
   }
   return out;
@@ -540,23 +541,36 @@ export function getDamageModifiers(targetActor, damageType, { homebrew = false, 
 
   if (traitHasType(diSet, damageType)) {
     const hit = firstIntersection(atk, diBy);
-    if (hit) return { multiplier: 1, label: `Ignora inmunidad (${bypassLabel(hit)})` };
-    return { multiplier: 0, label: "Inmune" };
+    if (!hit) return { multiplier: 0, label: "Inmune", ajuste: 0 };
   }
 
+  // Resistencia (×½) y vulnerabilidad (×2) se aplican las dos si el objetivo tiene ambas (×1).
+  let multiplier = 1;
+  const labels = [];
   if (traitHasType(drSet, damageType)) {
     const hit = firstIntersection(atk, drBy);
-    if (hit) return { multiplier: 1, label: `Ignora resistencia (${bypassLabel(hit)})` };
-    return { multiplier: 0.5, label: "Resistente (×½)" };
+    if (hit) labels.push(`Ignora resistencia (${bypassLabel(hit)})`);
+    else { multiplier *= 0.5; labels.push("Resistente (×½)"); }
   }
-
   if (traitHasType(dvSet, damageType)) {
     const hit = firstIntersection(atk, dvBy);
-    if (hit) return { multiplier: 1, label: `Ignora vulnerabilidad (${bypassLabel(hit)})` };
-    return { multiplier: 2, label: "Vulnerable (×2)" };
+    if (hit) labels.push(`Ignora vulnerabilidad (${bypassLabel(hit)})`);
+    else { multiplier *= 2; labels.push("Vulnerable (×2)"); }
   }
 
-  return { multiplier: 1, label: null };
+  // Reducción fija de la ficha de dnd5e (traits.dm.amount, p. ej. «-3»), por tipo de daño.
+  let ajuste = 0;
+  const dm = gp(targetActor, "system.traits.dm.amount") || {};
+  const raw = dm?.[damageType];
+  if (raw != null && /^[\s0-9+\-]+$/.test(String(raw))) {
+    const dmBy = toSet(gp(targetActor, "system.traits.dm.bypasses") || []);
+    if (!firstIntersection(atk, new Set([...dmBy].map(BYPASS_CANON).filter(Boolean)))) {
+      ajuste = (String(raw).replace(/\s/g, "").match(/[+-]?\d+/g) || []).reduce((n, x) => n + Number(x), 0);
+      if (ajuste) labels.push(`${ajuste > 0 ? "+" : ""}${ajuste} (ficha)`);
+    }
+  }
+
+  return { multiplier, label: labels.join(" · ") || null, ajuste };
 }
 
 export function getDamagePreview(targetActor, amount, damageType = "bludgeoning", { homebrew = false, attackTags = [], disableDefense = false } = {}) {

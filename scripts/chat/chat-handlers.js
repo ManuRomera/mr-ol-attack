@@ -2,7 +2,7 @@ import { SOCKET_NS } from "../shared/constants.js";
 import { alRenderizarMensaje, jq } from "../shared/compat.js";
 import { olDialog } from "../ui/dialogs.js";
 import { datosTarjeta, guardarTarjeta } from "../lib/flags.js";
-import { gp, escapeHtml, safeNum, translateAbility, enrichDescription } from "../lib/utils.js";
+import { gp, escapeHtml, safeNum, translateAbility, enrichDescription, translateDamageType } from "../lib/utils.js";
 import { applyDamageToActor, applyHealingToActor, getDamagePreview } from "../lib/damage.js";
 import { adjustPendingDamageForSave, markPendingDamageApplied } from "../lib/damage-ledger.js";
 import { renderSavesHtml } from "../lib/saves.js";
@@ -70,7 +70,7 @@ async function applyDamage(btn, message, data) {
       if (isImpacto) {
         const F = factorPara(data.impacto, r.tokDoc);
         const pv = previaImpacto(r.tActor, damages, F, attackTags);
-        const lines = pv.partes.map((p) => ({ type: p.type, original: p.amount, applied: Math.floor(p.amount * F * p.mult), multiplier: p.mult, label: p.label }));
+        const lines = pv.partes.map((p) => ({ type: translateDamageType(p.type) + (p.sinF ? ` (${tr("OLATTACK.Impact.NotMultiplied")})` : ""), original: p.amount, applied: Math.floor(Math.max(0, p.amount * (p.sinF ? 1 : F) + p.ajuste) * p.mult), multiplier: p.mult, label: p.label }));
         return { ...r, F, preview: { lines, totalOriginal: pv.original, totalApplied: pv.applied, hasMods: !!pv.label, label: pv.label } };
       }
       const lines = damages.map((dmg, index) => {
@@ -90,11 +90,11 @@ async function applyDamage(btn, message, data) {
       return { ...r, preview: { lines, totalOriginal, totalApplied, hasMods } };
     });
 
-    const applyToOne = async (entry) => {
+    const applyToOne = async (entry, reaccion = {}) => {
       let totalForActor = 0, actDetails = [];
       const originalAmount = damages.reduce((sum, dmg) => sum + safeNum(dmg.amount, 0), 0);
       if (isImpacto) {
-        const res = await aplicarImpacto(entry.tActor, damages, entry.F, attackTags);
+        const res = await aplicarImpacto(entry.tActor, damages, entry.F, attackTags, reaccion);
         totalForActor = res.applied;
         actDetails.push(`${res.original}→${res.applied}${res.label ? ` (${escapeHtml(res.label)})` : ""}`);
       } else for (const [index, dmg] of damages.entries()) {
@@ -112,7 +112,9 @@ async function applyDamage(btn, message, data) {
       return { totalForActor, actDetails };
     };
 
-    if (previews.length === 1 && (!previews[0].preview.hasMods)) {
+    // Un ataque siempre enseña la vista previa: ahí se marca la reacción del objetivo.
+    const esAtaque = isImpacto && !!data.impacto?.ataque;
+    if (previews.length === 1 && !previews[0].preview.hasMods && !esAtaque) {
       const r = previews[0];
       if (!game.user.isGM && !r.tActor.isOwner) return ui.notifications.warn("⚠️ No tienes permiso para aplicar daño a ese objetivo.");
       const out = await applyToOne(r);
@@ -136,9 +138,17 @@ async function applyDamage(btn, message, data) {
                 ${p.preview.lines.map((l) => `
                   <span class="ol-prev-line"><span>${escapeHtml(l.type)}</span><span><b>${l.original}</b> → <b>${l.applied}</b> ${l.multiplier !== 1 || l.label ? `<em>${escapeHtml(l.label || "")}</em>` : ""}</span></span>`).join("")}
               </span>
+              ${esAtaque ? `<span class="ol-prev-reac">
+                <select class="ol-input ol-pre-reac" data-uuid="${escapeHtml(p.uuid)}" aria-label="${tr("OLATTACK.Apply.Reaction")}">
+                  <option value="">${tr("OLATTACK.Apply.NoReaction")}</option>
+                  <option value="mitad">${tr("OLATTACK.Apply.Half")}</option>
+                  <option value="menos">${tr("OLATTACK.Apply.Minus")}</option>
+                </select>
+                <input type="number" min="0" class="ol-input ol-pre-menos" data-uuid="${escapeHtml(p.uuid)}" placeholder="0" aria-label="${tr("OLATTACK.Apply.Minus")}">
+              </span>` : ""}
             </span>
           </label>`).join("")}
-        <p class="ol-nota">${tr("OLATTACK.Chat.UncheckTargets")}</p>
+        <p class="ol-nota">${tr("OLATTACK.Chat.UncheckTargets")}${esAtaque ? ` ${tr("OLATTACK.Apply.ReactionHint")}` : ""}</p>
       </div>`;
 
     const selected = await olDialog({
@@ -146,7 +156,12 @@ async function applyDamage(btn, message, data) {
       buttons: [
         {
           action: "apply", label: tr("OLATTACK.Chat.ApplySelected"), icon: "fa-solid fa-check", default: true,
-          callback: (_ev, button) => Array.from(button.form.querySelectorAll("input.ol-pre-check:checked")).map((el) => el.dataset.uuid)
+          callback: (_ev, button) => Array.from(button.form.querySelectorAll("input.ol-pre-check:checked")).map((el) => {
+            const uuid = el.dataset.uuid;
+            const sel = Array.from(button.form.querySelectorAll("select.ol-pre-reac")).find((x) => x.dataset.uuid === uuid)?.value || "";
+            const num = Array.from(button.form.querySelectorAll("input.ol-pre-menos")).find((x) => x.dataset.uuid === uuid)?.value;
+            return { uuid, reaccion: { mitad: sel === "mitad", menos: sel === "menos" ? safeNum(num, 0) : 0 } };
+          })
         },
         { action: "cancel", label: tr("OLATTACK.Cancel"), icon: "fa-solid fa-xmark", callback: () => null }
       ]
@@ -155,10 +170,10 @@ async function applyDamage(btn, message, data) {
     if (!selected.length) return ui.notifications.warn(tr("OLATTACK.Chat.NoTargetsPicked"));
 
     let appliedCount = 0, detailsMsg = "";
-    for (const uuid of selected) {
+    for (const { uuid, reaccion } of selected) {
       const entry = previews.find((x) => x.uuid === uuid);
       if (!entry || (!game.user.isGM && !entry.tActor.isOwner)) continue;
-      const out = await applyToOne(entry);
+      const out = await applyToOne(entry, reaccion);
       appliedCount++;
       detailsMsg += `<strong>${escapeHtml(entry.tName)}:</strong> Total ${out.totalForActor} [${out.actDetails.join(" | ")}]<br>`;
     }

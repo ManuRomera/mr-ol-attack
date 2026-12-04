@@ -1046,3 +1046,22 @@ body.theme-dark .application.ol-window.ol-flotante:not(.theme-light) {
 .ol-impacto-fila small, .ol-impacto-fila .ol-hidden-details { grid-column: 1 / -1; }
 .ol-impacto-nota, .ol-impacto-sin { margin: .3em 0 0; font-size: .82em; opacity: .9; }
 .ol-quick-preparados { color: var(--ol-chat-accent, var(--ol-accent)); font-weight: 600; }
+
+/* Situación del ataque y lectura antes de tirar (panel rápido). */
+.ol-quick .ol-sit { display: grid; gap: .4em; }
+.ol-quick .ol-sit-lectura { padding: .4em .55em; border-radius: .4em; border-left: 3px solid var(--ol-chat-accent); background: color-mix(in srgb, var(--ol-text) 5%, transparent); font-size: .9em; }
+.ol-quick .ol-sit-titulo { margin: 0 0 .2em; font-weight: 700; }
+.ol-quick .ol-sit-filas, .ol-quick .ol-sit-avisos, .ol-impacto-avisos { list-style: none; margin: .2em 0 0; padding: 0; display: grid; gap: .25em; }
+.ol-quick .ol-sit-filas li { display: grid; gap: 0 .5em; grid-template-columns: auto 1fr; padding-left: .4em; border-left: 3px solid var(--ol-line-soft); }
+.ol-quick .ol-sit-filas li.is-solido { border-left-color: var(--ol-chat-accent); }
+.ol-quick .ol-sit-filas li.is-flojo { border-left-color: #b58900; }
+.ol-quick .ol-sit-filas li.is-nulo, .ol-impacto-fila.is-nulo { border-left-color: #c0392b; opacity: .8; }
+.ol-quick .ol-sit-filas small { grid-column: 1 / -1; opacity: .85; }
+.ol-quick .ol-sit-avisos li, .ol-impacto-avisos li { font-size: .85em; color: #b35c00; }
+.ol-quick .ol-situacion summary { cursor: pointer; font-weight: 700; }
+.ol-quick .ol-sit-grid { display: grid; gap: .3em; margin-top: .4em; }
+.ol-quick .ol-sit-grid .ol-field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(9em, 45%); gap: .6em; align-items: center; }
+.ol-quick .ol-sit-checks { margin-top: .4em; }
+.ol-prev-reac { display: inline-flex; gap: .3em; align-items: center; }
+.ol-prev-reac .ol-pre-menos { width: 4em; }
+.ol-sinf { opacity: .75; font-style: italic; }

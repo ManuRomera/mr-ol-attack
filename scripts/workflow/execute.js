@@ -1,5 +1,5 @@
-import { SOCKET_NS } from "../shared/constants.js";
-import { flagsTarjeta } from "../lib/flags.js";
+import { SOCKET_NS, FLAG_ESTUDIADOS } from "../shared/constants.js";
+import { flagsTarjeta, leerFlag, escribirFlag, borrarFlag } from "../lib/flags.js";
 import { gp, safeNum, escapeHtml, cleanDiceBonus, translateDamageType, sanitizeFormulaLoose } from "../lib/utils.js";
 import { getProfBonus, autoAbilityForItem, getActorDamageBonusFormula } from "../lib/actor.js";
 import { getDamagePartsDetailed, getHealingPartsDetailed, inferHpGrantParts } from "../lib/damage.js";
@@ -14,7 +14,7 @@ import { resolveActionProfile, getActionExecutionPlan, getWorkflowConfigFromProf
 import { setStatusOnSubject } from "../lib/statuses.js";
 import { olChoose } from "../ui/dialogs.js";
 import { getActorHpData, getActorAbilityMod, getActorProfValue } from "../shared/system-data.js";
-import { esTiradaDeAtaque, claveObjetivo, bonoAtaque, baseDeAtaque, evaluarObjetivo, previaImpacto, fmtF, fmtM } from "../lib/impacto.js";
+import { esTiradaDeAtaque, actividadDeAtaque, claveObjetivo, bonoAtaque, baseDeAtaque, evaluarObjetivo, avisosRequisitos, previaImpacto, fmtF, fmtM, fmtPct } from "../lib/impacto.js";
 
 
 
@@ -437,6 +437,16 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
     if (adjusted.note) specialNotes.push(adjusted.note);
   }
 
+  // Un ataque usa el daño de su actividad de ataque (la pulsada en la ficha). El daño de otras
+  // actividades del objeto (p. ej. la explosión con salvación de Cuchillo de hielo) va aparte y
+  // no se multiplica por F, como dice el informe.
+  if (!isOffhand && parts.length && esTiradaDeAtaque(item)) {
+    const actId = actividadDeAtaque(item, opts.activityId)?.id ?? null;
+    parts = parts
+      .filter((p) => !(p.activityType === "attack" && actId && p.activityId && p.activityId !== actId))
+      .map((p) => (p.activityType && p.activityType !== "attack" ? { ...p, sinF: true } : p));
+  }
+
   const hasDamage = parts.length > 0;
   const hasHealing = healParts.length > 0;
 
@@ -503,6 +513,7 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
     if (opts.applyFrenzy) extras.push({ formula: isImpacto ? `${Math.max(1, safeNum(opts.rageBonus, 2))}d6` : `2d6`, type: rollParts[0]?.type || "bludgeoning", label: "Frenesí" });
     if (opts.applySneak && opts.sneakFormula) extras.push({ formula: String(opts.sneakFormula), type: rollParts[0]?.type || "bludgeoning", label: "Ataque Furtivo" });
     if (opts.applyHex && opts.hexFormula) extras.push({ formula: String(opts.hexFormula), type: "necrotic", label: "Maldición" });
+    if (opts.applyBrutal) extras.push({ formula: String(opts.brutalFormula || "1d10"), type: rollParts[0]?.type || "bludgeoning", label: tt("OLATTACK.Sit.BrutalLabel") });
     if (opts.applyExtraDice && opts.extraDiceFormula) extras.push({ formula: String(opts.extraDiceFormula), type: rollParts[0]?.type || "bludgeoning", label: opts.extraDiceLabel || "Dados extra" });
   }
   rollParts = [...rollParts, ...extras];
@@ -524,7 +535,9 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
       </div>`;
   } else {
 
-  for (let i = 0; i < rollParts.length; i++) {
+  // Tira todas las partes. Con «Repetir el daño» (un efecto que repite el d20 del ataque) se tiran
+  // dos veces y se queda la tirada completa mejor.
+  const tirarParte = async (i) => {
     const part = rollParts[i] || {};
     const baseF = String(part.formula || "0");
     let f = baseF;
@@ -541,7 +554,7 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
     } else if (cardKind !== "damage" && i === 0 && cardKind !== "effectRoll" && temp) {
       sumandos.push({ n: temp, de: tt("OLATTACK.Chat.Bonus") });
     }
-    for (const s of sumandos) f += ` + ${s.n}`;
+    for (const x of sumandos) f += ` + ${x.n}`;
     if (bonusApplied) f += ` + (${bonusApplied})`;
 
     // Atacante Salvaje (arma): tirar 2 veces los dados del arma y elegir el resultado.
@@ -559,7 +572,7 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
       if (bonusApplied) {
         try { bonusVal = safeNum((await new Roll(String(bonusApplied), rollData).evaluate()).total, 0); } catch {}
       }
-      const adds = [...sumandos.map((s) => s.n), bonusVal];
+      const adds = [...sumandos.map((x) => x.n), bonusVal];
       chosen = augmentRoll(baseChosen, adds);
       other = augmentRoll(baseOther, adds);
     } else {
@@ -568,21 +581,34 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
 
     if (game.dice3d && allRolls) dice3dPromises.push(...allRolls.map((r) => game.dice3d.showForRoll(r, game.user, true)));
     else if (game.dice3d) dice3dPromises.push(game.dice3d.showForRoll(chosen, game.user, true));
+    return { part, baseF, sumandos, bonusApplied, chosen, other };
+  };
+  const tirarTodas = async () => { const out = []; for (let i = 0; i < rollParts.length; i++) out.push(await tirarParte(i)); return out; };
+  const suma = (lista) => lista.reduce((n, r) => n + safeNum(r.chosen.total, 0), 0);
+  let tiradas = await tirarTodas();
+  let repetida = null;
+  if (cardKind === "damage" && opts.situacion?.repetir && rollParts.length) {
+    const otra = await tirarTodas();
+    repetida = [suma(tiradas), suma(otra)];
+    if (suma(otra) > suma(tiradas)) tiradas = otra;
+  }
 
+  for (const { part, baseF, sumandos, bonusApplied, chosen, other } of tiradas) {
     const rollTotal = chosen.total;
     total += rollTotal;
-    appData.push({ amount: rollTotal, type: part.type || "bludgeoning", applyCurrent: !!part.applyCurrent, formula: chosen.formula || part.formula || "", label: part.label || "" });
+    appData.push({ amount: rollTotal, type: part.type || "bludgeoning", applyCurrent: !!part.applyCurrent, formula: chosen.formula || part.formula || "", label: part.label || "", ...(part.sinF ? { sinF: true } : {}) });
 
     const diceResults = chosen.dice?.map((d) => d.results?.filter((r) => r.active !== false).map((r) => r.result).join(", ") ?? d.total) ?? [];
     const sig = (n) => (n < 0 ? ` − ${-n}` : ` + ${n}`);
     const desglose = `${escapeHtml(baseF)}${diceResults.length ? ` [${escapeHtml(diceResults.join(" | "))}]` : ""}`
-      + sumandos.map((s) => `${sig(s.n)} <small>(${escapeHtml(s.de)})</small>`).join("")
+      + sumandos.map((x) => `${sig(x.n)} <small>(${escapeHtml(x.de)})</small>`).join("")
       + (bonusApplied ? ` + <code>${escapeHtml(bonusApplied)}</code> <small>(${tt("OLATTACK.Chat.States")})</small>` : "");
     const labelTxt = part.label ? ` <small>(${escapeHtml(part.label)})</small>` : "";
+    const sinFTxt = part.sinF ? ` <small class="ol-sinf">${tt("OLATTACK.Impact.NotMultiplied")}</small>` : "";
 
     breakdown += `
       <div class="ol-chat-row">
-        <div class="ol-chat-line"><span><strong>${rollTotal}</strong> ${escapeHtml(translateDamageType(part.type))}${labelTxt}</span></div>
+        <div class="ol-chat-line"><span><strong>${rollTotal}</strong> ${escapeHtml(translateDamageType(part.type))}${labelTxt}${sinFTxt}</span></div>
         <div class="ol-chat-desglose">${desglose} = <b>${rollTotal}</b></div>
         <div class="ol-hidden-details">
           ${tt("OLATTACK.Chat.Formula")}: <code>${escapeHtml(chosen.formula)}</code>
@@ -591,6 +617,7 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
         </div>
       </div>`;
   }
+  if (repetida) breakdown += `<div class="ol-chat-row ol-chat-desglose">${tt("OLATTACK.Sit.RepeatDone", { a: repetida[0], b: repetida[1] })}</div>`;
   }
 
   // RASGOS: el "dado adicional" debe tirarse siempre y mostrarse junto a la tarjeta,
@@ -625,11 +652,12 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
   // Impacto automático: F por objetivo (todo ataque impacta; el daño se multiplica por F).
   const attackTags = Array.from(getAttackBypassTags(item));
   let impacto = null;
+  const avisosTarjeta = [];
   if (isImpacto && cardKind === "damage" && appData.length) {
     impacto = { ataque: esTiradaDeAtaque(item, { isOffhand }), objetivos: {} };
     if (impacto.ataque) {
       const pb = getProfBonus(actor);
-      const A = isOffhand ? safeNum(getActorAbilityMod(actor, "dex"), 0) + pb : bonoAtaque(actor, item, { mod, prof: pb });
+      const A = isOffhand ? safeNum(getActorAbilityMod(actor, "dex"), 0) + pb : bonoAtaque(actor, item, { mod, prof: pb, activityId: opts.activityId });
       let dadoAtaque = 0;
       const fDado = sanitizeFormulaLoose(String(opts.attackDie || "").trim());
       if (fDado) {
@@ -639,40 +667,71 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
           if (game.dice3d) game.dice3d.showForRoll(r, game.user, true);
         } catch {}
       }
-      impacto.base = baseDeAtaque({ actor, token, item, isOffhand, A, modo: modoAtaque, temerario: !!opts.applyReckless, caracteristica: isOffhand ? "dex" : ab, dadoAtaque, dadoAtaqueFormula: fDado, cobertura: opts.cover });
+      impacto.base = baseDeAtaque({
+        actor, token, item, isOffhand, activityId: opts.activityId, A, modo: modoAtaque,
+        temerario: !!opts.applyReckless, brutal: !!opts.applyBrutal, caracteristica: isOffhand ? "dex" : ab,
+        dadoAtaque, dadoAtaqueFormula: fDado, cobertura: opts.cover, sit: opts.situacion
+      });
       const b = impacto.base;
+      // Daño del ataque (× F) y daño que no se multiplica (salvación).
+      const totalAtaque = appData.filter((d) => !d.sinF).reduce((n, d) => n + safeNum(d.amount, 0), 0);
+      const totalSinF = total - totalAtaque;
       const ventajaTxt = (ev) => [...ev.ventajas.map((v) => `+5 ${v}`), ...ev.desventajas.map((v) => `−5 ${v}`)].join(", ");
-      // Desglose de M por objetivo: A + 10 − CA ± ventaja + dado − agotamiento − cobertura.
+      // Golpe medio (A + 10 ± ventaja + dado − agotamiento − cobertura) contra la CA, como en el informe.
+      const golpeMedio = (ev) => ev.M + (ev.critico ? 0 : ev.ca);
       const desgloseM = (ev) => [
-        `A ${fmtM(b.A)}`, "+10", `−${ev.critico ? 0 : ev.ca} CA${ev.critico ? ` (${tt("OLATTACK.Impact.AutoCrit")})` : ""}`,
-        ev.ventaja ? `${ev.ventaja > 0 ? "+5" : "−5"} (${escapeHtml(ventajaTxt(ev))})` : "",
+        `A ${fmtM(b.A)}`, "+10",
+        ev.ventaja ? `${ev.ventaja > 0 ? "+5" : "−5"} (${escapeHtml(ventajaTxt(ev))})` : (ev.ventajas.length && ev.desventajas.length ? `±0 (${escapeHtml(ventajaTxt(ev))})` : ""),
         b.dadoAtaque ? `${fmtM(b.dadoAtaque)} (${escapeHtml(b.dadoAtaqueFormula)})` : "",
         b.agotamiento ? `−${2 * b.agotamiento} (${tt("OLATTACK.Chat.ExhaustionShort")})` : "",
         b.cobertura ? `−${b.cobertura} (${tt("OLATTACK.Impact.Cover")})` : ""
-      ].filter(Boolean).join(" ") + ` = <b>M ${fmtM(ev.M)}</b> → F = (11 ${ev.M < 0 ? "−" : "+"} ${Math.abs(ev.M)}) / 10 = <b>${fmtF(ev.F)}</b>${b.roce && ev.F <= 1 ? ` · ${tt("OLATTACK.Impact.Graze")}` : ""}`;
+      ].filter(Boolean).join(" ") + ` = <b>${tt("OLATTACK.Impact.AvgHit")} ${golpeMedio(ev)}</b>; `
+        + `${tt("OLATTACK.Impact.VsAC", { ca: ev.critico ? `0 (${tt("OLATTACK.Impact.AutoCrit")})` : ev.ca })} → M ${fmtM(ev.M)} → <b>${fmtPct(ev.F)}</b> (F ${fmtF(ev.F)})`
+        + (b.roce && ev.F <= 1 && !ev.nulo ? ` · ${tt("OLATTACK.Impact.Graze")}` : "")
+        + (ev.punteria ? ` · ${tt("OLATTACK.Sit.PeerlessDone")}` : "")
+        + (ev.lectura?.length ? `<br><small>${escapeHtml(ev.lectura.join(" · "))}</small>` : "");
+      const objetivosEval = targets.length ? targets : (String(opts.situacion?.caManual ?? "").trim() !== "" ? [{ name: tt("OLATTACK.Sit.ManualTarget", { ca: safeNum(opts.situacion.caManual, 10) }), document: { uuid: "manual" }, actor: null }] : []);
       const filas = [];
-      for (const tg of targets) {
+      const estudiados = { ...(leerFlag(actor, FLAG_ESTUDIADOS) || {}) };
+      let estudiadosCambian = false;
+      for (const tg of objetivosEval) {
         const ev = evaluarObjetivo(b, tg);
-        impacto.objetivos[claveObjetivo(tg.document.uuid)] = ev;
+        const clave = claveObjetivo(tg.document.uuid);
+        impacto.objetivos[clave] = ev;
         const dano = tg.actor ? previaImpacto(tg.actor, appData, ev.F, attackTags) : null;
-        ev.final = dano?.applied ?? Math.floor(total * ev.F);
+        ev.final = dano?.applied ?? Math.floor(totalAtaque * ev.F + totalSinF);
         const mods = dano ? [...new Set(dano.partes.filter((x) => x.label).map((x) => x.label))].join(" · ") : "";
-        filas.push(`<li class="ol-impacto-fila ${ev.solido ? "is-solido" : "is-flojo"}">
+        // Ataques estudiados (Guerrero): tras un golpe flojo, ventaja en el siguiente contra él; se gasta al usarla.
+        if (tg.actor && estudiados[clave]) { delete estudiados[clave]; estudiadosCambian = true; }
+        if (tg.actor && opts.hasStudied && !ev.nulo && ev.F < 1) {
+          const combate = game.combats?.find((c) => c.started && c.combatants.some((x) => x.actor?.id === actor.id));
+          estudiados[clave] = { ronda: combate?.round ?? 0, propio: !!combate && combate.combatant?.actor?.id === actor.id };
+          estudiadosCambian = true;
+        }
+        filas.push(`<li class="ol-impacto-fila ${ev.nulo ? "is-nulo" : ev.solido ? "is-solido" : "is-flojo"}">
           <span class="ol-impacto-nombre">${escapeHtml(ev.nombre)}</span>
           <b class="ol-impacto-final">${ev.final}</b>
-          <span class="ol-impacto-cuenta">${total} × F ${fmtF(ev.F)}${mods ? ` · ${escapeHtml(mods)}` : ""} · <em>${tt(ev.solido ? "OLATTACK.Impact.Solid" : "OLATTACK.Impact.Weak")}</em></span>
-          <small>${tt("OLATTACK.Impact.Row", { ca: ev.critico ? `0 (${tt("OLATTACK.Impact.AutoCrit")})` : ev.ca, m: fmtM(ev.M), f: fmtF(ev.F) })}${ev.ventaja ? ` · ${escapeHtml(ventajaTxt(ev))}` : ""}</small>
+          <span class="ol-impacto-cuenta">${ev.nulo ? escapeHtml(ev.nulo) : `${totalAtaque} × ${fmtPct(ev.F)}${totalSinF ? ` + ${totalSinF}` : ""}${mods ? ` · ${escapeHtml(mods)}` : ""} · <em>${tt(ev.solido ? "OLATTACK.Impact.Solid" : "OLATTACK.Impact.Weak")}</em>`}</span>
+          <small>${tt("OLATTACK.Impact.Row", { g: golpeMedio(ev), ca: ev.critico ? `0 (${tt("OLATTACK.Impact.AutoCrit")})` : ev.ca, m: fmtM(ev.M), f: fmtPct(ev.F) })}${ev.ventaja ? ` · ${escapeHtml(ventajaTxt(ev))}` : ""}</small>
           <div class="ol-hidden-details">${desgloseM(ev)}</div>
         </li>`);
       }
+      if (estudiadosCambian) {
+        try { await borrarFlag(actor, FLAG_ESTUDIADOS); if (Object.keys(estudiados).length) await escribirFlag(actor, FLAG_ESTUDIADOS, estudiados); } catch {}
+      }
+      // Requisitos de los rasgos (Ataque furtivo, temerario, Golpe brutal…) contra el objetivo principal.
+      const principal = Object.values(impacto.objetivos)[0] ?? null;
+      avisosTarjeta.push(...avisosRequisitos({ base: b, ev: principal, item, sneak: !!opts.applySneak }));
+      for (const aviso of avisosTarjeta) ui.notifications.warn(aviso);
       const maestria = gp(item, "system.mastery");
       const nombreMaestria = maestria ? (CONFIG.DND5E?.weaponMasteries?.[maestria]?.label ?? maestria) : "";
       breakdown += `
         <div class="ol-chat-row ol-chat-total"><span>${tt("OLATTACK.Impact.FullRoll")}</span><b>${total}</b></div>
         <div class="ol-chat-row ol-impacto">
-          <div class="ol-chat-line"><span><strong><i class="fa-solid fa-bullseye" inert></i> ${tt("OLATTACK.Impact.Title")}</strong> <small>A ${fmtM(b.A)}</small></span></div>
+          <div class="ol-chat-line"><span><strong><i class="fa-solid fa-bullseye" inert></i> ${tt("OLATTACK.Impact.Title")}</strong> <small>A ${fmtM(b.A)} · ${tt("OLATTACK.Impact.AvgHit")} ${b.A + 10}</small></span></div>
           ${filas.length ? `<ul class="ol-impacto-lista">${filas.join("")}</ul>` : `<p class="ol-impacto-sin">${tt("OLATTACK.Impact.NoTargets")}</p>`}
-          ${nombreMaestria && maestria !== "graze" ? `<p class="ol-impacto-nota">${tt("OLATTACK.Impact.Mastery", { m: escapeHtml(game.i18n.localize(nombreMaestria)) })}</p>` : ""}
+          ${avisosTarjeta.length ? `<ul class="ol-impacto-avisos">${avisosTarjeta.map((x) => `<li><i class="fa-solid fa-triangle-exclamation" inert></i> ${escapeHtml(x)}</li>`).join("")}</ul>` : ""}
+          <p class="ol-impacto-nota">${tt("OLATTACK.Impact.SolidNote")}${nombreMaestria && maestria !== "graze" ? ` ${tt("OLATTACK.Impact.Mastery", { m: escapeHtml(game.i18n.localize(nombreMaestria)) })}` : ""}${opts.applyBrutal ? ` ${tt("OLATTACK.Sit.BrutalNote")}` : ""}</p>
         </div>`;
     }
   }

@@ -1,6 +1,7 @@
 /**
  * Tutorial guiado (tours de Foundry, `foundry.nue.Tour`), con la plantilla MR de tutoriales.
- * Dos recorridos: «Máster» (todo el módulo) y «Jugador» (lo que usa quien lleva un personaje).
+ * Tres recorridos: «Máster» (todo el módulo), «Jugador» (lo que usa quien lleva un personaje) y
+ * «Reglas» (Impacto automático paso a paso, para todos).
  * Los textos son claves de idioma (prefijo Tour.) en lang/es.json y lang/en.json; los pasos,
  * en tours/*.json. Un selector con `{ficha}` apunta a la ficha que el tutorial abre como ejemplo.
  */
@@ -11,7 +12,8 @@ export const SETTING_TUTORIAL = "tutorialOfrecido";
 
 const TOURS = [
   { clave: "master", ruta: `modules/${MODULE_ID}/tours/master.json` },
-  { clave: "jugador", ruta: `modules/${MODULE_ID}/tours/jugador.json` }
+  { clave: "jugador", ruta: `modules/${MODULE_ID}/tours/jugador.json` },
+  { clave: "reglas", ruta: `modules/${MODULE_ID}/tours/reglas.json` }
 ];
 
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -36,7 +38,7 @@ async function abrirFicha() {
   ficha = actor.sheet;
 }
 
-async function abrirPanel({ ajustes = false } = {}) {
+async function abrirPanel({ ajustes = false, situacion = false } = {}) {
   const actor = personaje();
   const arma = armaDe(actor);
   if (!arma) return;
@@ -44,6 +46,8 @@ async function abrirPanel({ ajustes = false } = {}) {
   await esperar(500);
   const det = document.querySelector(".ol-quick details.ol-settings");
   if (det) det.open = ajustes;
+  const sit = document.querySelector(".ol-quick details.ol-situacion");
+  if (sit) sit.open = situacion;
 }
 
 const cerrar = async (selector) => {
@@ -75,6 +79,18 @@ const ANTES = {
   "jugador.panel-ajustes": () => abrirPanel({ ajustes: true }),
   "master.tarjeta": alChat,
   "jugador.tarjeta": alChat,
+  "master.situacion": () => abrirPanel(),
+  "jugador.situacion": () => abrirPanel(),
+  "reglas.r-lectura": () => abrirPanel(),
+  "reglas.r-situacion": () => abrirPanel({ situacion: true }),
+  "reglas.r-distancia": () => abrirPanel({ situacion: true }),
+  "reglas.r-ver": () => abrirPanel({ situacion: true }),
+  "reglas.r-otras": () => abrirPanel({ situacion: true }),
+  "reglas.r-ca": () => abrirPanel({ situacion: true }),
+  "reglas.r-cobertura": () => abrirPanel(),
+  "reglas.r-botones": () => abrirPanel(),
+  "reglas.r-rasgos": () => abrirPanel(),
+  "reglas.r-tarjeta": alChat,
   "master.monitor": abrirMonitor,
   "master.vincular": () => cerrar(".ol-scene-tracker")
 };
@@ -97,8 +113,24 @@ export async function registrarTutorial() {
   }
 }
 
-/** Empieza el recorrido de su papel (máster o jugador), cerrando el que estuviera en marcha. */
-export async function empezarTutorial(clave = game.user.isGM ? "master" : "jugador") {
+/** Pregunta qué recorrido: el del módulo (según papel) o las reglas paso a paso. */
+async function elegirTutorial() {
+  const modulo = game.user.isGM ? "master" : "jugador";
+  return foundry.applications.api.DialogV2.wait({
+    window: { title: "OLATTACK.Tour.Button", icon: "fa-solid fa-graduation-cap" },
+    content: `<p>${game.i18n.localize("OLATTACK.Tour.Choose")}</p>`,
+    buttons: [
+      { action: modulo, label: "OLATTACK.Tour.ChooseModule", icon: "fa-solid fa-hand-pointer", default: true },
+      { action: "reglas", label: "OLATTACK.Tour.ChooseRules", icon: "fa-solid fa-scale-balanced" }
+    ],
+    rejectClose: false
+  });
+}
+
+/** Empieza un recorrido (sin clave, pregunta cuál), cerrando el que estuviera en marcha. */
+export async function empezarTutorial(clave) {
+  clave ??= await elegirTutorial();
+  if (!clave) return;
   const activo = foundry.nue.Tour.activeTour;
   if (activo) await activo.exit?.();
   const tour = game.tours.get(`${MODULE_ID}.${clave}`);

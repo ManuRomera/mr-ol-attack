@@ -1,5 +1,23 @@
 # Cambios
 
+## 0.8.0
+
+- **Situación del ataque, por mapa o por casilla.** El panel del arma enseña antes de tirar el golpe medio contra la CA de cada objetivo y el % con Atacar, Ventaja y Desventaja, y lo que lee del mapa; se actualiza al marcar objetivos o mover tokens. Todo lo que depende del mapa se puede decidir a mano (Automático / Sí / No): distancia, el objetivo no te ve, no lo ves, enemigo a 1,5 m, aliado junto al objetivo, asustado, crítico automático; y casillas de Ayuda, agarrado, Golpe brutal, Puntería sin par, repetir el d20 y fallo automático. **CA sin token** para calcular el % sin objetivo en el mapa.
+- **Avisos de requisitos** en el panel y la tarjeta: Temerario sin Fuerza, Frenesí sin Furia, Golpe brutal sin Temerario o con desventaja, Furtivo sin arma sutil/a distancia o sin ventaja ni aliado, ataques que no hacen daño (fuera de alcance, cobertura total, fallo automático).
+- **Reglas que faltaban:** Golpe brutal (renuncia a la ventaja, su dado se multiplica), Ataques estudiados (ventaja sola tras un golpe flojo), Puntería sin par (golpe flojo → 110 %), repetir el d20 = repetir el daño y quedarse el mejor, cobertura total, crítico automático = CA 0 + ventaja.
+- **Aplicar daño en el orden del informe:** % → reacción (*Mitad*: Esquiva asombrosa; *Restar*: Desviar ataques…, elegible por objetivo) → resistencia ½ → vulnerabilidad ×2 → redondeo una vez; reducción fija de la ficha y **umbral de daño**.
+- **Corregido:** resistencia y vulnerabilidad a la vez se anulaban mal; el daño de salvación de un objeto con ataque (p. ej. Cuchillo de hielo) se multiplicaba; un objeto con varias actividades de ataque sumaba el daño de todas; la ventana principal no pasaba cobertura ni dado al ataque (ahora los ataques se tiran desde el panel).
+- **Tutorial:** nuevo recorrido **Reglas paso a paso** (17 pasos sobre el panel y el chat); el botón 🎓 pregunta cuál quieres. Los recorridos del máster y del jugador estrenan el paso «Situación del ataque».
+
+---
+
+- **Attack situation, from the map or a checkbox.** The weapon panel shows, before rolling, the average hit vs each target's AC and the % with Attack, Advantage and Disadvantage, plus its map reading; it updates when you target tokens or move them. Everything that depends on the map can be set by hand (Auto / Yes / No): distance, target can't see you, you can't see it, enemy within 5 ft, ally next to the target, frightened, automatic crit; and checkboxes for Help, grappled, Brutal Strike, Peerless Aim, d20 reroll and automatic miss. **AC without a token** to get the % with no target on the map.
+- **Requirement warnings** in the panel and card: Reckless without Strength, Frenzy without Rage, Brutal Strike without Reckless or with disadvantage, Sneak Attack without a finesse/ranged weapon or without advantage or an ally, attacks that deal no damage (out of range, total cover, automatic miss).
+- **Missing rules added:** Brutal Strike (forgoes advantage, its die is multiplied), Studied Attacks (automatic advantage after a weak hit), Peerless Aim (weak hit → 110 %), d20 reroll = reroll damage and keep the best, total cover, automatic crit = AC 0 + advantage.
+- **Damage applied in the report's order:** % → reaction (*Half*: Uncanny Dodge; *Reduce*: Deflect Attacks…, per target) → resistance ½ → vulnerability ×2 → round once; the sheet's flat reduction and the **damage threshold**.
+- **Fixed:** resistance plus vulnerability combined wrongly; save damage on an item with an attack (e.g. Ice Knife) was multiplied; an item with several attack activities added all of their damage; the main window didn't pass cover or the attack die (attacks are now rolled from the panel).
+- **Tutorial:** new **Rules step by step** tour (17 steps over the panel and chat); the 🎓 button asks which one you want. The GM and player tours get an "Attack situation" step.
+
 ## 0.7.1
 
 - **Más fuentes de ventaja y desventaja automáticas** (sección «Ventaja y desventaja» del informe):

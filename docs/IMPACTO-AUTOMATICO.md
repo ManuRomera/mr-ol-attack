@@ -42,16 +42,37 @@ Lo demás (Ayuda, atacante agarrado que ataca a otro, rasgos de monstruo…) se 
 - **Ataque temerario**: +5 a M en tus ataques **de Fuerza** y, hasta el inicio de tu siguiente turno, quien te ataque tiene ventaja.
 - Pulsar el arma sin rasgos preparados da un ataque normal con su característica (Sutil usa la mejor de FUE y DES), con ventaja o desventaja si se elige.
 
+## Situación del ataque: mapa o casilla
+
+El panel del arma enseña, **antes de tirar**, el golpe medio contra la CA de cada objetivo marcado y el % con Atacar, Ventaja y Desventaja, las fuentes de ventaja y lo que lee del mapa. Se actualiza al marcar objetivos o mover tokens.
+
+Debajo, **Situación del ataque** permite decidir a mano todo lo que depende del mapa o de la posición. Cada opción empieza en **Automático** (entre paréntesis, lo que lee el módulo); si no hay tokens o el mapa no refleja la situación, **Sí** o **No** mandan:
+
+- **Distancia**: a 1,5 m / alcance normal (o a tu alcance) / alcance largo (desventaja) / fuera de alcance (0 %).
+- **El objetivo no te ve** (ventaja) y **No ves al objetivo** (desventaja): oscuridad, niebla, Mirada del diablo…
+- **Enemigo a 1,5 m** (solo ataques a distancia), **Aliado a 1,5 m del objetivo** (para Ataque furtivo), **Asustado con la fuente a la vista**, **Crítico automático** (solo cuerpo a cuerpo: CA 0 + ventaja).
+- **CA del objetivo sin token**: la tarjeta calcula el % con esa CA.
+- Casillas: **Ayuda**, **Agarrado y ataco a otro**, **Golpe brutal**, **Puntería sin par**, **Repetir el d20** (se repite el daño y queda el mejor) y **Fallo automático**.
+
+Si un rasgo no cumple su requisito, el panel y la tarjeta avisan: Temerario sin Fuerza, Frenesí sin Furia, Golpe brutal sin Temerario o con desventaja, Furtivo sin arma sutil/a distancia o sin ventaja ni aliado.
+
 ## Aplicar el daño
 
-El **número grande** de la tarjeta es el **daño final** contra el objetivo (con varios, uno por objetivo). Debajo, cada tipo de daño con su cuenta (`1d12 [12] + 3 (FUE) + 2 (Furia) = 17`, Frenesí `2d6 [9]`…), la **tirada completa** y, por objetivo, `26 × F 1,3`, **CA · M · F**, sólido/flojo y las fuentes de ventaja; **Ver detalles** enseña cómo sale M. **Aplicar daño** usa la F de cada objetivo (si aplicas a tokens que no eran objetivo, se calcula en ese momento), con la vista previa «tirada → final». El daño pendiente del monitor guarda la F de cada objetivo.
+El **número grande** de la tarjeta es el **daño final** contra el objetivo (con varios, uno por objetivo). Debajo, cada tipo de daño con su cuenta, la **tirada completa** y, por objetivo, `daño × %`, golpe medio contra CA, sólido/flojo, las fuentes de ventaja y lo leído del mapa. El daño de otras actividades del objeto (p. ej. una salvación) **no se multiplica** y lo indica.
+
+Orden al aplicar: **% → reacción → resistencia ½ → vulnerabilidad ×2 → redondeo hacia abajo una vez**. Cuentan también la reducción fija de la ficha (dnd5e *Modificación de daño*) y el **umbral de daño** (por debajo, 0). En la vista previa cada objetivo tiene **Reacción**: *Mitad* (Esquiva asombrosa) o *Restar* (Desviar ataques, Desviar proyectiles…). Si la CA del objetivo cambió (Escudo), el % se recalcula. El daño pendiente del monitor guarda el % de cada objetivo.
+
+## Golpe sólido, Ataques estudiados y Puntería sin par
+
+- **Golpe sólido** (100 % o más): maestrías y efectos secundarios gratuitos. Los efectos con coste o salvación se aplican siempre. Rozar, con 100 % o más.
+- **Ataques estudiados** (Guerrero): tras un golpe flojo, el siguiente ataque contra ese objetivo tiene ventaja sola (hasta el final de tu siguiente turno).
+- **Puntería sin par**: la casilla convierte un golpe flojo en 110 %.
+- **Golpe brutal**: renuncia a la ventaja, suma su dado (1d10; 2d10 a nivel 17), que también se multiplica; su efecto va con golpe sólido.
 
 ## Lo que se queda a mano
 
-- **Reacciones que suben la CA** (Escudo, Parada…): si la CA del objetivo ha cambiado al aplicar el daño, la F se recalcula sola (también en el daño pendiente del monitor). Si el efecto no sube la CA en la ficha, resta con el campo **Dado al ataque** (`-5`).
-- **Ataques estudiados** (ventaja al siguiente si F < 1) y **Puntería sin par** (M = 0 si F < 1): pulsa Ventaja en el siguiente ataque o ajusta con el dado al ataque.
-- **Flecha ácida** (la parte retardada solo con F ≥ 1, sin multiplicar), **salto de Orbe cromático** (nueva F: vuelve a tirar contra el segundo objetivo), **Vorpal** (×1,5) y **Afilada** (×0,7 y d20 aparte).
-- Las **repeticiones del d20** se convierten en repetir el daño y quedarse el mejor: usa Atacante salvaje o vuelve a tirar.
+- **Flecha ácida** (la parte retardada solo con golpe sólido, sin multiplicar), **salto de Orbe cromático** (vuelve a tirar contra el segundo objetivo), **Vorpal** (×1,5) y **Afilada** (×0,7 y d20 aparte).
+- Reacciones que no cambian la CA en la ficha: resta con el **Dado al ataque** (`-5`).
 
 ---
 
@@ -97,13 +118,34 @@ Everything else (Help, a grappled attacker attacking someone else, monster trait
 - **Reckless Attack**: +5 to M on your **Strength** attacks and, until the start of your next turn, attackers have advantage against you.
 - Clicking the weapon with nothing readied gives a plain attack with its ability (Finesse uses the better of STR and DEX), with advantage or disadvantage if chosen.
 
+## Attack situation: map or checkbox
+
+The weapon panel shows, **before rolling**, the average hit vs each targeted token's AC and the % with Attack, Advantage and Disadvantage, the advantage sources and what it reads from the map. It updates when you target tokens or move them.
+
+Below, **Attack situation** lets you decide by hand anything that depends on the map or position. Each option starts on **Auto** (in brackets, what the module reads); with no tokens, or when the map doesn't show the situation, **Yes** or **No** win:
+
+- **Distance**: within 5 ft / normal range (or within reach) / long range (disadvantage) / out of range (0 %).
+- **The target can't see you** (advantage) and **You can't see the target** (disadvantage): darkness, fog, Devil's Sight…
+- **Enemy within 5 ft** (ranged attacks only), **Ally within 5 ft of the target** (for Sneak Attack), **Frightened with the source in sight**, **Automatic crit** (melee only: AC 0 + advantage).
+- **Target AC without a token**: the card works out the % with that AC.
+- Checkboxes: **Help**, **Grappled and attacking someone else**, **Brutal Strike**, **Peerless Aim**, **Reroll the d20** (reroll the damage, keep the best) and **Automatic miss**.
+
+If a feature misses its requirement, the panel and card warn you: Reckless without Strength, Frenzy without Rage, Brutal Strike without Reckless or with disadvantage, Sneak Attack without a finesse/ranged weapon or without advantage or an ally.
+
 ## Applying damage
 
-The card's **big number** is the **final damage** against the target (with several, one per target). Below, each damage type with its sum (`1d12 [12] + 3 (STR) + 2 (Rage) = 17`, Frenzy `2d6 [9]`…), the **full roll** and, per target, `26 × F 1.3`, **AC · M · F**, solid/weak and the advantage sources; **Show details** shows how M comes out. **Apply damage** uses each target's F (for tokens that weren't targeted, it is worked out then), with a "roll → final" preview. The monitor's pending damage keeps each target's F.
+The card's **big number** is the **final damage** against the target (with several, one per target). Below, each damage type with its sum, the **full roll** and, per target, `damage × %`, average hit vs AC, solid/weak, the advantage sources and the map reading. Damage from the item's other activities (e.g. a save) **is not multiplied** and says so.
+
+Order on apply: **% → reaction → resistance ½ → vulnerability ×2 → round down once**. The sheet's flat reduction (dnd5e *Damage Modification*) and the **damage threshold** (below it, 0) also count. In the preview each target has **Reaction**: *Half* (Uncanny Dodge) or *Reduce* (Deflect Attacks, Deflect Missiles…). If the target's AC changed (Shield), the % is recalculated. The monitor's pending damage keeps each target's %.
+
+## Solid hit, Studied Attacks and Peerless Aim
+
+- **Solid hit** (100 % or more): masteries and free secondary effects. Effects with a cost or a save always apply. Graze, at 100 % or more.
+- **Studied Attacks** (Fighter): after a weak hit, your next attack against that target gets advantage automatically (until the end of your next turn).
+- **Peerless Aim**: the checkbox turns a weak hit into 110 %.
+- **Brutal Strike**: forgoes advantage, adds its die (1d10; 2d10 at level 17), also multiplied; its effect applies on a solid hit.
 
 ## Left to the table
 
-- **Reactions that raise AC** (Shield, Parry…): if the target's AC has changed when damage is applied, F is worked out again (also for the monitor's pending damage). If the effect doesn't raise AC on the sheet, subtract with the **Attack die** field (`-5`).
-- **Studied Attacks** (advantage on the next attack if F < 1) and **Peerless Aim** (M = 0 if F < 1): press Advantage on the next attack or adjust with the attack die.
-- **Acid Arrow** (delayed part only on F ≥ 1, unmultiplied), **Chromatic Orb leap** (new F: roll again against the second target), **Vorpal** (×1.5) and **Sharpness** (×0.7 and a separate d20).
-- **d20 rerolls** become damage rerolls, keeping the best: use Savage Attacker or roll again.
+- **Acid Arrow** (delayed part only on a solid hit, unmultiplied), **Chromatic Orb leap** (roll again against the second target), **Vorpal** (×1.5) and **Sharpness** (×0.7 and a separate d20).
+- Reactions that don't change AC on the sheet: subtract with the **Attack die** field (`-5`).

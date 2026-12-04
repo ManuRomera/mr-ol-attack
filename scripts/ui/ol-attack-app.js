@@ -1312,6 +1312,13 @@ form.on("click", ".ol-counter-chip", (ev) => {
     await saveActorPrefs(actor, isOffhand ? "offhand" : itemId, this._allPrefs[isOffhand ? "offhand" : itemId] ?? {}, this._allPrefs);
 
     const estado = this._leerEstado(form, { mode, isOffhand, forceMagicTab });
+    // Ataques: se tiran desde el panel, que tiene la situación, la cobertura y la lectura del mapa.
+    if (!isOffhand && item && esTiradaDeAtaque(item)) {
+      const { PanelRapido } = await import("./panel-rapido.js");
+      this._persistWindowState();
+      if (autoClose) this.close();
+      return PanelRapido.abrir({ actor, item, isMagic: estado.isMagic, token });
+    }
     const res = await resolverTirada({
       actor, token, item, estado,
       ui: {

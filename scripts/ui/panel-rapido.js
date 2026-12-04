@@ -10,15 +10,16 @@
 import { MODULE_ID, SETTING_SHEET_ROUTE, FLAG_VISIBLE, FLAG_OFFHAND_ENABLED, FLAG_OFFHAND_WEAPON, FLAG_RASGOS_EXTRA_DICE } from "../shared/constants.js";
 import { OLApp } from "./base-app.js";
 import { leerFlag, escribirFlag } from "../lib/flags.js";
-import { gp, safeNum, sanitizeFormulaLoose } from "../lib/utils.js";
-import { getAttackItems, isCombatItem } from "../lib/actor.js";
+import { gp, safeNum, sanitizeFormulaLoose, escapeHtml } from "../lib/utils.js";
+import { getAttackItems, isCombatItem, autoAbilityForItem, getProfBonus } from "../lib/actor.js";
 import { getActorFeatures, isMultiattackItem } from "../lib/features.js";
 import { getAvailableSpellSlots, getSpellLevel } from "../lib/spells.js";
 import { loadActorPrefs, saveActorPrefs } from "../lib/prefs.js";
 import { getItemUses } from "../lib/uses.js";
 import { isItemHiddenByProfile } from "../lib/action-profiles.js";
 import { resolverTirada, estaEnFuria, activarFuria, terminarFuria, prepararRasgo, rasgoPreparable, rasgosPreparados } from "../workflow/resolve.js";
-import { esTiradaDeAtaque } from "../lib/impacto.js";
+import { esTiradaDeAtaque, esCuerpoACuerpo, bonoAtaque, baseDeAtaque, evaluarObjetivo, avisosRequisitos, fmtPct, SITUACION_POR_DEFECTO } from "../lib/impacto.js";
+import { getActorAbilityMod } from "../shared/system-data.js";
 import { olActivoEn } from "./sheet-buttons.js";
 import { alternarAccion, reponerMovimiento, combatientePorId } from "../lib/acciones.js";
 
@@ -70,6 +71,25 @@ const ACTIVIDADES_DE_DND5E = new Set(["check", "summon", "transform", "enchant"]
 /* ------------------------------------------------------------------ */
 
 const DRAG_TIPO = "OLQuickAttack";
+
+/** Situación del panel que tiene tres valores (Automático / Sí / No), con su texto. */
+const TRI = [
+  { key: "noTeVe", label: "OLATTACK.Sit.CantSeeYouLabel" },
+  { key: "noLoVes", label: "OLATTACK.Sit.CantSeeItLabel" },
+  { key: "enemigoAlLado", label: "OLATTACK.Sit.EnemyNearLabel", soloDistancia: true },
+  { key: "aliadoAlLado", label: "OLATTACK.Sit.AllyNearLabel", soloFurtivo: true },
+  { key: "asustado", label: "OLATTACK.Sit.FrightenedLabel" },
+  { key: "critico", label: "OLATTACK.Sit.AutoCritLabel", soloCuerpo: true }
+];
+
+/** Panel abierto: repinta su lectura del mapa (objetivos marcados o tokens movidos). */
+let lecturaPendiente = null;
+function refrescarLecturas() {
+  clearTimeout(lecturaPendiente);
+  lecturaPendiente = setTimeout(() => {
+    for (const app of foundry.applications.instances.values()) if (app instanceof PanelRapido && app.rendered) app._lectura();
+  }, 120);
+}
 
 /** Abre el panel rápido de un objeto de un token del lienzo, opcionalmente fijando un objetivo. */
 async function ataqueDesdeToken(tokenId, itemId, objetivo = null) {
@@ -142,6 +162,11 @@ export function engancharTarjetas(root) {
 }
 
 export function registrarRutaFicha() {
+  // La lectura del panel sigue al mapa: objetivos marcados, tokens movidos y estados cambiados.
+  Hooks.on("targetToken", (user) => { if (user === game.user) refrescarLecturas(); });
+  Hooks.on("updateToken", refrescarLecturas);
+  Hooks.on("applyTokenStatusEffect", refrescarLecturas);
+
   // Soltar un ataque rápido del monitor sobre un token del lienzo: objetivo + panel.
   Hooks.on("dropCanvasData", (cnv, data) => {
     if (data?.type !== DRAG_TIPO) return;
@@ -160,7 +185,7 @@ export function registrarRutaFicha() {
     if (rasgoPreparable(actor, item)) { prepararRasgo(actor, item); return false; }
     const clase = clasificarObjeto(actor, item);
     if (!clase) return;
-    PanelRapido.abrir({ actor, item, isMagic: clase.isMagic, token: tokenDe(actor) });
+    PanelRapido.abrir({ actor, item, isMagic: clase.isMagic, token: tokenDe(actor), activityId: activity?.type === "attack" ? activity.id : null });
     return false;
   });
 }
@@ -176,22 +201,23 @@ export class PanelRapido extends OLApp {
 
   static PARTS = { main: { template: "modules/mr-ol-attack/templates/panel-rapido.hbs" } };
 
-  static async abrir({ actor, item, isMagic, token }) {
+  static async abrir({ actor, item, isMagic, token, activityId = null }) {
     // uuid y no id: los tokens no vinculados (p. ej. tres goblins) comparten el id del actor.
     const id = `ol-quick-${item.uuid.replace(/[^\w-]/g, "-")}`;
     const previa = foundry.applications.instances.get(id);
-    if (previa?.rendered) return previa.render({ force: true });
+    if (previa?.rendered) { previa.activityId = activityId; return previa.render({ force: true }); }
     // Una ventana que aún se está cerrando (p. ej. tras tirar) no se reutiliza.
     if (previa) { try { await previa.close({ animate: false }); } catch {} }
-    return new PanelRapido({ id, actor, item, isMagic, token }).render({ force: true });
+    return new PanelRapido({ id, actor, item, isMagic, token, activityId }).render({ force: true });
   }
 
-  constructor({ actor, item, isMagic, token, ...options } = {}) {
+  constructor({ actor, item, isMagic, token, activityId = null, ...options } = {}) {
     super(options);
     this.actor = actor;
     this.item = item;
     this.isMagic = !!isMagic;
     this.token = token;
+    this.activityId = activityId;
   }
 
   get title() { return `${this.item?.name ?? "OL Attack"} · ${this.actor?.name ?? ""}`; }
@@ -215,7 +241,13 @@ export class PanelRapido extends OLApp {
     }
     const extraRasgo = (leerFlag(actor, FLAG_RASGOS_EXTRA_DICE) || {})[item.id] || { formula: "", label: "" };
     const offhandWeaponId = leerFlag(actor, FLAG_OFFHAND_WEAPON);
+    const esAtaque = esTiradaDeAtaque(item);
+    const melee = esAtaque && esCuerpoACuerpo(item, { activityId: this.activityId });
+    const tri = TRI.filter((x) => (!x.soloDistancia || !melee) && (!x.soloCuerpo || melee) && (!x.soloFurtivo || features.hasSneak))
+      .map((x) => ({ key: x.key, label: t(x.label) }));
     return {
+      esAtaque, melee, tri,
+      autoLabel: t("OLATTACK.Sit.Auto"), siLabel: t("OLATTACK.Sit.Yes"), noLabel: t("OLATTACK.Sit.No"),
       actor, item, prefs, features,
       uses: uses.max > 0 ? uses : null,
       enFuria: estaEnFuria(actor),
@@ -255,9 +287,86 @@ export class PanelRapido extends OLApp {
       spellLevel: nivel ? parseInt(nivel.value) : getSpellLevel(this.item),
       slotKey: opt?.dataset?.key || (getSpellLevel(this.item) > 0 ? `spell${getSpellLevel(this.item)}` : null),
       consumeSlot: get("consumeSlot") ? !!get("consumeSlot").checked : true,
-      cover: safeNum(get("cover")?.value, 0),
-      attackDie: String(get("attackDie")?.value || "").trim()
+      cover: get("cover")?.value === "total" ? "total" : safeNum(get("cover")?.value, 0),
+      attackDie: String(get("attackDie")?.value || "").trim(),
+      activityId: this.activityId,
+      situacion: this._situacion(form)
     };
+  }
+
+  /** Situación del ataque elegida en el panel (sin tocar = automático). */
+  _situacion(form) {
+    const sit = { ...SITUACION_POR_DEFECTO };
+    for (const k of Object.keys(sit)) {
+      const el = form.querySelector(`[name="sit-${k}"]`);
+      if (!el) continue;
+      sit[k] = el.type === "checkbox" ? el.checked : el.value;
+    }
+    return sit;
+  }
+
+  /**
+   * Lectura antes de tirar: por objetivo, golpe medio contra CA y el porcentaje con Atacar, Ventaja
+   * y Desventaja; las fuentes de ventaja y lo leído del mapa; y los avisos de requisitos. También
+   * pone en cada «Automático» lo que el módulo lee del mapa o de la ficha.
+   */
+  _lectura(form = this.element?.querySelector("form.ol-quick-form")) {
+    const caja = form?.querySelector(".ol-sit-lectura");
+    if (!caja) return;
+    try {
+      const estado = this._estado(form, { mode: "normal" });
+      const actor = this.actor, item = this.item;
+      const prep = rasgosPreparados(actor);
+      const ab = estado.ability === "auto" ? autoAbilityForItem(item, actor) : estado.ability === "none" ? null : estado.ability;
+      const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
+      const A = bonoAtaque(actor, item, { mod, prof: getProfBonus(actor), activityId: this.activityId });
+      const temerario = estado.useReckless || !!prep.useReckless || estado.useFrenzy || !!prep.useFrenzy;
+      const sneak = estado.useSneak || !!prep.useSneak;
+      const base = (modo) => baseDeAtaque({
+        actor, token: this.token, item, activityId: this.activityId, A, modo, temerario, brutal: !!estado.situacion.brutal,
+        caracteristica: ab, cobertura: estado.cover, sit: estado.situacion
+      });
+      const bN = base("normal"), bV = base("adv"), bD = base("dis");
+      const marcados = Array.from(game.user.targets);
+      const objetivos = marcados.length ? marcados
+        : (String(estado.situacion.caManual).trim() !== "" ? [{ name: t("OLATTACK.Sit.ManualTarget", { ca: safeNum(estado.situacion.caManual, 10) }), actor: null }] : []);
+      const filas = objetivos.map((tg) => {
+        const ev = evaluarObjetivo(bN, tg), evV = evaluarObjetivo(bV, tg), evD = evaluarObjetivo(bD, tg);
+        const fuentes = [...ev.ventajas.map((v) => `+ ${v}`), ...ev.desventajas.map((v) => `− ${v}`)].join(" · ");
+        const golpe = ev.M + (ev.critico ? 0 : ev.ca);
+        return { ev, html: `<li class="${ev.nulo ? "is-nulo" : ev.solido ? "is-solido" : "is-flojo"}">
+          <b>${escapeHtml(ev.nombre)}</b>
+          <span>${t("OLATTACK.Sit.Line", { g: golpe, ca: ev.critico ? 0 : ev.ca, pct: fmtPct(ev.F) })}</span>
+          <small>${t("OLATTACK.Sit.LineButtons", { v: fmtPct(evV.F), d: fmtPct(evD.F) })}${estado.attackDie ? ` · ${t("OLATTACK.Sit.PlusDie", { f: escapeHtml(estado.attackDie) })}` : ""}</small>
+          ${fuentes ? `<small>${escapeHtml(fuentes)}</small>` : ""}
+          <small class="ol-sit-mapa">${escapeHtml(ev.lectura.join(" · "))}</small>
+        </li>` };
+      });
+      const principal = filas[0]?.ev ?? null;
+      const avisos = avisosRequisitos({ base: bN, ev: principal, item, sneak, frenzy: estado.useFrenzy || !!prep.useFrenzy, enFuria: estaEnFuria(actor) });
+      if (estado.situacion.agarrado === false && actor.statuses?.has?.("grappled")) avisos.push(t("OLATTACK.Sit.GrappledHint"));
+      caja.innerHTML = `
+        <p class="ol-sit-titulo"><i class="fa-solid fa-bullseye" inert></i> ${t("OLATTACK.Sit.ReadTitle", { a: A >= 0 ? `+${A}` : A, g: A + 10 })}</p>
+        ${filas.length ? `<ul class="ol-sit-filas">${filas.map((f) => f.html).join("")}</ul>` : `<p class="ol-nota">${t("OLATTACK.Sit.NoTargets")}</p>`}
+        ${avisos.length ? `<ul class="ol-sit-avisos">${avisos.map((x) => `<li><i class="fa-solid fa-triangle-exclamation" inert></i> ${escapeHtml(x)}</li>`).join("")}</ul>` : ""}`;
+      // «Automático (lo que dice el mapa)» en cada selector.
+      if (principal) {
+        const sel = (k, txt) => { const o = form.querySelector(`[name="sit-${k}"] option[value="auto"]`); if (o) o.textContent = `${t("OLATTACK.Sit.Auto")} · ${txt}`; };
+        const sino = (v) => t(v ? "OLATTACK.Sit.Yes" : "OLATTACK.Sit.No");
+        const sinMapa = principal.tramo && marcados.length ? null : t("OLATTACK.Sit.NoMap");
+        const evAuto = evaluarObjetivo(baseDeAtaque({ actor, token: this.token, item, activityId: this.activityId, A, caracteristica: ab }), objetivos[0]);
+        sel("distancia", sinMapa ?? t(`OLATTACK.Sit.Dist.${evAuto.tramo}`));
+        sel("enemigoAlLado", evAuto.enemigoMapa ?? sino(false));
+        sel("aliadoAlLado", evAuto.aliadoMapa ?? sino(false));
+        const ea = actor.statuses ?? new Set(), eo = objetivos[0]?.actor?.statuses ?? new Set();
+        sel("noTeVe", ea.has("invisible") ? t("OLATTACK.Impact.Cond.invisible") : ea.has("hiding") ? t("OLATTACK.Impact.Cond.hiding") : sino(false));
+        sel("noLoVes", ea.has("blinded") ? t("OLATTACK.Impact.Cond.blinded") : eo.has("invisible") ? t("OLATTACK.Impact.TargetCond", { c: t("OLATTACK.Impact.Cond.invisible") }) : sino(false));
+        sel("asustado", sino(ea.has("frightened")));
+        sel("critico", sino(evAuto.critico));
+      }
+    } catch (error) {
+      console.warn("mr-ol-attack | lectura del panel", error);
+    }
   }
 
   /** Guarda en las preferencias del objeto lo mismo que guarda la ventana. */
@@ -328,8 +437,12 @@ export class PanelRapido extends OLApp {
         return;
       }
       if (name === "useExtraDice") form.querySelector(".ol-quick-extra")?.classList.toggle("is-on", ev.target.checked);
+      this._lectura(form);
+      if (String(name).startsWith("sit-")) return;
       await this._guardar(form);
     });
+    form.addEventListener("input", (ev) => { if (["sit-caManual", "attackDie"].includes(ev.target?.name)) this._lectura(form); });
+    this._lectura(form);
 
     form.addEventListener("click", (ev) => {
       const btn = ev.target.closest("button[data-mode], button[data-offhand], button[data-open-window], button[data-tutorial]");

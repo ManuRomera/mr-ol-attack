@@ -1,0 +1,116 @@
+{
+  "title": "OLATTACK.Tour.reglas.Title",
+  "description": "OLATTACK.Tour.reglas.Desc",
+  "display": true,
+  "canBeResumed": true,
+  "restricted": false,
+  "steps": [
+    {
+      "id": "r-bienvenida",
+      "title": "OLATTACK.Tour.Step.r_bienvenida.T",
+      "content": "OLATTACK.Tour.Step.r_bienvenida.C"
+    },
+    {
+      "id": "r-formula",
+      "title": "OLATTACK.Tour.Step.r_formula.T",
+      "content": "OLATTACK.Tour.Step.r_formula.C"
+    },
+    {
+      "id": "r-lectura",
+      "title": "OLATTACK.Tour.Step.r_lectura.T",
+      "content": "OLATTACK.Tour.Step.r_lectura.C",
+      "selector": ".ol-quick .ol-sit-lectura",
+      "tooltipDirection": "DOWN"
+    },
+    {
+      "id": "r-situacion",
+      "title": "OLATTACK.Tour.Step.r_situacion.T",
+      "content": "OLATTACK.Tour.Step.r_situacion.C",
+      "selector": ".ol-quick details.ol-situacion",
+      "tooltipDirection": "DOWN"
+    },
+    {
+      "id": "r-distancia",
+      "title": "OLATTACK.Tour.Step.r_distancia.T",
+      "content": "OLATTACK.Tour.Step.r_distancia.C",
+      "selector": ".ol-quick [name=\"sit-distancia\"]",
+      "tooltipDirection": "DOWN"
+    },
+    {
+      "id": "r-ver",
+      "title": "OLATTACK.Tour.Step.r_ver.T",
+      "content": "OLATTACK.Tour.Step.r_ver.C",
+      "selector": ".ol-quick [name=\"sit-noTeVe\"]",
+      "tooltipDirection": "DOWN"
+    },
+    {
+      "id": "r-otras",
+      "title": "OLATTACK.Tour.Step.r_otras.T",
+      "content": "OLATTACK.Tour.Step.r_otras.C",
+      "selector": ".ol-quick .ol-sit-checks",
+      "tooltipDirection": "UP"
+    },
+    {
+      "id": "r-ca",
+      "title": "OLATTACK.Tour.Step.r_ca.T",
+      "content": "OLATTACK.Tour.Step.r_ca.C",
+      "selector": ".ol-quick [name=\"sit-caManual\"]",
+      "tooltipDirection": "UP"
+    },
+    {
+      "id": "r-cobertura",
+      "title": "OLATTACK.Tour.Step.r_cobertura.T",
+      "content": "OLATTACK.Tour.Step.r_cobertura.C",
+      "selector": ".ol-quick [name=\"cover\"]",
+      "tooltipDirection": "DOWN"
+    },
+    {
+      "id": "r-botones",
+      "title": "OLATTACK.Tour.Step.r_botones.T",
+      "content": "OLATTACK.Tour.Step.r_botones.C",
+      "selector": ".ol-quick .ol-quick-roll",
+      "tooltipDirection": "UP"
+    },
+    {
+      "id": "r-rasgos",
+      "title": "OLATTACK.Tour.Step.r_rasgos.T",
+      "content": "OLATTACK.Tour.Step.r_rasgos.C",
+      "selector": ".ol-quick .ol-toggles",
+      "tooltipDirection": "DOWN"
+    },
+    {
+      "id": "r-criticos",
+      "title": "OLATTACK.Tour.Step.r_criticos.T",
+      "content": "OLATTACK.Tour.Step.r_criticos.C"
+    },
+    {
+      "id": "r-solido",
+      "title": "OLATTACK.Tour.Step.r_solido.T",
+      "content": "OLATTACK.Tour.Step.r_solido.C"
+    },
+    {
+      "id": "r-tarjeta",
+      "title": "OLATTACK.Tour.Step.r_tarjeta.T",
+      "content": "OLATTACK.Tour.Step.r_tarjeta.C",
+      "selector": "#sidebar",
+      "tooltipDirection": "LEFT"
+    },
+    {
+      "id": "r-aplicar",
+      "title": "OLATTACK.Tour.Step.r_aplicar.T",
+      "content": "OLATTACK.Tour.Step.r_aplicar.C",
+      "selector": "#sidebar",
+      "tooltipDirection": "LEFT"
+    },
+    {
+      "id": "r-conjuros",
+      "title": "OLATTACK.Tour.Step.r_conjuros.T",
+      "content": "OLATTACK.Tour.Step.r_conjuros.C"
+    },
+    {
+      "id": "r-fin",
+      "title": "OLATTACK.Tour.Step.r_fin.T",
+      "content": "OLATTACK.Tour.Step.r_fin.C"
+    }
+  ]
+}

@@ -167,6 +167,7 @@ const RASGOS_POR_TIRADA = [
  * @returns {Promise<{ok:boolean, result?:any, choice?:boolean}>}
  */
 export async function resolverTirada({ actor, token = null, item = null, estado = {}, ui: avisos = {} }) {
+  estado = { ...estado };
   const desmarcar = (campo) => { try { avisos.desmarcar?.(campo); } catch {} };
   const usosCambiados = (it, res) => { try { avisos.usosCambiados?.(it, res); } catch {} };
 
@@ -276,6 +277,11 @@ export async function resolverTirada({ actor, token = null, item = null, estado 
   }
   // 2024: Frenesí exige Ataque temerario; se activa solo con él.
   if (applyFrenzy && impacto) aplicar.useReckless = true;
+  // Golpe brutal sale de un Ataque temerario: sin él no se aplica (se avisa).
+  if (estado.situacion?.brutal && !aplicar.useReckless) {
+    ui.notifications.warn(game.i18n.localize("OLATTACK.Req.BrutalReckless"));
+    estado = { ...estado, situacion: { ...estado.situacion, brutal: false } };
+  }
 
   const offhandFormula = estado.offhandFormula || "1d6";
   const opts = {
@@ -314,7 +320,13 @@ export async function resolverTirada({ actor, token = null, item = null, estado 
     effectExtraDiceLabel: rasgosExtraLabel,
 
     attackDie: String(estado.attackDie || "").trim(),
-    cover: safeNum(estado.cover, 0),
+    cover: estado.cover === "total" ? "total" : safeNum(estado.cover, 0),
+    // Situación del ataque (panel): distancia, quién ve a quién, ayuda… Ver SITUACION_POR_DEFECTO.
+    situacion: estado.situacion || {},
+    activityId: estado.activityId || null,
+    applyBrutal: !!estado.situacion?.brutal && features.hasBrutal,
+    brutalFormula: features.brutalFormula,
+    hasStudied: features.hasStudied,
 
     rageBonus: features.rageBonus,
     sneakFormula: features.sneakFormula,

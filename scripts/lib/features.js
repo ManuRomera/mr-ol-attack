@@ -78,7 +78,15 @@ export function getActorFeatures(actor) {
   const hexItem = findItem(/\bHex\b|Maldici[oó]n|Maleficio/i, "hex");
   const hasHex = !!hexItem;
 
+  // Bárbaro: Golpe brutal (nivel 9; 2d10 a nivel 17). Guerrero: Ataques estudiados. Don épico: Puntería sin par.
+  const hasBrutal = !!findItem(/Brutal Strike|Golpe brutal/i, "brutal");
+  const nivelBarbaro = safeNum(values.find((i) => i.type === "class" && (i.system?.identifier === "barbarian" || /Barbarian|B[aá]rbaro/i.test(i.name)))?.system?.levels, 0);
+  const brutalFormula = nivelBarbaro >= 17 ? "2d10" : "1d10";
+  const hasStudied = !!findItem(/Studied Attacks|Ataques estudiados/i, "studied");
+  const hasPeerless = !!findItem(/Peerless Aim|Punter[ií]a sin par/i, "peerless");
+
   return {
+    hasBrutal, brutalFormula, hasStudied, hasPeerless,
     hasRage,
     hasReckless,
     hasFrenzy,

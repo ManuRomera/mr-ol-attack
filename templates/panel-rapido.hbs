@@ -37,12 +37,53 @@
           <option value="0">{{localize "OLATTACK.Impact.CoverNone"}}</option>
           <option value="2">{{localize "OLATTACK.Impact.CoverHalf"}}</option>
           <option value="5">{{localize "OLATTACK.Impact.CoverThree"}}</option>
+          <option value="total">{{localize "OLATTACK.Impact.CoverTotal"}}</option>
         </select>
       </label>
       <label class="ol-field"><span>{{localize "OLATTACK.Impact.AttackDie"}}</span>
         <input type="text" name="attackDie" class="ol-input" placeholder="{{localize 'OLATTACK.Impact.AttackDiePlaceholder'}}">
       </label>
     </div>
+    {{#if esAtaque}}
+    <section class="ol-sit">
+      <div class="ol-sit-lectura" aria-live="polite"></div>
+      <details class="ol-situacion">
+        <summary><i class="fa-solid fa-chess-board" inert></i> {{localize "OLATTACK.Sit.Title"}}</summary>
+        <p class="ol-nota">{{localize "OLATTACK.Sit.Hint"}}</p>
+        <div class="ol-sit-grid">
+          <label class="ol-field"><span>{{localize "OLATTACK.Sit.Distance"}}</span>
+            <select name="sit-distancia" class="ol-input">
+              <option value="auto">{{localize "OLATTACK.Sit.Auto"}}</option>
+              <option value="cerca">{{localize "OLATTACK.Sit.Dist.cerca"}}</option>
+              <option value="normal">{{#if melee}}{{localize "OLATTACK.Sit.Dist.reach"}}{{else}}{{localize "OLATTACK.Sit.Dist.normal"}}{{/if}}</option>
+              {{#unless melee}}<option value="largo">{{localize "OLATTACK.Sit.Dist.largo"}}</option>{{/unless}}
+              <option value="fuera">{{localize "OLATTACK.Sit.Dist.fuera"}}</option>
+            </select>
+          </label>
+          {{#each tri}}
+          <label class="ol-field"><span>{{label}}</span>
+            <select name="sit-{{key}}" class="ol-input">
+              <option value="auto">{{../autoLabel}}</option>
+              <option value="si">{{../siLabel}}</option>
+              <option value="no">{{../noLabel}}</option>
+            </select>
+          </label>
+          {{/each}}
+          <label class="ol-field"><span>{{localize "OLATTACK.Sit.ManualAC"}}</span>
+            <input type="number" name="sit-caManual" class="ol-input" min="0" placeholder="{{localize 'OLATTACK.Sit.ManualACPlaceholder'}}">
+          </label>
+        </div>
+        <div class="ol-toggles ol-sit-checks">
+          <label class="ol-toggle"><input type="checkbox" name="sit-ayuda"><span>{{localize "OLATTACK.Sit.HelpLabel"}}</span></label>
+          <label class="ol-toggle"><input type="checkbox" name="sit-agarrado"><span>{{localize "OLATTACK.Sit.GrappledLabel"}}</span></label>
+          {{#if features.hasBrutal}}<label class="ol-toggle"><input type="checkbox" name="sit-brutal"><span>{{localize "OLATTACK.Sit.BrutalToggle" f=features.brutalFormula}}</span></label>{{/if}}
+          {{#if features.hasPeerless}}<label class="ol-toggle"><input type="checkbox" name="sit-punteria"><span>{{localize "OLATTACK.Sit.PeerlessLabel"}}</span></label>{{/if}}
+          <label class="ol-toggle"><input type="checkbox" name="sit-repetir"><span>{{localize "OLATTACK.Sit.RepeatLabel"}}</span></label>
+          <label class="ol-toggle"><input type="checkbox" name="sit-fallo"><span>{{localize "OLATTACK.Sit.AutoFailLabel"}}</span></label>
+        </div>
+      </details>
+    </section>
+    {{/if}}
     <div class="ol-quick-extra {{#if prefs.useExtraDice}}is-on{{/if}}">
       <input type="text" name="extraDiceFormula" class="ol-input" placeholder="{{localize 'OLATTACK.Main.ExtraFormula'}}" aria-label="{{localize 'OLATTACK.Main.ExtraFormula'}}" value="{{prefs.extraDiceFormula}}">
       <input type="text" name="extraDiceLabel" class="ol-input" placeholder="{{localize 'OLATTACK.Main.ExtraLabel'}}" aria-label="{{localize 'OLATTACK.Main.ExtraLabel'}}" value="{{prefs.extraDiceLabel}}">

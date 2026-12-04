@@ -24,6 +24,13 @@
       "tooltipDirection": "RIGHT"
     },
     {
+      "id": "situacion",
+      "title": "OLATTACK.Tour.Step.situacion.T",
+      "content": "OLATTACK.Tour.Step.situacion.C",
+      "selector": ".ol-quick .ol-sit",
+      "tooltipDirection": "DOWN"
+    },
+    {
       "id": "rasgos",
       "title": "OLATTACK.Tour.Step.rasgos.T",
       "content": "OLATTACK.Tour.Step.rasgos.C",

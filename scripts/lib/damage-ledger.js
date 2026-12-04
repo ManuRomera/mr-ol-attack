@@ -168,7 +168,8 @@ export async function addPendingDamageLines(payload = {}, { remote = false } = {
       amount: Math.max(0, Math.floor(safeNum(part?.amount, 0))),
       type: String(part?.type || "bludgeoning"),
       formula: String(part?.formula || ""),
-      label: String(part?.label || "")
+      label: String(part?.label || ""),
+      ...(part?.sinF ? { sinF: true } : {})
     }))
     .filter((part) => part.amount > 0);
 

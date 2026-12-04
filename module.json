@@ -2,7 +2,7 @@
   "id": "mr-ol-attack",
   "title": "MR- OL Attack (D&D5e v13)",
   "description": "Fork de OL Attack: ataque, daño y rasgos para D&D5e con la regla de Impacto automático (D&D 2024: todo ataque impacta y el daño se multiplica por F según el ataque y la CA), desde la ficha (panel rápido), economía de acciones en el monitor de escena, Furia persistente, fichas vinculadas y tutorial guiado. · Fork of OL Attack: Automatic Impact attacks for D&D5e (every attack hits, damage × F from attack bonus vs AC) from the sheet, action economy, persistent Rage, linked sheets and a guided tour.",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "authors": [
     {
       "name": "Manu Romera",

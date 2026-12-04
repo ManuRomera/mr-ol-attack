@@ -7,8 +7,8 @@
  * Los jugadores pueden escribir flags de sus combatientes, así que no hace falta pasar por el GM.
  * Todo se repone al empezar el turno de ese combatiente (lo hace el GM activo).
  */
-import { MODULE_ID, FLAG_TEMERARIO } from "../shared/constants.js";
-import { leerFlag, borrarFlag } from "./flags.js";
+import { MODULE_ID, FLAG_TEMERARIO, FLAG_ESTUDIADOS } from "../shared/constants.js";
+import { leerFlag, borrarFlag, escribirFlag } from "./flags.js";
 
 const FLAG = "acciones";
 export const TIPOS_ACCION = ["action", "bonus", "reaction"];
@@ -103,8 +103,17 @@ export function movimientoMaximo(actor) {
 
 export function registrarAcciones() {
   // Al empezar el turno de alguien, sus acciones y su movimiento vuelven a estar disponibles.
-  Hooks.on("combatTurnChange", async (combat, _previo, actual) => {
+  Hooks.on("combatTurnChange", async (combat, previo, actual) => {
     if (!game.user.isActiveGM) return;
+    // Ataques estudiados: la ventaja dura hasta el final de su siguiente turno.
+    const fin = combat.combatants.get(previo?.combatantId)?.actor;
+    const estudiados = fin ? leerFlag(fin, FLAG_ESTUDIADOS) : null;
+    if (estudiados) {
+      // Hecho en su propio turno: sigue hasta el final del siguiente. Hecho fuera de su turno: se acaba ya.
+      const quedan = Object.fromEntries(Object.entries(estudiados).filter(([, v]) => v?.propio && Number(v.ronda) >= Number(previo?.round)));
+      await borrarFlag(fin, FLAG_ESTUDIADOS);
+      if (Object.keys(quedan).length) await escribirFlag(fin, FLAG_ESTUDIADOS, quedan);
+    }
     const c = combat.combatants.get(actual?.combatantId);
     // Impacto automático: el Ataque temerario dura hasta el inicio de su siguiente turno.
     if (c?.actor && leerFlag(c.actor, FLAG_TEMERARIO)) await borrarFlag(c.actor, FLAG_TEMERARIO);

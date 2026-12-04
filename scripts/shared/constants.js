@@ -38,3 +38,5 @@ export const SETTING_SYSTEM_ADAPTER_CONFIG = "systemAdapterConfig";
 // Variante «Impacto automático» (D&D 2024): ajuste del mundo y marcas del actor.
 export const FLAG_TEMERARIO = "ol-impacto-temerario";
 export const FLAG_PREPARADO = "ol-impacto-preparado";
+/** Ataques estudiados (Guerrero): {claveObjetivo: {ronda, propio}} tras un golpe flojo. */
+export const FLAG_ESTUDIADOS = "ol-impacto-estudiados";
