@@ -1,5 +1,17 @@
 # Cambios
 
+## 0.8.1
+
+- **Corregido: algunas armas no hacían daño con tokens en el mapa.** La distancia se medía de centro a centro, así que contra una criatura grande pegada a ti (un ogro de 2×2) el arma cuerpo a cuerpo salía «fuera de alcance». Ahora se mide de borde a borde, como en la mesa.
+- **Armas arrojadizas** (daga, jabalina, hacha de mano): cuerpo a cuerpo pegadas, y lanzadas con su alcance normal y largo (desventaja), con la desventaja por enemigo a 1,5 m al lanzar. Antes, más allá de 1,5 m salían «fuera de alcance».
+- **Áreas de conjuros y rasgos:** botón **Colocar área** en el panel (Bola de fuego, Ola atronadora…). Al soltar el área, quien queda dentro pasa a ser objetivo, también con las áreas que coloca dnd5e. Así la tarjeta del módulo pide las salvaciones y aplica el daño (mitad a quien la supera).
+
+---
+
+- **Fixed: some weapons dealt no damage with tokens on the map.** Distance was measured centre to centre, so against a large creature next to you (a 2×2 ogre) a melee weapon came out "out of range". It is now measured edge to edge, as at the table.
+- **Thrown weapons** (dagger, javelin, handaxe): melee when adjacent, and thrown with their normal and long range (disadvantage), including the enemy-within-5-ft disadvantage when throwing. Before, beyond 5 ft they came out "out of range".
+- **Spell and feature areas:** **Place area** button in the panel (Fireball, Thunderwave…). When you drop the area, whoever is inside becomes a target, also with areas placed by dnd5e. The module's card then calls for saves and applies damage (half to those who succeed).
+
 ## 0.8.0
 
 - **Situación del ataque, por mapa o por casilla.** El panel del arma enseña antes de tirar el golpe medio contra la CA de cada objetivo y el % con Atacar, Ventaja y Desventaja, y lo que lee del mapa; se actualiza al marcar objetivos o mover tokens. Todo lo que depende del mapa se puede decidir a mano (Automático / Sí / No): distancia, el objetivo no te ve, no lo ves, enemigo a 1,5 m, aliado junto al objetivo, asustado, crítico automático; y casillas de Ayuda, agarrado, Golpe brutal, Puntería sin par, repetir el d20 y fallo automático. **CA sin token** para calcular el % sin objetivo en el mapa.

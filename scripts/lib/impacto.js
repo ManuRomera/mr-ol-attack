@@ -76,9 +76,22 @@ export function esCuerpoACuerpo(item, { isOffhand = false, activityId = null } =
 
 const estados = (actor) => actor?.statuses ?? new Set();
 
+/**
+ * Casillas libres entre dos tokens, de borde a borde (0 = pegados). Cuenta su tamaño: un ogro
+ * (2×2) junto a ti está a 0 casillas aunque su centro quede a 10 pies del tuyo.
+ */
+// ponytail: diagonal = 1 casilla (regla de 2024); con cuadrícula hexagonal o sin cuadrícula es aproximado.
+function huecoCasillas(a, b) {
+  const lado = canvas?.grid?.size;
+  if (!a?.center || !b?.center || !lado) return null;
+  const tam = (t, k) => safeNum(t.document?.[k], 1);
+  const hx = Math.abs(a.center.x - b.center.x) / lado - (tam(a, "width") + tam(b, "width")) / 2;
+  const hy = Math.abs(a.center.y - b.center.y) / lado - (tam(a, "height") + tam(b, "height")) / 2;
+  return Math.max(0, Math.round(hx), Math.round(hy));
+}
+
 function adyacentes(a, b) {
-  if (!a?.center || !b?.center || !canvas?.grid) return false;
-  try { return Math.round(Number(canvas.grid.measurePath([a.center, b.center]).spaces) || 0) <= 1; } catch { return false; }
+  return huecoCasillas(a, b) === 0;
 }
 
 const conversion = (u) => safeNum(CONFIG.DND5E?.movementUnits?.[u]?.conversion ?? (u === "m" ? 10 / 3 : 1), 1);
@@ -88,11 +101,11 @@ const unidadEscena = () => canvas?.scene?.grid?.units || "ft";
 /** Pies a las unidades de la escena, para enseñar la distancia como la mide la mesa. */
 export const enUnidades = (pies) => Math.round((pies / conversion(unidadEscena())) * 10) / 10;
 
-/** Distancia en pies entre dos tokens (centro a centro). */
-// ponytail: centro a centro, así que exagera con criaturas grandes; medir de borde a borde si molesta.
+/** Distancia en pies entre dos tokens, de borde a borde, como se cuenta en la mesa (pegados = 1,5 m). */
 function distanciaPies(a, b) {
-  if (!a?.center || !b?.center || !canvas?.grid) return null;
-  try { return aPies(canvas.grid.measurePath([a.center, b.center]).distance, unidadEscena()); } catch { return null; }
+  const hueco = huecoCasillas(a, b);
+  if (hueco == null) return null;
+  return aPies((hueco + 1) * safeNum(canvas.scene?.grid?.distance ?? canvas.grid.distance, 5), unidadEscena());
 }
 
 const INCAPACES = ["incapacitated", "paralyzed", "stunned", "unconscious", "petrified"];
@@ -139,7 +152,9 @@ export function baseDeAtaque({ actor, token, item, isOffhand = false, activityId
   const unidades = r?.units || "ft";
   const medible = unidades in (CONFIG.DND5E?.movementUnits ?? { ft: 1, m: 1 });
   const reach = melee ? (r?.reach ? aPies(r.reach, unidades) : (gp(item, "system.properties")?.has?.("rch") ? 10 : 5)) : null;
-  const alcance = !melee && medible && safeNum(r?.value, 0) > 0
+  // Arrojadiza (daga, jabalina, hacha de mano): cuerpo a cuerpo, pero también se lanza con su alcance.
+  const arrojadiza = melee && !!gp(item, "system.properties")?.has?.("thr");
+  const alcance = (!melee || arrojadiza) && medible && safeNum(r?.value, 0) > 0
     ? { normal: aPies(r.value, unidades), largo: safeNum(r.long, 0) ? aPies(r.long, unidades) : 0 } : null;
   const usaFuerza = caracteristica ? caracteristica === "str" : melee;
   const total = cobertura === "total" || cobertura === 99 || cobertura === "99";
@@ -174,13 +189,15 @@ export function lecturaMapa(base, objetivo) {
   let tramo = null;
   if (dist != null) {
     const pegado = adyacentes(atk, objetivo);
-    if (base.melee) tramo = pegado ? "cerca" : dist <= (base.reach ?? 5) ? "normal" : "fuera";
+    if (base.melee && (dist <= (base.reach ?? 5) || !base.alcance)) tramo = pegado ? "cerca" : dist <= (base.reach ?? 5) ? "normal" : "fuera";
     else if (!base.alcance || dist <= base.alcance.normal) tramo = pegado ? "cerca" : "normal";
     else tramo = base.alcance.largo && dist <= base.alcance.largo ? "largo" : "fuera";
   }
   return {
     hayToken: !!atk, dist, tramo,
-    enemigo: !base.melee ? enemigoJunto(atk) : null,
+    // Lanzar un arma arrojadiza más allá del alcance cuerpo a cuerpo es un ataque a distancia.
+    lanzada: !!(base.melee && base.alcance && dist != null && dist > (base.reach ?? 5)),
+    enemigo: !base.melee || (base.alcance && dist != null && dist > (base.reach ?? 5)) ? enemigoJunto(atk) : null,
     aliado: aliadoJunto(atk, objetivo)
   };
 }
@@ -225,8 +242,8 @@ export function evaluarObjetivo(base, objetivo) {
   if (sit.agarrado) desventajas.push(t("OLATTACK.Sit.Grappled"));
   if (base.pesada) desventajas.push(t("OLATTACK.Impact.SrcHeavy", { c: base.pesada === "str" ? t("OLATTACK.Impact.AbStr") : t("OLATTACK.Impact.AbDex") }));
 
-  // Ataque a distancia: enemigo a 1,5 m y alcance largo.
-  if (!base.melee) {
+  // Ataque a distancia (también un arma arrojadiza lanzada): enemigo a 1,5 m y alcance largo.
+  if (!base.melee || mapa.lanzada || (base.alcance && tramo === "largo")) {
     if (decide(sit.enemigoAlLado, mapa.enemigo)) desventajas.push(sit.enemigoAlLado === "si" || !mapa.enemigo ? t("OLATTACK.Sit.EnemyNear") : t("OLATTACK.Impact.SrcAdjacent", { n: mapa.enemigo.name }));
     if (tramo === "largo") desventajas.push(t("OLATTACK.Impact.SrcLongRange"));
   }

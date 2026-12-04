@@ -69,6 +69,10 @@ Orden al aplicar: **% → reacción → resistencia ½ → vulnerabilidad ×2 �
 - **Puntería sin par**: la casilla convierte un golpe flojo en 110 %.
 - **Golpe brutal**: renuncia a la ventaja, suma su dado (1d10; 2d10 a nivel 17), que también se multiplica; su efecto va con golpe sólido.
 
+## Áreas
+
+Los conjuros y rasgos con área tienen **Colocar área** en el panel. Al soltarla, quien queda dentro (por el centro del token) pasa a ser objetivo; la tarjeta pide las salvaciones y aplica el daño, que no se multiplica por el %.
+
 ## Lo que se queda a mano
 
 - **Flecha ácida** (la parte retardada solo con golpe sólido, sin multiplicar), **salto de Orbe cromático** (vuelve a tirar contra el segundo objetivo), **Vorpal** (×1,5) y **Afilada** (×0,7 y d20 aparte).
@@ -144,6 +148,10 @@ Order on apply: **% → reaction → resistance ½ → vulnerability ×2 → rou
 - **Studied Attacks** (Fighter): after a weak hit, your next attack against that target gets advantage automatically (until the end of your next turn).
 - **Peerless Aim**: the checkbox turns a weak hit into 110 %.
 - **Brutal Strike**: forgoes advantage, adds its die (1d10; 2d10 at level 17), also multiplied; its effect applies on a solid hit.
+
+## Areas
+
+Spells and features with an area get **Place area** in the panel. When you drop it, whoever is inside (by token centre) becomes a target; the card calls for saves and applies damage, which is not multiplied by the %.
 
 ## Left to the table
 

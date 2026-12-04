@@ -7,6 +7,7 @@ import { registrarRetratos } from "./lib/retrato.js";
 import { registerSocket } from "./socket/socket.js";
 import { registerSheetButtons } from "./ui/sheet-buttons.js";
 import { registrarRutaFicha } from "./ui/panel-rapido.js";
+import { registrarAreas } from "./lib/areas.js";
 import { registrarAcciones } from "./lib/acciones.js";
 import { registrarVinculo } from "./lib/vinculo.js";
 import { registerChatHandlers } from "./chat/chat-handlers.js";
@@ -45,6 +46,7 @@ Hooks.once("ready", async () => {
   registerChatHandlers();
   registerSheetButtons();
   registrarRutaFicha();
+  registrarAreas();
   registrarAcciones();
   registrarVinculo();
   registrarRetratos();

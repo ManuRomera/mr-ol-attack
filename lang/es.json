@@ -577,7 +577,7 @@
   "OLATTACK.Tour.Step.r_aplicar.T": "Aplicar el daño",
   "OLATTACK.Tour.Step.r_aplicar.C": "Orden: <b>% del golpe → reacción → resistencia ½ → vulnerabilidad ×2 → redondeo abajo una vez</b>. También cuentan la reducción fija de la ficha y el <b>umbral de daño</b> (si no lo supera, 0).\nEn la vista previa, cada objetivo tiene <b>Reacción</b>: <b>Mitad</b> (Esquiva asombrosa) o <b>Restar</b> (Desviar ataques…).\n<b>Escudo</b>: sube la CA del objetivo antes de aplicar y el % se recalcula (+5 CA = −50 %).",
   "OLATTACK.Tour.Step.r_conjuros.T": "Conjuros y monstruos",
-  "OLATTACK.Tour.Step.r_conjuros.C": "Los <b>conjuros con tirada de ataque</b> usan la misma regla con tu bonificador de conjuros (Rayo de escarcha, Flecha ácida…). Si un conjuro tiene ataque y además daño por salvación, solo el del ataque se multiplica.\nLos <b>monstruos</b> atacan igual: su bonificador + 10 contra tu CA. El máster lo ve todo en el monitor de combate.",
+  "OLATTACK.Tour.Step.r_conjuros.C": "Los <b>conjuros con tirada de ataque</b> usan la misma regla con tu bonificador de conjuros (Rayo de escarcha, Flecha ácida…). Si un conjuro tiene ataque y además daño por salvación, solo el del ataque se multiplica.\nLos <b>monstruos</b> atacan igual: su bonificador + 10 contra tu CA. El máster lo ve todo en el monitor de combate.\n<b>Áreas</b> (Bola de fuego, Ola atronadora…): pulsa <b>Colocar área</b> en el panel; al soltarla, quien queda dentro pasa a ser objetivo. Luego lanza, pide las salvaciones desde la tarjeta y aplica: quien la supera recibe la mitad si el conjuro lo dice.",
   "OLATTACK.Tour.Step.r_fin.T": "Listo",
   "OLATTACK.Tour.Step.r_fin.C": "Resumen: <b>golpe medio contra CA → %</b>, ventaja ±5, situación por mapa o por casilla, y el daño se aplica con todo en orden.\nPuedes repetir este recorrido desde el botón <i class=\"fa-solid fa-graduation-cap\"></i> del panel. El reglamento completo está en <i>docs/IMPACTO-AUTOMATICO.md</i>.",
   "OLATTACK.Tour.Step.situacion.T": "Situación del ataque",
@@ -586,5 +586,8 @@
   "OLATTACK.Tour.reglas.Desc": "Impacto automático: cada regla y dónde se marca en el panel (unos 5 minutos).",
   "OLATTACK.Tour.Choose": "¿Qué recorrido quieres?",
   "OLATTACK.Tour.ChooseModule": "Cómo se usa el módulo",
-  "OLATTACK.Tour.ChooseRules": "Reglas paso a paso"
+  "OLATTACK.Tour.ChooseRules": "Reglas paso a paso",
+  "OLATTACK.Area.Place": "Colocar área",
+  "OLATTACK.Area.Hint": "Coloca el área en el mapa: quien quede dentro pasa a ser objetivo. Luego lanza y pide las salvaciones desde la tarjeta.",
+  "OLATTACK.Area.Targeted": "Área colocada: {n} objetivos marcados."
 }

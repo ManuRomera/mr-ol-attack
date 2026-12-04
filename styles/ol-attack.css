@@ -1065,3 +1065,4 @@ body.theme-dark .application.ol-window.ol-flotante:not(.theme-light) {
 .ol-prev-reac { display: inline-flex; gap: .3em; align-items: center; }
 .ol-prev-reac .ol-pre-menos { width: 4em; }
 .ol-sinf { opacity: .75; font-style: italic; }
+.ol-quick .ol-quick-area { width: 100%; justify-content: center; }

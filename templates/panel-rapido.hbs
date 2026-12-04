@@ -56,7 +56,7 @@
               <option value="auto">{{localize "OLATTACK.Sit.Auto"}}</option>
               <option value="cerca">{{localize "OLATTACK.Sit.Dist.cerca"}}</option>
               <option value="normal">{{#if melee}}{{localize "OLATTACK.Sit.Dist.reach"}}{{else}}{{localize "OLATTACK.Sit.Dist.normal"}}{{/if}}</option>
-              {{#unless melee}}<option value="largo">{{localize "OLATTACK.Sit.Dist.largo"}}</option>{{/unless}}
+              {{#if aDistancia}}<option value="largo">{{localize "OLATTACK.Sit.Dist.largo"}}</option>{{/if}}
               <option value="fuera">{{localize "OLATTACK.Sit.Dist.fuera"}}</option>
             </select>
           </label>
@@ -131,6 +131,10 @@
     </div>
     {{/if}}
 
+    {{#if conArea}}
+    <button type="button" class="ol-btn ol-quick-area" data-area><i class="fa-solid fa-bullseye" inert></i> {{localize "OLATTACK.Area.Place"}}</button>
+    <p class="ol-nota">{{localize "OLATTACK.Area.Hint"}}</p>
+    {{/if}}
     <footer class="ol-actions ol-quick-roll">
       {{#if isMagic}}
       <button type="button" class="ol-btn ol-btn-cast" data-mode="normal"><i class="fa-solid fa-wand-sparkles"></i> {{localize "OLATTACK.Main.UseCast"}}</button>

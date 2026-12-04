@@ -577,7 +577,7 @@
   "OLATTACK.Tour.Step.r_aplicar.T": "Applying damage",
   "OLATTACK.Tour.Step.r_aplicar.C": "Order: <b>hit % → reaction → resistance ½ → vulnerability ×2 → round down once</b>. The sheet's flat reduction and the <b>damage threshold</b> also count (if not exceeded, 0).\nIn the preview each target has <b>Reaction</b>: <b>Half</b> (Uncanny Dodge) or <b>Reduce</b> (Deflect Attacks…).\n<b>Shield</b>: raise the target's AC before applying and the % is recalculated (+5 AC = −50 %).",
   "OLATTACK.Tour.Step.r_conjuros.T": "Spells and monsters",
-  "OLATTACK.Tour.Step.r_conjuros.C": "<b>Spells with an attack roll</b> use the same rule with your spell attack bonus (Ray of Frost, Acid Arrow…). If a spell has an attack and save damage too, only the attack damage is multiplied.\n<b>Monsters</b> attack the same way: their bonus + 10 vs your AC. The GM sees it all in the combat monitor.",
+  "OLATTACK.Tour.Step.r_conjuros.C": "<b>Spells with an attack roll</b> use the same rule with your spell attack bonus (Ray of Frost, Acid Arrow…). If a spell has an attack and save damage too, only the attack damage is multiplied.\n<b>Monsters</b> attack the same way: their bonus + 10 vs your AC. The GM sees it all in the combat monitor.\n<b>Areas</b> (Fireball, Thunderwave…): press <b>Place area</b> in the panel; when you drop it, whoever is inside becomes a target. Then cast, call for saves from the card and apply: those who succeed take half if the spell says so.",
   "OLATTACK.Tour.Step.r_fin.T": "Done",
   "OLATTACK.Tour.Step.r_fin.C": "Summary: <b>average hit vs AC → %</b>, advantage ±5, situation from the map or a checkbox, and damage applied with everything in order.\nYou can replay this tour from the panel's <i class=\"fa-solid fa-graduation-cap\"></i> button. The full rules are in <i>docs/IMPACTO-AUTOMATICO.md</i>.",
   "OLATTACK.Tour.Step.situacion.T": "Attack situation",
@@ -586,5 +586,8 @@
   "OLATTACK.Tour.reglas.Desc": "Automatic Impact: each rule and where to set it in the panel (about 5 minutes).",
   "OLATTACK.Tour.Choose": "Which tour would you like?",
   "OLATTACK.Tour.ChooseModule": "How to use the module",
-  "OLATTACK.Tour.ChooseRules": "Rules step by step"
+  "OLATTACK.Tour.ChooseRules": "Rules step by step",
+  "OLATTACK.Area.Place": "Place area",
+  "OLATTACK.Area.Hint": "Place the area on the map: whoever is inside becomes a target. Then cast and call for saves from the card.",
+  "OLATTACK.Area.Targeted": "Area placed: {n} targets marked."
 }

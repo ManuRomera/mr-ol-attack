@@ -21,6 +21,7 @@ import { resolverTirada, estaEnFuria, activarFuria, terminarFuria, prepararRasgo
 import { esTiradaDeAtaque, esCuerpoACuerpo, bonoAtaque, baseDeAtaque, evaluarObjetivo, avisosRequisitos, fmtPct, SITUACION_POR_DEFECTO } from "../lib/impacto.js";
 import { getActorAbilityMod } from "../shared/system-data.js";
 import { olActivoEn } from "./sheet-buttons.js";
+import { actividadConArea, colocarArea } from "../lib/areas.js";
 import { alternarAccion, reponerMovimiento, combatientePorId } from "../lib/acciones.js";
 
 const t = (key, data) => game.i18n.format(key, data ?? {});
@@ -243,10 +244,12 @@ export class PanelRapido extends OLApp {
     const offhandWeaponId = leerFlag(actor, FLAG_OFFHAND_WEAPON);
     const esAtaque = esTiradaDeAtaque(item);
     const melee = esAtaque && esCuerpoACuerpo(item, { activityId: this.activityId });
-    const tri = TRI.filter((x) => (!x.soloDistancia || !melee) && (!x.soloCuerpo || melee) && (!x.soloFurtivo || features.hasSneak))
+    // Arrojadizas: cuerpo a cuerpo que también se lanzan (alcance largo y enemigo al lado cuentan).
+    const aDistancia = esAtaque && (!melee || !!gp(item, "system.properties")?.has?.("thr"));
+    const tri = TRI.filter((x) => (!x.soloDistancia || aDistancia) && (!x.soloCuerpo || melee) && (!x.soloFurtivo || features.hasSneak))
       .map((x) => ({ key: x.key, label: t(x.label) }));
     return {
-      esAtaque, melee, tri,
+      esAtaque, melee, aDistancia, tri, conArea: !!actividadConArea(item),
       autoLabel: t("OLATTACK.Sit.Auto"), siLabel: t("OLATTACK.Sit.Yes"), noLabel: t("OLATTACK.Sit.No"),
       actor, item, prefs, features,
       uses: uses.max > 0 ? uses : null,
@@ -445,10 +448,15 @@ export class PanelRapido extends OLApp {
     this._lectura(form);
 
     form.addEventListener("click", (ev) => {
-      const btn = ev.target.closest("button[data-mode], button[data-offhand], button[data-open-window], button[data-tutorial]");
+      const btn = ev.target.closest("button[data-mode], button[data-offhand], button[data-open-window], button[data-tutorial], button[data-area]");
       if (!btn) return;
       ev.preventDefault();
       if (btn.dataset.tutorial !== undefined) return game.olAttack?.tutorial();
+      if (btn.dataset.area !== undefined) {
+        // El panel se aparta mientras se dibuja el área; al soltarla, quien queda dentro es objetivo.
+        this.minimize?.();
+        return colocarArea(this.item).finally(() => this.maximize?.());
+      }
       if (btn.dataset.openWindow !== undefined) {
         game.olAttack?.open({ actor: this.actor, token: this.token });
         return this.close();
