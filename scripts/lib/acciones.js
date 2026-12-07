@@ -7,7 +7,8 @@
  * Los jugadores pueden escribir flags de sus combatientes, así que no hace falta pasar por el GM.
  * Todo se repone al empezar el turno de ese combatiente (lo hace el GM activo).
  */
-import { MODULE_ID, FLAG_TEMERARIO, FLAG_ESTUDIADOS, FLAG_PREPARADO, FLAG_RAGE_ACTIVE, FLAG_MAESTRIA } from "../shared/constants.js";
+import { MODULE_ID, FLAG_TEMERARIO, FLAG_ESTUDIADOS, FLAG_PREPARADO, FLAG_RAGE_ACTIVE, FLAG_MAESTRIA, FLAG_HENDIR, FLAG_OFFHAND_WEAPON } from "../shared/constants.js";
+import { maestriaDe, quitarRalentizar } from "../chat/reacciones.js";
 import { fichaVinculada } from "./vinculo.js";
 import { leerFlag, borrarFlag, escribirFlag } from "./flags.js";
 
@@ -100,7 +101,7 @@ export async function confirmarRepetida(actor, tipo) {
 export async function puedeUsar(actor, item, { token = null, isOffhand = false } = {}) {
   const combatant = combatienteDe(actor, token);
   if (!combatant) return true;
-  const tipo = isOffhand ? "bonus" : tipoDeActivacion(item);
+  const tipo = isOffhand ? tipoManoDebil(actor) : tipoDeActivacion(item);
   if (!tipo || !leerAcciones(combatant)[tipo]) return true;
   if (tipo === "action" && item?.type === "weapon") return true;
   return confirmarRepetida(actor, tipo);
@@ -108,6 +109,12 @@ export async function puedeUsar(actor, item, { token = null, isOffhand = false }
 
 export async function reponerMovimiento(combatant) {
   await escribir(combatant, { move: 0 });
+}
+
+/** Ataque con la mano débil: adicional, salvo que esa arma tenga la maestría Mella (va dentro de Atacar). */
+function tipoManoDebil(actor) {
+  const arma = actor?.items?.get(leerFlag(actor, FLAG_OFFHAND_WEAPON));
+  return maestriaDe(actor, arma) === "nick" ? null : "bonus";
 }
 
 /** Tipo de acción de un objeto según sus actividades de dnd5e (acción, adicional o reacción). */
@@ -129,7 +136,7 @@ export function tipoDeActivacion(item) {
 export async function registrarUso({ actor, token = null, item = null, isOffhand = false, resultado = null }) {
   const combatant = combatienteDe(actor, token);
   if (!combatant) return;
-  const tipo = isOffhand ? "bonus" : tipoDeActivacion(item);
+  const tipo = isOffhand ? tipoManoDebil(actor) : tipoDeActivacion(item);
   const cambios = {};
   if (tipo) cambios[tipo] = true;
   if (resultado && Number.isFinite(Number(resultado.total))) {
@@ -145,15 +152,26 @@ export function movimientoMaximo(actor) {
 
 /** Al acabar el combate no queda nada de él: Temerario, Furia, estudiados, maestrías y rasgos preparados. */
 export async function limpiarFinDeCombate(combat) {
+  await quitarRalentizar(combat);
   for (const c of combat?.combatants ?? []) {
     const actor = c.actor;
     if (!actor) continue;
-    for (const f of [FLAG_TEMERARIO, FLAG_ESTUDIADOS, FLAG_PREPARADO, FLAG_MAESTRIA]) if (leerFlag(actor, f)) await borrarFlag(actor, f);
+    for (const f of [FLAG_TEMERARIO, FLAG_ESTUDIADOS, FLAG_PREPARADO, FLAG_MAESTRIA, FLAG_HENDIR]) if (leerFlag(actor, f)) await borrarFlag(actor, f);
     if (leerFlag(actor, FLAG_RAGE_ACTIVE) === true) {
       await escribirFlag(actor, FLAG_RAGE_ACTIVE, false);
       ui.notifications.info(game.i18n.format("OLATTACK.Eco.RageEnds", { name: actor.name }));
     }
   }
+}
+
+/** Deja en la flag de maestrías solo las que cumplen `quedan`. */
+async function filtrarMaestrias(actor, quedan) {
+  const m = leerFlag(actor, FLAG_MAESTRIA);
+  if (!m) return;
+  const resto = Object.fromEntries(Object.entries(m).filter(([, v]) => v && quedan(v)));
+  if (Object.keys(resto).length === Object.keys(m).length) return;
+  await borrarFlag(actor, FLAG_MAESTRIA);
+  if (Object.keys(resto).length) await escribirFlag(actor, FLAG_MAESTRIA, resto);
 }
 
 export function registrarAcciones() {
@@ -184,7 +202,11 @@ export function registrarAcciones() {
     // Impacto automático: el Ataque temerario dura hasta el inicio de su siguiente turno, y las
     // maestrías que da (Debilitar, Hostigar) hasta el final del siguiente o el inicio, igual.
     if (c?.actor && leerFlag(c.actor, FLAG_TEMERARIO)) await borrarFlag(c.actor, FLAG_TEMERARIO);
-    if (c?.actor && leerFlag(c.actor, FLAG_MAESTRIA)) await borrarFlag(c.actor, FLAG_MAESTRIA);
+    // Debilitar y Ralentizar: hasta el inicio del siguiente turno del atacante.
+    if (c?.actor) await filtrarMaestrias(c.actor, (m) => m.tipo !== "sap");
+    if (c?.actor) await quitarRalentizar(combat, c.actor.id);
+    // Hostigar: hasta el final del siguiente turno del atacante (lo puesto en una ronda anterior caduca ahora).
+    if (fin) await filtrarMaestrias(fin, (m) => m.tipo !== "vex" || Number(m.ronda) >= Number(previo?.round));
     // Fichas vinculadas: un solo turno. Si le toca a la segunda, se pasa (la primera ya jugó).
     const gemelo = c ? combatienteGemelo(c) : null;
     if (gemelo && combat.turns.indexOf(gemelo) < combat.turns.indexOf(c)) return combat.nextTurn();

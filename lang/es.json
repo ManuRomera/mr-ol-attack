@@ -619,12 +619,12 @@
   "OLATTACK.Mastery.slow": "Ralentizar",
   "OLATTACK.Mastery.topple": "Derribar",
   "OLATTACK.Mastery.vex": "Hostigar",
-  "OLATTACK.Mastery.Desc.cleave": "Hendir: puedes atacar a otra criatura a 1,5 m de este objetivo y a tu alcance (una vez por turno, sin sumar característica al daño salvo que sea negativa).",
+  "OLATTACK.Mastery.Desc.cleave": "Hendir: segundo ataque abierto contra otra criatura a 1,5 m.",
   "OLATTACK.Mastery.Desc.graze": "Rozar: un golpe flojo hace daño igual a tu característica.",
-  "OLATTACK.Mastery.Desc.nick": "Mella: el ataque extra de luchar con dos armas va en la acción de Atacar, no en la adicional.",
-  "OLATTACK.Mastery.Desc.push": "Empujar: si es Grande o menor, lo alejas hasta 3 m en línea recta.",
+  "OLATTACK.Mastery.Desc.nick": "Mella: el ataque con la otra mano no gasta la adicional.",
+  "OLATTACK.Mastery.Desc.push": "Empujar: alejado 3 m en línea recta.",
   "OLATTACK.Mastery.Desc.sap": "Debilitar: su siguiente tirada de ataque antes de tu próximo turno va con desventaja.",
-  "OLATTACK.Mastery.Desc.slow": "Ralentizar: su velocidad baja 3 m hasta el inicio de tu próximo turno.",
+  "OLATTACK.Mastery.Desc.slow": "Ralentizar: −3 m a su velocidad hasta el inicio de tu próximo turno.",
   "OLATTACK.Mastery.Desc.topple": "Derribar: salvación de Constitución o queda derribado.",
   "OLATTACK.Mastery.Desc.vex": "Hostigar: tu siguiente ataque contra él antes del final de tu próximo turno va con ventaja.",
   "OLATTACK.Eco.AlreadyTitle": "Acción ya gastada",
@@ -646,5 +646,8 @@
   "OLATTACK.Eco.MarkUsed": "Marcar como gastada",
   "OLATTACK.Eco.MarkFree": "Marcar como disponible",
   "OLATTACK.Scene.TwinHint": "Ver la otra ficha: {name}",
-  "OLATTACK.React.AcShort": "CA"
+  "OLATTACK.React.AcShort": "CA",
+  "OLATTACK.Mastery.PushTooBig": "{n} es demasiado grande para Empujar (solo Grande o menor).",
+  "OLATTACK.Mastery.CleavePick": "Hendir: marca otra criatura a 1,5 m de {n} y a tu alcance, y ataca desde el panel. No suma tu característica al daño.",
+  "OLATTACK.Mastery.CleaveNote": "Hendir: sin característica al daño."
 }

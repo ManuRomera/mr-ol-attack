@@ -1,4 +1,4 @@
-import { SOCKET_NS, FLAG_ESTUDIADOS } from "../shared/constants.js";
+import { SOCKET_NS, FLAG_ESTUDIADOS, FLAG_HENDIR } from "../shared/constants.js";
 import { flagsTarjeta, leerFlag, escribirFlag, borrarFlag } from "../lib/flags.js";
 import { gp, safeNum, escapeHtml, cleanDiceBonus, translateDamageType, sanitizeFormulaLoose } from "../lib/utils.js";
 import { getProfBonus, autoAbilityForItem, getActorDamageBonusFormula } from "../lib/actor.js";
@@ -358,6 +358,11 @@ else if (opts.ability === "auto") ab = autoAbilityForItem(item, actor);
 else ab = opts.ability;
 
 const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
+  // Hendir (maestría): el ataque extra no suma la característica al daño, salvo que sea negativa.
+  const hendir = !isOffhand && item ? leerFlag(actor, FLAG_HENDIR) : null;
+  const hendiendo = !!hendir && hendir.itemId === item.id && Date.now() - Number(hendir.t) < 120000;
+  if (hendir) { try { await borrarFlag(actor, FLAG_HENDIR); } catch {} }
+  const modDano = hendiendo ? Math.min(mod, 0) : mod;
   const temp = safeNum(opts.temp, 0);
 
   // Bonos/penalizadores de daño del actor (derivados de estados/ActiveEffects)
@@ -394,7 +399,7 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
     const castLevel = safeNum(opts.spellLevel, safeNum(item?.system?.level, 0));
     parts = manualDamageMode
       ? [{ formula: sanitizeFormulaLoose(opts.manualFormula || "0") || "0", type: String(opts.manualType || "bludgeoning"), label: "Manual" }]
-      : getDamagePartsDetailed(item, { abilityMod: mod, upcastLevel: castLevel, actor });
+      : getDamagePartsDetailed(item, { abilityMod: modDano, upcastLevel: castLevel, actor });
     healParts = getHealingPartsDetailed(item, { upcastLevel: castLevel, actor });
   }
 
@@ -548,7 +553,7 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
 
     if (cardKind === "damage" && i === 0 && !isOffhand && opts.dmgMode !== "manual") {
       const allowAbilityMod = !(item?.type === "spell" && opts.ability === "auto");
-      if (allowAbilityMod && mod) sumandos.push({ n: mod, de: nombreCar(ab) });
+      if (allowAbilityMod && modDano) sumandos.push({ n: modDano, de: nombreCar(ab) });
       if (temp) sumandos.push({ n: temp, de: tt("OLATTACK.Chat.Bonus") });
       if (opts.applyRage && safeNum(opts.rageBonus, 0)) sumandos.push({ n: safeNum(opts.rageBonus, 0), de: tt("OLATTACK.Impact.Rage") });
       if (actorDmgBonusSafe) bonusApplied = actorDmgBonusSafe;
@@ -740,7 +745,7 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
           <div class="ol-chat-line"><span><strong><i class="fa-solid fa-bullseye" inert></i> ${tt("OLATTACK.Impact.Title")}</strong> <small>A ${fmtM(b.A)} · ${tt("OLATTACK.Impact.AvgHit")} ${b.A + 10}</small></span></div>
           ${filas.length ? `<ul class="ol-impacto-lista">${filas.join("")}</ul>` : `<p class="ol-impacto-sin">${tt("OLATTACK.Impact.NoTargets")}</p>`}
           ${avisosTarjeta.length ? `<ul class="ol-impacto-avisos">${avisosTarjeta.map((x) => `<li><i class="fa-solid fa-triangle-exclamation" inert></i> ${escapeHtml(x)}</li>`).join("")}</ul>` : ""}
-          <p class="ol-impacto-nota">${tt("OLATTACK.Impact.SolidNote")}${nombreMaestria && maestria !== "graze" ? ` ${tt("OLATTACK.Impact.Mastery", { m: escapeHtml(game.i18n.localize(nombreMaestria)) })}` : ""}${opts.applyBrutal ? ` ${tt("OLATTACK.Sit.BrutalNote")}` : ""}</p>
+          <p class="ol-impacto-nota">${tt("OLATTACK.Impact.SolidNote")}${nombreMaestria && maestria !== "graze" ? ` ${tt("OLATTACK.Impact.Mastery", { m: escapeHtml(game.i18n.localize(nombreMaestria)) })}` : ""}${opts.applyBrutal ? ` ${tt("OLATTACK.Sit.BrutalNote")}` : ""}${hendiendo ? ` ${tt("OLATTACK.Mastery.CleaveNote")}` : ""}</p>
         </div>`;
     }
   }
@@ -822,6 +827,7 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
           targetsMeta,
           strictTargets: false,
           itemName: opts.itemName,
+          itemId: item?.id || null,
           actorUuid: actor?.uuid || null,
           systemMode: isImpacto ? "impacto" : isHomebrew ? "homebrew" : "normal",
           impacto,

@@ -1,5 +1,23 @@
 # Cambios
 
+## 0.9.1
+
+- **Todas las maestrías desde la tarjeta, enlazadas:**
+  - **Empujar** aleja al objetivo 3 m en línea recta desde el atacante (solo Grande o menor).
+  - **Ralentizar** le quita 3 m a todas sus velocidades hasta el inicio del siguiente turno del atacante, y se quita solo.
+  - **Hendir** abre el panel del arma para el segundo ataque contra otra criatura; ese ataque no suma la característica al daño.
+  - **Mella:** el ataque con la otra mano no gasta la acción adicional.
+- **Duración según el reglamento:** Debilitar dura hasta el inicio del siguiente turno del atacante, y Hostigar hasta el final.
+
+---
+
+- **Every mastery from the card, linked:**
+  - **Push** moves the target 10 ft straight away from the attacker (Large or smaller).
+  - **Slow** takes 10 ft off all its speeds until the start of the attacker's next turn, and wears off by itself.
+  - **Cleave** opens the weapon panel for the second attack against another creature; that attack doesn't add the ability modifier to damage.
+  - **Nick:** the off-hand attack doesn't spend the bonus action.
+- **Duration as in the rules:** Sap lasts until the start of the attacker's next turn, and Vex until the end.
+
 ## 0.9.0
 
 Cambios tras una partida de prueba.

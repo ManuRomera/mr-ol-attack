@@ -42,3 +42,4 @@ export const FLAG_PREPARADO = "ol-impacto-preparado";
 export const FLAG_ESTUDIADOS = "ol-impacto-estudiados";
 /** Maestrías activas que da este actor: { [clave del objetivo]: { tipo: "sap"|"vex", ronda } }. */
 export const FLAG_MAESTRIA = "ol-impacto-maestria";
+export const FLAG_HENDIR = "ol-impacto-hendir";

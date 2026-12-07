@@ -66,7 +66,7 @@ Orden al aplicar: **% → reacción → resistencia ½ → vulnerabilidad ×2 �
 
 ## Golpe sólido, Ataques estudiados y Puntería sin par
 
-- **Golpe sólido** (100 % o más): maestrías y efectos secundarios gratuitos. Los efectos con coste o salvación se aplican siempre. Rozar, con 100 % o más. La fila del objetivo trae **Maestría: …** si el atacante domina el arma (o «sin maestría»): Derribar tira la salvación de CON (CD 8 + característica + competencia) y tumba; Debilitar (desventaja en su siguiente ataque) y Hostigar (ventaja en tu siguiente ataque contra él) se gastan al usarse y caducan en tu siguiente turno; las demás se anotan.
+- **Golpe sólido** (100 % o más): maestrías y efectos secundarios gratuitos. Los efectos con coste o salvación se aplican siempre. Rozar, con 100 % o más. La fila del objetivo trae **Maestría: …** si el atacante domina el arma (o «sin maestría»): Derribar tira la salvación de CON (CD 8 + característica + competencia) y tumba; Debilitar (desventaja en su siguiente ataque, hasta el inicio de tu siguiente turno) y Hostigar (ventaja en tu siguiente ataque contra él, hasta el final de tu siguiente turno) se gastan al usarse; Empujar mueve el token 3 m; Ralentizar resta 3 m a sus velocidades hasta el inicio de tu siguiente turno; Hendir abre el segundo ataque sin característica al daño; Mella hace que el ataque con la otra mano no gaste la adicional.
 - **Ataques estudiados** (Guerrero): tras un golpe flojo, el siguiente ataque contra ese objetivo tiene ventaja sola (hasta el final de tu siguiente turno).
 - **Puntería sin par**: la casilla convierte un golpe flojo en 110 %.
 - **Golpe brutal**: renuncia a la ventaja, suma su dado (1d10; 2d10 a nivel 17), que también se multiplica; su efecto va con golpe sólido.
@@ -78,7 +78,7 @@ Los conjuros y rasgos con área tienen **Colocar área** en el panel. Al soltarl
 ## Lo que se queda a mano
 
 - **Flecha ácida** (la parte retardada solo con golpe sólido, sin multiplicar), **salto de Orbe cromático** (vuelve a tirar contra el segundo objetivo), **Vorpal** (×1,5) y **Afilada** (×0,7 y d20 aparte).
-- Empujar, Ralentizar, Hendir y Mella se anotan en la tarjeta; el movimiento o el segundo ataque se hacen a mano.
+- Empujar no mira muros ni otros tokens: si choca con algo, el máster lo recoloca.
 
 ---
 
@@ -148,7 +148,7 @@ Order on apply: **% → reaction → resistance ½ → vulnerability ×2 → rou
 
 ## Solid hit, Studied Attacks and Peerless Aim
 
-- **Solid hit** (100 % or more): masteries and free secondary effects. Effects with a cost or a save always apply. Graze, at 100 % or more. The target's row shows **Mastery: …** if the attacker has mastery of the weapon (or "no mastery"): Topple rolls the CON save (DC 8 + ability + proficiency) and knocks prone; Sap (disadvantage on its next attack) and Vex (advantage on your next attack against it) are spent when used and expire on your next turn; the rest are noted.
+- **Solid hit** (100 % or more): masteries and free secondary effects. Effects with a cost or a save always apply. Graze, at 100 % or more. The target's row shows **Mastery: …** if the attacker has mastery of the weapon (or "no mastery"): Topple rolls the CON save (DC 8 + ability + proficiency) and knocks prone; Sap (disadvantage on its next attack, until the start of your next turn) and Vex (advantage on your next attack against it, until the end of your next turn) are spent when used; Push moves the token 10 ft; Slow takes 10 ft off its speeds until the start of your next turn; Cleave opens the second attack with no ability modifier to damage; Nick makes the off-hand attack not spend the bonus action.
 - **Studied Attacks** (Fighter): after a weak hit, your next attack against that target gets advantage automatically (until the end of your next turn).
 - **Peerless Aim**: the checkbox turns a weak hit into 110 %.
 - **Brutal Strike**: forgoes advantage, adds its die (1d10; 2d10 at level 17), also multiplied; its effect applies on a solid hit.
@@ -160,4 +160,4 @@ Spells and features with an area get **Place area** in the panel. When you drop 
 ## Left to the table
 
 - **Acid Arrow** (delayed part only on a solid hit, unmultiplied), **Chromatic Orb leap** (roll again against the second target), **Vorpal** (×1.5) and **Sharpness** (×0.7 and a separate d20).
-- Push, Slow, Cleave and Nick are noted on the card; the movement or the second attack is done by hand.
+- Push doesn't check walls or other tokens: if it bumps into something, the GM moves it back.

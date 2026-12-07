@@ -619,12 +619,12 @@
   "OLATTACK.Mastery.slow": "Slow",
   "OLATTACK.Mastery.topple": "Topple",
   "OLATTACK.Mastery.vex": "Vex",
-  "OLATTACK.Mastery.Desc.cleave": "Cleave: you can attack another creature within 5 ft of this target and in your reach (once per turn, no ability modifier to damage unless negative).",
+  "OLATTACK.Mastery.Desc.cleave": "Cleave: second attack opened against another creature within 5 ft.",
   "OLATTACK.Mastery.Desc.graze": "Graze: a weak hit deals damage equal to your ability modifier.",
-  "OLATTACK.Mastery.Desc.nick": "Nick: the extra light-weapon attack happens as part of the Attack action, not as a bonus action.",
-  "OLATTACK.Mastery.Desc.push": "Push: if Large or smaller, you push it up to 10 ft straight away.",
+  "OLATTACK.Mastery.Desc.nick": "Nick: the off-hand attack doesn't spend the bonus action.",
+  "OLATTACK.Mastery.Desc.push": "Push: moved 10 ft straight away.",
   "OLATTACK.Mastery.Desc.sap": "Sap: its next attack roll before your next turn has disadvantage.",
-  "OLATTACK.Mastery.Desc.slow": "Slow: its speed drops by 10 ft until the start of your next turn.",
+  "OLATTACK.Mastery.Desc.slow": "Slow: −10 ft speed until the start of your next turn.",
   "OLATTACK.Mastery.Desc.topple": "Topple: Constitution save or it falls prone.",
   "OLATTACK.Mastery.Desc.vex": "Vex: your next attack against it before the end of your next turn has advantage.",
   "OLATTACK.Eco.AlreadyTitle": "Action already spent",
@@ -646,5 +646,8 @@
   "OLATTACK.Eco.MarkUsed": "Mark as spent",
   "OLATTACK.Eco.MarkFree": "Mark as available",
   "OLATTACK.Scene.TwinHint": "Show the other sheet: {name}",
-  "OLATTACK.React.AcShort": "AC"
+  "OLATTACK.React.AcShort": "AC",
+  "OLATTACK.Mastery.PushTooBig": "{n} is too big to Push (Large or smaller only).",
+  "OLATTACK.Mastery.CleavePick": "Cleave: target another creature within 5 ft of {n} and in your reach, then attack from the panel. Your ability modifier isn't added to the damage.",
+  "OLATTACK.Mastery.CleaveNote": "Cleave: no ability modifier to damage."
 }

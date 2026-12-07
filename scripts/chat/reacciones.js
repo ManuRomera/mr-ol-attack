@@ -8,7 +8,7 @@
  *
  * Quien pulsa hace las tiradas; la tarjeta y el libro de daño los cambia el GM activo (socket).
  */
-import { SOCKET_NS, FLAG_MAESTRIA } from "../shared/constants.js";
+import { MODULE_ID, SOCKET_NS, FLAG_MAESTRIA, FLAG_HENDIR } from "../shared/constants.js";
 import { datosTarjeta, guardarTarjeta, leerFlag, escribirFlag, borrarFlag } from "../lib/flags.js";
 import { safeNum, escapeHtml } from "../lib/utils.js";
 import { previaImpacto, fmtPct, factorConCa } from "../lib/impacto.js";
@@ -71,7 +71,8 @@ export function botonesObjetivo({ actor, item, tg, ev }) {
   const partes = [];
   const m = maestriaDe(actor, item);
   if (ev.solido && item?.type === "weapon") {
-    if (m && m !== "graze") partes.push(`<button type="button" class="ol-btn-sm ol-maestria" data-tipo="${escapeHtml(m)}"><i class="fa-solid fa-star" inert></i> ${t("OLATTACK.Mastery.Use", { m: t(`OLATTACK.Mastery.${m}`) })}</button>`);
+    if (m === "nick") partes.push(`<small class="ol-sin-maestria">${t("OLATTACK.Mastery.Desc.nick")}</small>`);
+    else if (m && m !== "graze") partes.push(`<button type="button" class="ol-btn-sm ol-maestria" data-tipo="${escapeHtml(m)}"><i class="fa-solid fa-star" inert></i> ${t("OLATTACK.Mastery.Use", { m: t(`OLATTACK.Mastery.${m}`) })}</button>`);
     else if (!m) partes.push(`<small class="ol-sin-maestria">${t("OLATTACK.Mastery.None")}</small>`);
   }
   if (reaccionesDe(tg.actor).length) partes.push(`<button type="button" class="ol-btn-sm ol-reaccion"><i class="fa-solid fa-shield-halved" inert></i> ${t("OLATTACK.React.Button")}</button>`);
@@ -181,6 +182,25 @@ async function pulsarMaestria(btn, message) {
     texto = t(falla ? "OLATTACK.Mastery.ToppleFail" : "OLATTACK.Mastery.ToppleOk", { n: tokDoc.name, r: roll.total, cd });
     if (falla) await operar({ type: "estado", tokenUuid: tokDoc.uuid, statusId: "prone" });
   }
+  if (tipo === "push" && tokDoc) {
+    const desde = canvas.scene?.tokens.get(message.speaker?.token);
+    const grande = ["grg", "huge"].includes(tokDoc.actor?.system?.traits?.size);
+    if (grande) texto = t("OLATTACK.Mastery.PushTooBig", { n: tokDoc.name });
+    else if (desde) await operar({ type: "empujar", tokenUuid: tokDoc.uuid, desdeUuid: desde.uuid });
+  }
+  if (tipo === "slow" && tokDoc?.actor) await operar({ type: "ralentizar", tokenUuid: tokDoc.uuid, origenId: atacante.id });
+  if (tipo === "cleave") {
+    // Hendir: el siguiente ataque con esta arma (en el panel) no suma la característica al daño si es positiva.
+    const item = atacante.items.get(data.itemId) ?? atacante.items.getName(data.itemName);
+    await escribirFlag(atacante, FLAG_HENDIR, { itemId: item?.id ?? null, t: Date.now() });
+    for (const tk of Array.from(game.user.targets)) tk.setTarget(false, { user: game.user, releaseOthers: false });
+    const tok = canvas.tokens?.get(message.speaker?.token) ?? null;
+    if (item) {
+      const { PanelRapido } = await import("../ui/panel-rapido.js");
+      await PanelRapido.abrir({ actor: atacante, item, isMagic: false, token: tok });
+    }
+    ui.notifications.info(t("OLATTACK.Mastery.CleavePick", { n: tokDoc?.name ?? "" }));
+  }
   if (["sap", "vex"].includes(tipo)) {
     const combate = game.combats?.find((c) => c.started && c.combatants.some((x) => x.actor?.id === atacante.id));
     const m = { ...(leerFlag(atacante, FLAG_MAESTRIA) || {}) };
@@ -217,6 +237,8 @@ export async function procesarOperacion(op) {
     return;
   }
   if (op.type === "borrarMaestria") return borrarMaestria(fromUuidSync(op.actorUuid), op.clave);
+  if (op.type === "empujar") return empujar(fromUuidSync(op.tokenUuid), fromUuidSync(op.desdeUuid));
+  if (op.type === "ralentizar") return ralentizar(fromUuidSync(op.tokenUuid)?.actor, op.origenId);
 
   const message = game.messages.get(op.messageId);
   if (!message) return;
@@ -257,6 +279,44 @@ export async function procesarOperacion(op) {
 
   await message.update({ content: doc.getElementById("ol-raiz").innerHTML });
   await guardarTarjeta(message, data);
+}
+
+/** Pies de la escena o metros: 10 pies = 3 m. */
+const enUnidades = (pies, unidades) => (/^(m|mt|metros?|meters?)$/i.test(String(unidades || "").trim()) ? Math.round(pies * 0.3) : pies);
+
+/** Empujar: hasta 3 m (10 pies) en línea recta, alejándolo del atacante, ajustado a la cuadrícula. */
+// ponytail: no mira muros ni otros tokens; si choca con algo, el máster lo recoloca.
+async function empujar(tokDoc, desde) {
+  if (!tokDoc || !desde || !canvas?.grid) return;
+  const c = (d) => ({ x: d.x + (d.width * canvas.grid.size) / 2, y: d.y + (d.height * canvas.grid.size) / 2 });
+  const a = c(desde), b = c(tokDoc);
+  const dx = b.x - a.x, dy = b.y - a.y, largo = Math.hypot(dx, dy) || 1;
+  const px = (enUnidades(10, canvas.scene.grid.units) / canvas.scene.grid.distance) * canvas.grid.size;
+  // En cuadrícula, la dirección se redondea a las 8 direcciones para caer en casillas enteras.
+  const paso = (v) => Math.round(v / largo);
+  const x = tokDoc.x + paso(dx) * px, y = tokDoc.y + paso(dy) * px;
+  await tokDoc.update({ x, y });
+}
+
+/** Ralentizar: −3 m (10 pies) a todas sus velocidades hasta el inicio del siguiente turno del atacante. No se acumula. */
+async function ralentizar(actor, origenId) {
+  if (!actor || actor.effects.some((e) => e.getFlag(MODULE_ID, "maestria") === "slow")) return;
+  const mov = actor.system?.attributes?.movement ?? {};
+  const resta = enUnidades(10, mov.units);
+  const changes = ["walk", "fly", "swim", "climb", "burrow"].filter((k) => Number(mov[k]) > 0)
+    .map((k) => ({ key: `system.attributes.movement.${k}`, mode: CONST.ACTIVE_EFFECT_MODES.ADD, value: String(-resta) }));
+  await actor.createEmbeddedDocuments("ActiveEffect", [{
+    name: t("OLATTACK.Mastery.slow"), img: "icons/svg/downgrade.svg", changes,
+    flags: { [MODULE_ID]: { maestria: "slow", origen: origenId } }
+  }]);
+}
+
+/** Quita Ralentizar puesto por este actor (inicio de su turno o fin del combate). */
+export async function quitarRalentizar(combat, origenId = null) {
+  for (const c of combat?.combatants ?? []) {
+    const ids = (c.actor?.effects ?? []).filter((e) => e.getFlag(MODULE_ID, "maestria") === "slow" && (!origenId || e.getFlag(MODULE_ID, "origen") === origenId)).map((e) => e.id);
+    if (ids.length) await c.actor.deleteEmbeddedDocuments("ActiveEffect", ids);
+  }
 }
 
 /** Engancha los botones de una tarjeta pintada. */
