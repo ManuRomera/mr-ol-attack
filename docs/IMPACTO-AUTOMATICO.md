@@ -60,23 +60,25 @@ Si un rasgo no cumple su requisito, el panel y la tarjeta avisan: Temerario sin 
 
 El **número grande** de la tarjeta es el **daño final** contra el objetivo (con varios, uno por objetivo). Debajo, cada tipo de daño con su cuenta, la **tirada completa** y, por objetivo, `daño × %`, golpe medio contra CA, sólido/flojo, las fuentes de ventaja y lo leído del mapa. El daño de otras actividades del objeto (p. ej. una salvación) **no se multiplica** y lo indica.
 
-Orden al aplicar: **% → reacción → resistencia ½ → vulnerabilidad ×2 → redondeo hacia abajo una vez**. Cuentan también la reducción fija de la ficha (dnd5e *Modificación de daño*) y el **umbral de daño** (por debajo, 0). En la vista previa cada objetivo tiene **Reacción**: *Mitad* (Esquiva asombrosa) o *Restar* (Desviar ataques, Desviar proyectiles…). Si la CA del objetivo cambió (Escudo), el % se recalcula. El daño pendiente del monitor guarda el % de cada objetivo.
+Orden al aplicar: **% → reacción → resistencia ½ → vulnerabilidad ×2 → redondeo hacia abajo una vez**. Cuentan también la reducción fija de la ficha (dnd5e *Modificación de daño*) y el **umbral de daño** (por debajo, 0). En la vista previa cada objetivo tiene **Reacción**: *Mitad* (Esquiva asombrosa) o *Restar* (Desviar ataques, Desviar proyectiles…). Si la CA del objetivo cambió (Escudo), el % se recalcula. El daño pendiente del monitor guarda el % de cada objetivo y enseña el daño final.
+
+**Botón Reacción en la tarjeta** (0.9.0): cada objetivo con reacciones en su ficha lo tiene. Escudo (+5 CA, recalcula el %), Parada (+competencia), Esquiva asombrosa (mitad), Desviar ataques (−1d10 + DES + nivel de monje) y Aguante de piedra (−1d12 + CON) vienen puestas; cualquier otra reacción se elige con su efecto y valor a mano. Gasta la reacción y el espacio o el uso, cambia el número de la tarjeta y el daño pendiente, y la vista previa la trae marcada. Lo aplicado desde la tarjeta sale de los pendientes; al acabar cada ronda, si queda algo, el monitor avisa.
 
 ## Golpe sólido, Ataques estudiados y Puntería sin par
 
-- **Golpe sólido** (100 % o más): maestrías y efectos secundarios gratuitos. Los efectos con coste o salvación se aplican siempre. Rozar, con 100 % o más.
+- **Golpe sólido** (100 % o más): maestrías y efectos secundarios gratuitos. Los efectos con coste o salvación se aplican siempre. Rozar, con 100 % o más. La fila del objetivo trae **Maestría: …** si el atacante domina el arma (o «sin maestría»): Derribar tira la salvación de CON (CD 8 + característica + competencia) y tumba; Debilitar (desventaja en su siguiente ataque) y Hostigar (ventaja en tu siguiente ataque contra él) se gastan al usarse y caducan en tu siguiente turno; las demás se anotan.
 - **Ataques estudiados** (Guerrero): tras un golpe flojo, el siguiente ataque contra ese objetivo tiene ventaja sola (hasta el final de tu siguiente turno).
 - **Puntería sin par**: la casilla convierte un golpe flojo en 110 %.
 - **Golpe brutal**: renuncia a la ventaja, suma su dado (1d10; 2d10 a nivel 17), que también se multiplica; su efecto va con golpe sólido.
 
 ## Áreas
 
-Los conjuros y rasgos con área tienen **Colocar área** en el panel. Al soltarla, quien queda dentro (por el centro del token) pasa a ser objetivo; la tarjeta pide las salvaciones y aplica el daño, que no se multiplica por el %.
+Los conjuros y rasgos con área tienen **Colocar área** en el panel. Al soltarla, todo token que **toca** pasa a ser objetivo; la tarjeta pide las salvaciones y aplica el daño, que no se multiplica por el %.
 
 ## Lo que se queda a mano
 
 - **Flecha ácida** (la parte retardada solo con golpe sólido, sin multiplicar), **salto de Orbe cromático** (vuelve a tirar contra el segundo objetivo), **Vorpal** (×1,5) y **Afilada** (×0,7 y d20 aparte).
-- Reacciones que no cambian la CA en la ficha: resta con el **Dado al ataque** (`-5`).
+- Empujar, Ralentizar, Hendir y Mella se anotan en la tarjeta; el movimiento o el segundo ataque se hacen a mano.
 
 ---
 
@@ -140,20 +142,22 @@ If a feature misses its requirement, the panel and card warn you: Reckless witho
 
 The card's **big number** is the **final damage** against the target (with several, one per target). Below, each damage type with its sum, the **full roll** and, per target, `damage × %`, average hit vs AC, solid/weak, the advantage sources and the map reading. Damage from the item's other activities (e.g. a save) **is not multiplied** and says so.
 
-Order on apply: **% → reaction → resistance ½ → vulnerability ×2 → round down once**. The sheet's flat reduction (dnd5e *Damage Modification*) and the **damage threshold** (below it, 0) also count. In the preview each target has **Reaction**: *Half* (Uncanny Dodge) or *Reduce* (Deflect Attacks, Deflect Missiles…). If the target's AC changed (Shield), the % is recalculated. The monitor's pending damage keeps each target's %.
+Order on apply: **% → reaction → resistance ½ → vulnerability ×2 → round down once**. The sheet's flat reduction (dnd5e *Damage Modification*) and the **damage threshold** (below it, 0) also count. In the preview each target has **Reaction**: *Half* (Uncanny Dodge) or *Reduce* (Deflect Attacks, Deflect Missiles…). If the target's AC changed (Shield), the % is recalculated. The monitor's pending damage keeps each target's % and shows the final damage.
+
+**Reaction button on the card** (0.9.0): every target with reactions on its sheet gets one. Shield (+5 AC, recalculates the %), Parry (+proficiency), Uncanny Dodge (half), Deflect Attacks (−1d10 + DEX + monk level) and Stone's Endurance (−1d12 + CON) come preset; any other reaction is picked with its effect and value by hand. It spends the reaction and the slot or use, changes the card's number and the pending damage, and the preview comes with it set. Damage applied from the card leaves the pending list; at the end of each round, if something is left, the monitor prompts.
 
 ## Solid hit, Studied Attacks and Peerless Aim
 
-- **Solid hit** (100 % or more): masteries and free secondary effects. Effects with a cost or a save always apply. Graze, at 100 % or more.
+- **Solid hit** (100 % or more): masteries and free secondary effects. Effects with a cost or a save always apply. Graze, at 100 % or more. The target's row shows **Mastery: …** if the attacker has mastery of the weapon (or "no mastery"): Topple rolls the CON save (DC 8 + ability + proficiency) and knocks prone; Sap (disadvantage on its next attack) and Vex (advantage on your next attack against it) are spent when used and expire on your next turn; the rest are noted.
 - **Studied Attacks** (Fighter): after a weak hit, your next attack against that target gets advantage automatically (until the end of your next turn).
 - **Peerless Aim**: the checkbox turns a weak hit into 110 %.
 - **Brutal Strike**: forgoes advantage, adds its die (1d10; 2d10 at level 17), also multiplied; its effect applies on a solid hit.
 
 ## Areas
 
-Spells and features with an area get **Place area** in the panel. When you drop it, whoever is inside (by token centre) becomes a target; the card calls for saves and applies damage, which is not multiplied by the %.
+Spells and features with an area get **Place area** in the panel. When you drop it, every token it **touches** becomes a target; the card calls for saves and applies damage, which is not multiplied by the %.
 
 ## Left to the table
 
 - **Acid Arrow** (delayed part only on a solid hit, unmultiplied), **Chromatic Orb leap** (roll again against the second target), **Vorpal** (×1.5) and **Sharpness** (×0.7 and a separate d20).
-- Reactions that don't change AC on the sheet: subtract with the **Attack die** field (`-5`).
+- Push, Slow, Cleave and Nick are noted on the card; the movement or the second attack is done by hand.

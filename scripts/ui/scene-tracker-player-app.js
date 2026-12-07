@@ -6,9 +6,9 @@ import { safeNum } from "../lib/utils.js";
 import { openOlContextMenu, closeOlContextMenu } from "../lib/context-menu.js";
 import { leer as leerMemoria, recordar } from "../lib/memoria.js";
 import {
-  defaultVisualSettings, defaultPlayerViewConfig, buildRow, redactRow, buildCombatMeta, isOwnedByCurrentUser
+  defaultVisualSettings, defaultPlayerViewConfig, buildRow, redactRow, buildCombatMeta, isOwnedByCurrentUser, unirVinculados
 } from "../lib/scene-rows.js";
-import { tokenChangeMatters, actorChangeMatters } from "./scene-tracker-app.js";
+import { tokenChangeMatters, actorChangeMatters, OLSceneTrackerApp } from "./scene-tracker-app.js";
 
 const t = (key, data) => game.i18n.format(key, data ?? {});
 const orientation = (v) => (["horizontal", "vertical"].includes(String(v)) ? String(v) : "horizontal");
@@ -50,8 +50,9 @@ export class OLSceneTrackerPlayerApp extends OLApp {
     return foundry.utils.mergeObject(defaultVisualSettings(), foundry.utils.deepClone(this.publicState?.visualSettings || {}));
   }
 
+  /** El mismo encuentro que ve el GM (el empezado primero): antes cogía el primero y sin él no había acciones. */
   _getSceneCombat() {
-    return game.combats?.find?.((c) => String(c.scene?.id || c.scene) === String(canvas?.scene?.id || "")) || null;
+    return OLSceneTrackerApp.prototype._getSceneCombat.call(this);
   }
 
   _getRows() {
@@ -105,7 +106,7 @@ export class OLSceneTrackerPlayerApp extends OLApp {
       row.canRollInitiative = row.isOwnedByUser && !row.hasInitiative;
       out.push(row);
     }
-    return out;
+    return unirVinculados(out);
   }
 
   async getData() {

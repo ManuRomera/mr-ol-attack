@@ -24,7 +24,7 @@ import { distanciaEntre } from "../shared/compat.js";
 import { olChoose } from "../ui/dialogs.js";
 import { runAction, postChoiceModeCard, isChoiceModeItem } from "./execute.js";
 import { resolveActionProfile, shouldConsumeItemUseForProfile, shouldConsumeSpellSlotForProfile } from "../lib/action-profiles.js";
-import { registrarUso } from "../lib/acciones.js";
+import { registrarUso, gastarAccion, puedeUsar, combatienteDe } from "../lib/acciones.js";
 
 /* ------------------------------------------------------------------ */
 /*  Ayudantes compartidos (antes privados de la ventana)               */
@@ -95,6 +95,8 @@ export const estaEnFuria = (actor) => leerFlag(actor, FLAG_RAGE_ACTIVE) === true
 export async function activarFuria(actor, { gastar = true } = {}) {
   if (!actor) return false;
   if (estaEnFuria(actor)) return true;
+  // Entrar en Furia es una acción adicional (si ya la gastó, se pregunta).
+  if (gastar && !(await gastarAccion(actor, "bonus"))) return false;
   const rasgo = buscarRasgo(actor, "rage");
   if (gastar && rasgo) {
     const u = getItemUses(rasgo);
@@ -184,6 +186,9 @@ export async function resolverTirada({ actor, token = null, item = null, estado 
     await terminarFuria(actor);
     return { ok: true };
   }
+
+  // Acción ya gastada este turno (adicional, reacción, conjuro…): se pregunta antes de seguir.
+  if (!(await puedeUsar(actor, item, { token, isOffhand }))) return { ok: false };
 
   if (!isOffhand && item && selectedItemUse.exhausted) {
     avisarSinUsos(item, selectedItemUse.uses);
@@ -355,7 +360,13 @@ export async function resolverTirada({ actor, token = null, item = null, estado 
 
   if (esAtaque && Object.keys(preparados).length) await borrarFlag(actor, FLAG_PREPARADO);
   // Impacto: tras un Ataque temerario, los ataques contra él tienen ventaja hasta su siguiente turno.
-  if (impacto && esAtaque && aplicar.useReckless) await escribirFlag(actor, FLAG_TEMERARIO, true);
+  // Se guarda el combate en que se hizo: fuera de él (o terminado) ya no vale.
+  if (impacto && esAtaque && aplicar.useReckless) {
+    const combate = combatienteDe(actor, token)?.combat ?? null;
+    await escribirFlag(actor, FLAG_TEMERARIO, { combatId: combate?.id ?? null, ronda: combate?.round ?? 0, t: Date.now() });
+  }
+  // Temerario, Frenesí y Furtivo se eligen en cada turno: no se quedan marcados para la siguiente vez.
+  if (esAtaque) for (const campo of ["useReckless", "useFrenzy", "useSneak"]) if (aplicar[campo]) desmarcar(campo);
 
   // Usar el rasgo de Furia la activa; su uso ya se ha gastado arriba, según su perfil.
   if (esRasgoFuria) await activarFuria(actor, { gastar: false });

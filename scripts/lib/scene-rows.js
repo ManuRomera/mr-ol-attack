@@ -3,7 +3,8 @@
  * estos ayudantes, con diferencias sutiles; ahora hay una sola definición y las diferencias
  * (qué ve cada rol) se resuelven con parámetros.
  */
-import { FLAG_CONCENTRATION, FLAG_VISIBLE } from "../shared/constants.js";
+import { FLAG_CONCENTRATION, FLAG_VISIBLE, FLAG_RAGE_ACTIVE, FLAG_PREPARADO, FLAG_ESTUDIADOS, FLAG_MAESTRIA } from "../shared/constants.js";
+import { esTemerario, claveObjetivo } from "./impacto.js";
 import { gp, safeNum } from "./utils.js";
 import { leerFlag } from "./flags.js";
 import { getItemUses } from "./uses.js";
@@ -12,6 +13,7 @@ import { getActorHpData, getActorDeathSaveData, getActorTraits } from "../shared
 import { getAttackItems, isCombatItem } from "./actor.js";
 import { isItemHiddenByProfile } from "./action-profiles.js";
 import { leerAcciones, movimientoMaximo } from "./acciones.js";
+import { fichaVinculada } from "./vinculo.js";
 
 const t = (key, data) => game.i18n.format(key, data ?? {});
 
@@ -146,6 +148,32 @@ export function collectStatuses(actor) {
     if (!label || seen.has(key)) continue;
     seen.add(key);
     out.push({ id: effect.id || key, label, icon });
+  }
+  return out;
+}
+
+/**
+ * Estados que lleva OL Attack (no son efectos de Foundry): Furia, Temerario, rasgos preparados,
+ * Ataques estudiados y maestrías (Debilitar, Hostigar) que otros le han puesto a este token.
+ */
+export function collectEstadosOL(actor, token = null) {
+  const out = [];
+  const add = (id, icon, label) => out.push({ id: `ol-${id}`, icon, label, ol: true });
+  if (leerFlag(actor, FLAG_RAGE_ACTIVE) === true) add("rage", "icons/svg/fire.svg", t("OLATTACK.State.Rage"));
+  if (esTemerario(actor)) add("reckless", "icons/svg/sword.svg", t("OLATTACK.State.Reckless"));
+  const prep = leerFlag(actor, FLAG_PREPARADO) || {};
+  const nombres = { useSneak: "OLATTACK.Impact.SneakShort", useReckless: "OLATTACK.Impact.RecklessShort", useFrenzy: "OLATTACK.Impact.FrenzyShort" };
+  const listos = Object.entries(prep).filter(([k, v]) => v && nombres[k]).map(([k]) => t(nombres[k]));
+  if (listos.length) add("prep", "icons/svg/clockwork.svg", t("OLATTACK.State.Prepared", { lista: listos.join(", ") }));
+  if (Object.keys(leerFlag(actor, FLAG_ESTUDIADOS) || {}).length) add("studied", "icons/svg/eye.svg", t("OLATTACK.Sit.Studied"));
+  // Lo que otros le han hecho con una maestría (vive en la ficha del atacante).
+  const clave = token?.document?.uuid ? claveObjetivo(token.document.uuid) : null;
+  if (clave) {
+    for (const otro of canvas?.tokens?.placeables ?? []) {
+      const m = otro.actor ? leerFlag(otro.actor, FLAG_MAESTRIA)?.[clave] : null;
+      if (m?.tipo === "sap") add(`sap-${otro.id}`, "icons/svg/downgrade.svg", t("OLATTACK.State.Sap", { n: otro.name }));
+      if (m?.tipo === "vex") add(`vex-${otro.id}`, "icons/svg/target.svg", t("OLATTACK.State.Vex", { n: otro.name }));
+    }
   }
   return out;
 }
@@ -321,7 +349,7 @@ export function buildRow(token, extra = {}, { visuals = defaultVisualSettings(),
     // En combate (herramientas activas) solo los rasgos que cuentan: nada de raciones ni antorchas.
     resources: herramientas ? collectResources(actor, Math.min(resourceLimit, 4), { sinConsumibles: true }) : collectResources(actor, resourceLimit),
     spellSlots: withSlots ? collectSpellSlots(actor) : [],
-    statuses: collectStatuses(actor),
+    statuses: [...collectEstadosOL(actor, token), ...collectStatuses(actor)],
     quickTraits: collectQuickTraits(actor),
     weaknesses: collectWeaknessSummary(actor),
     initiative: hasInitiative ? Number(extra.initiative) : null,
@@ -373,4 +401,38 @@ export function buildCombatMeta(rows = [], extra = {}) {
     pendingNpcs: rows.filter((r) => !r.isPC && !r.hasInitiative).length,
     ...extra
   };
+}
+
+// ---------- Fichas vinculadas ----------
+/** Ficha que se ve de cada pareja vinculada (clave: ids de los dos actores ordenados). */
+const gemeloVisto = new Map();
+const clavePar = (a, b) => [a, b].sort().join("|");
+
+/** Ver la otra ficha de la pareja en los monitores. */
+export function verGemelo(actorIdA, actorIdB) {
+  gemeloVisto.set(clavePar(actorIdA, actorIdB), actorIdB);
+}
+
+/**
+ * Fichas vinculadas (dos personalidades de la misma persona): una sola tarjeta, en el sitio de la
+ * primera, con un botón para ver la otra ficha. Comparten turno, así que vale el turno de cualquiera.
+ */
+export function unirVinculados(rows) {
+  const porActor = new Map(rows.map((r) => [String(r.actorId), r]));
+  const fuera = new Set();
+  const out = [];
+  for (const r of rows) {
+    if (fuera.has(r)) continue;
+    const otra = fichaVinculada(game.actors.get(r.actorId));
+    const par = otra ? porActor.get(String(otra.id)) : null;
+    if (!par || par === r) { out.push(r); continue; }
+    fuera.add(par);
+    const visto = gemeloVisto.get(clavePar(r.actorId, par.actorId)) === String(par.actorId) ? par : r;
+    const oculto = visto === r ? par : r;
+    visto.isActiveTurn = r.isActiveTurn || par.isActiveTurn;
+    visto.turnIndex = [r.turnIndex, par.turnIndex].filter(Boolean).sort((a, b) => a - b)[0] ?? visto.turnIndex;
+    visto.gemelo = { actorId: String(oculto.actorId), tokenId: String(oculto.tokenId), name: oculto.tokenName };
+    out.push(visto);
+  }
+  return out;
 }

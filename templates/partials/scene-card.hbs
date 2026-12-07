@@ -4,7 +4,7 @@
   <div class="ol-scene-top">
     {{#if showAvatar}}<img class="ol-scene-avatar" src="{{img}}" {{#unless bgMediaIsVideo}}{{#if bgMedia}}data-alt="{{bgMedia}}"{{/if}}{{/unless}} {{#if retratoId}}data-retrato="{{retratoId}}"{{/if}} alt="">{{/if}}
     <div class="ol-scene-ident">
-      <div class="ol-scene-name">{{tokenName}}</div>
+      <div class="ol-scene-name">{{tokenName}}{{#if gemelo}} <button type="button" class="ol-icon-btn ol-gemelo" data-action="ver-gemelo" data-actor-id="{{actorId}}" data-gemelo="{{gemelo.actorId}}" data-tooltip="{{localize 'OLATTACK.Scene.TwinHint' name=gemelo.name}}" aria-label="{{localize 'OLATTACK.Scene.TwinHint' name=gemelo.name}}"><i class="fa-solid fa-right-left" inert></i></button>{{/if}}</div>
       <div class="ol-scene-sub">
         <span>{{#if isPC}}{{localize "OLATTACK.Scene.PC"}}{{else}}{{localize "OLATTACK.Scene.NPC"}}{{/if}}{{#if hidden}} · {{localize "OLATTACK.Scene.Hidden"}}{{/if}}{{#if isGmHandled}} · {{localize "OLATTACK.Scene.Handling"}}{{/if}}</span>
         {{#if showQuickTraits}}{{#each quickTraits}}<span class="ol-quicktag tone-{{tone}}" data-tooltip="{{hint}}">{{shortLabel}}</span>{{/each}}{{/if}}

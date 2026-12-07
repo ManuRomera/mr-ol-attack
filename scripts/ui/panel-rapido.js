@@ -22,7 +22,9 @@ import { esTiradaDeAtaque, esCuerpoACuerpo, bonoAtaque, baseDeAtaque, evaluarObj
 import { getActorAbilityMod } from "../shared/system-data.js";
 import { olActivoEn } from "./sheet-buttons.js";
 import { actividadConArea, colocarArea } from "../lib/areas.js";
-import { alternarAccion, reponerMovimiento, combatientePorId } from "../lib/acciones.js";
+import { alternarAccion, reponerMovimiento, combatientePorId, leerAcciones, tipoDeActivacion } from "../lib/acciones.js";
+import { openOlContextMenu } from "../lib/context-menu.js";
+import { verGemelo } from "../lib/scene-rows.js";
 
 const t = (key, data) => game.i18n.format(key, data ?? {});
 
@@ -106,6 +108,38 @@ async function ataqueDesdeToken(tokenId, itemId, objetivo = null) {
   await PanelRapido.abrir({ actor, item, isMagic: clase.isMagic, token });
 }
 
+/**
+ * Pulsar Acción, Adicional o Reacción en el monitor: menú con lo que el personaje puede usar de ese
+ * tipo (abre el panel de OL Attack o, si OL no lo hace, el uso de dnd5e) y marcar/desmarcar a mano.
+ */
+function menuDeAccion(combatant, tipo, ev) {
+  const actor = combatant.actor;
+  const token = combatant.token?.object ?? canvas.tokens?.get(combatant.tokenId) ?? null;
+  const visibles = leerFlag(actor, FLAG_VISIBLE) || {};
+  const usables = (actor?.items ?? []).filter((i) => tipoDeActivacion(i) === tipo && visibles[i.id] !== false && !isItemHiddenByProfile(i, actor)
+    && (i.type !== "spell" || i.system?.level === 0 || i.system?.prepared !== false))
+    .sort((a, b) => Number(b.type === "weapon") - Number(a.type === "weapon") || a.name.localeCompare(b.name, game.i18n.lang))
+    .slice(0, 14);
+  const usado = leerAcciones(combatant)[tipo];
+  openOlContextMenu({
+    x: ev.clientX, y: ev.clientY, title: `${actor?.name ?? ""} · ${game.i18n.localize(`OLATTACK.Eco.${tipo}`)}`,
+    items: [
+      ...usables.map((i) => ({ label: i.name, icon: i.type === "spell" ? "fa-solid fa-wand-sparkles" : i.type === "weapon" ? "fa-solid fa-khanda" : "fa-solid fa-star", action: () => usarDesdeMonitor(actor, i, token) })),
+      ...(usables.length ? [{ type: "separator" }] : []),
+      { label: game.i18n.localize(usado ? "OLATTACK.Eco.MarkFree" : "OLATTACK.Eco.MarkUsed"), icon: usado ? "fa-solid fa-rotate-left" : "fa-solid fa-check", action: () => alternarAccion(combatant, tipo) }
+    ]
+  });
+}
+
+/** Usar un objeto desde el monitor: panel de OL Attack si lo sabe hacer, si no el uso de dnd5e. */
+async function usarDesdeMonitor(actor, item, token) {
+  if (!actor?.isOwner || !item) return;
+  if (rasgoPreparable(actor, item)) return prepararRasgo(actor, item);
+  const clase = clasificarObjeto(actor, item);
+  if (clase) return PanelRapido.abrir({ actor, item, isMagic: clase.isMagic, token });
+  return item.use?.();
+}
+
 function leerArrastre(ev) {
   try {
     const data = JSON.parse(ev.dataTransfer?.getData("text/plain") || "{}");
@@ -131,14 +165,18 @@ export function engancharTarjetas(root) {
     if (img.complete && !img.naturalWidth) fallo();
   }
   root.addEventListener("click", async (ev) => {
-    const btn = ev.target.closest('[data-action="eco-toggle"], [data-action="eco-move"], [data-action="quick-attack"]');
+    const btn = ev.target.closest('[data-action="eco-toggle"], [data-action="eco-move"], [data-action="quick-attack"], [data-action="ver-gemelo"]');
     if (!btn || btn.disabled) return;
     ev.preventDefault();
     ev.stopPropagation();
+    if (btn.dataset.action === "ver-gemelo") {
+      verGemelo(btn.dataset.actorId, btn.dataset.gemelo);
+      return foundry.applications.instances.get(root.closest(".application")?.id)?.render();
+    }
     if (btn.dataset.action === "quick-attack") return ataqueDesdeToken(btn.dataset.tokenId, btn.dataset.itemId);
     const combatant = combatientePorId(btn.dataset.combatantId);
     if (!combatant) return;
-    if (btn.dataset.action === "eco-toggle") await alternarAccion(combatant, btn.dataset.tipo);
+    if (btn.dataset.action === "eco-toggle") return menuDeAccion(combatant, btn.dataset.tipo, ev);
     else await reponerMovimiento(combatant);
   });
   root.addEventListener("dragstart", (ev) => {
@@ -189,13 +227,31 @@ export function registrarRutaFicha() {
     PanelRapido.abrir({ actor, item, isMagic: clase.isMagic, token: tokenDe(actor), activityId: activity?.type === "attack" ? activity.id : null });
     return false;
   });
+
+  // Tiradas sueltas de dnd5e (botón de ataque o daño de la ficha de PNJ, de su tarjeta de chat o de
+  // un enlace [[/attack]] de la descripción) no pasan por preUseActivity: salía la tirada de dnd5e
+  // además de la nuestra. Se cortan igual y se abre el panel. Mayús = tirada de dnd5e.
+  const cortarTirada = (config) => {
+    const activity = config?.subject;
+    if (!activity?.item || !game.settings.get(MODULE_ID, SETTING_SHEET_ROUTE)) return;
+    if (ACTIVIDADES_DE_DND5E.has(activity.type)) return;
+    const item = activity.item;
+    const actor = item.actor;
+    if (!actor?.isOwner || !olActivoEn(actor) || mayusPulsada(config.event)) return;
+    const clase = clasificarObjeto(actor, item);
+    if (!clase) return;
+    PanelRapido.abrir({ actor, item, isMagic: clase.isMagic, token: tokenDe(actor), activityId: activity.type === "attack" ? activity.id : null });
+    return false;
+  };
+  Hooks.on("dnd5e.preRollAttackV2", cortarTirada);
+  Hooks.on("dnd5e.preRollDamageV2", cortarTirada);
 }
 
 export class PanelRapido extends OLApp {
   static MEMORIA = "panel-rapido";
 
   static DEFAULT_OPTIONS = {
-    classes: ["ol-attack", "ol-window", "ol-quick"],
+    classes: ["ol-attack", "ol-window", "ol-quick", "ol-llamada"],
     position: { width: 420, height: "auto" },
     window: { icon: "fa-solid fa-burst", resizable: false, minimizable: false }
   };

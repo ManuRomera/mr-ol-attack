@@ -1,7 +1,7 @@
 import { MODULE_ID, SETTING_DAMAGE_LEDGER_STATE, SOCKET_NS } from "../shared/constants.js";
 import { safeNum, translateDamageType } from "./utils.js";
-import { applyDamageToActor } from "./damage.js";
-import { aplicarImpacto, claveObjetivo, factorPara } from "./impacto.js";
+import { applyDamageToActor, applyHealingToActor } from "./damage.js";
+import { aplicarImpacto, previaImpacto, claveObjetivo, factorPara } from "./impacto.js";
 import { getActorHpData } from "../shared/system-data.js";
 
 const FALLBACK_IMG = "icons/svg/mystery-man.svg";
@@ -159,6 +159,31 @@ export function registerDamageLedger() {
   if (registered) return;
   registered = true;
   if (game.user?.isGM) getState();
+  // Al cerrar una ronda completa, el GM ve lo que queda por aplicar y decide.
+  Hooks.on("combatRound", (_combat, _cambio, opciones) => {
+    if (!game.user?.isActiveGM || Number(opciones?.direction ?? 1) < 0) return;
+    avisoFinDeRonda();
+  });
+}
+
+/** Ventana de fin de ronda: daño y curación pendientes, con Aplicar todo / Descartar / Más tarde. */
+export async function avisoFinDeRonda() {
+  const lineas = lineasPendientes();
+  if (!lineas.length) return;
+  const { olDialog } = await import("../ui/dialogs.js");
+  const esc = foundry.utils.escapeHTML;
+  const filas = lineas.map((l) => `<li class="${l.kind === "heal" ? "is-heal" : ""}"><b>${l.kind === "heal" ? "+" : ""}${l.final}</b> <span>${esc(l.source?.name || "?")} → <strong>${esc(l.target?.name || "?")}</strong></span> <small>${esc(l.label || "")}</small></li>`).join("");
+  const r = await olDialog({
+    title: "OLATTACK.Ledger.RoundTitle", icon: "fa-solid fa-hourglass-half", width: 460, memoria: "fin-de-ronda",
+    content: `<p>${game.i18n.format("OLATTACK.Ledger.RoundText", { n: lineas.length })}</p><ul class="ol-ronda-pendientes">${filas}</ul>`,
+    buttons: [
+      { action: "apply", label: game.i18n.localize("OLATTACK.Ledger.ApplyAll"), icon: "fa-solid fa-check-double", default: true, callback: () => "apply" },
+      { action: "discard", label: game.i18n.localize("OLATTACK.Ledger.Discard"), icon: "fa-solid fa-trash", callback: () => "discard" },
+      { action: "later", label: game.i18n.localize("OLATTACK.Ledger.Later"), icon: "fa-solid fa-clock", callback: () => "later" }
+    ]
+  });
+  if (r === "apply") await applyAllPendingDamageLedger();
+  else if (r === "discard") await descartarPendientes();
 }
 
 export async function addPendingDamageLines(payload = {}, { remote = false } = {}) {
@@ -169,7 +194,8 @@ export async function addPendingDamageLines(payload = {}, { remote = false } = {
       type: String(part?.type || "bludgeoning"),
       formula: String(part?.formula || ""),
       label: String(part?.label || ""),
-      ...(part?.sinF ? { sinF: true } : {})
+      ...(part?.sinF ? { sinF: true } : {}),
+      ...(part?.applyCurrent ? { applyCurrent: true } : {})
     }))
     .filter((part) => part.amount > 0);
 
@@ -205,6 +231,7 @@ export async function addPendingDamageLines(payload = {}, { remote = false } = {
 
     const key = [
       payload.messageId || payload.keyBase || Date.now(),
+      payload.kind === "heal" ? "heal" : "dmg",
       source.actorUuid || "source",
       target.tokenUuid || target.actorUuid || "target",
       amount,
@@ -224,6 +251,8 @@ export async function addPendingDamageLines(payload = {}, { remote = false } = {
       originalParts: clone(cleanParts),
       formula: compactFormula(cleanParts),
       label: String(payload.label || payload.itemName || "Daño"),
+      // "heal": curación (y PG temporales) pendiente; "damage" por defecto.
+      kind: payload.kind === "heal" ? "heal" : "damage",
       damageType: payload.damageType || firstType(cleanParts),
       messageId: payload.messageId || null,
       saveSuccessDamageMode: payload.saveSuccessDamageMode || "none",
@@ -310,12 +339,15 @@ export async function adjustPendingDamageForSave(payload = {}, { remote = false 
   return changed;
 }
 
-function findBestPendingLine({ actorUuid = null, tokenUuid = null, amount = 0 } = {}) {
+function findBestPendingLine({ actorUuid = null, tokenUuid = null, amount = 0, messageId = null, kind = "damage" } = {}) {
   const pending = getState().lines
-    .filter((line) => !line.deleted && line.status !== "applied" && sameActorOrToken(line, actorUuid, tokenUuid))
+    .filter((line) => !line.deleted && line.status !== "applied" && (line.kind ?? "damage") === kind && sameActorOrToken(line, actorUuid, tokenUuid))
+    // La línea de la misma tarjeta va primero: aplicar desde el chat la quita del monitor.
+    .sort((a, b) => Number(!!messageId && b.messageId === messageId) - Number(!!messageId && a.messageId === messageId))
     .sort((a, b) => safeNum(b.createdAt, 0) - safeNum(a.createdAt, 0));
   if (!pending.length) return null;
   const targetAmount = Math.max(0, Math.floor(safeNum(amount, 0)));
+  if (messageId && pending[0].messageId === messageId) return pending[0];
   return pending.find((line) => Math.floor(safeNum(line.amount, 0)) === targetAmount) || pending[0];
 }
 
@@ -337,7 +369,7 @@ export async function markPendingDamageApplied(payload = {}, { remote = false } 
   const actorUuid = payload.actorUuid || payload.targetActor?.uuid || null;
   const tokenUuid = payload.tokenUuid || payload.targetUuid || null;
   const amount = payload.originalAmount || payload.amount || payload.appliedTotal || 0;
-  const line = findBestPendingLine({ actorUuid, tokenUuid, amount });
+  const line = findBestPendingLine({ actorUuid, tokenUuid, amount, messageId: payload.messageId || null, kind: payload.kind === "heal" ? "heal" : "damage" });
   if (!line) return false;
 
   const actor = payload.targetActor || (actorUuid ? await fromUuid(actorUuid).catch(() => null) : null);
@@ -361,7 +393,7 @@ export function getDamageLedgerView() {
   const applied = lines.filter((line) => !line.deleted && line.status === "applied");
   const deleted = lines.filter((line) => line.deleted);
   const undoableDeleted = Array.isArray(st.deletedStack) ? st.deletedStack.length : 0;
-  const pendingTotal = pending.reduce((sum, line) => sum + safeNum(line.amount, 0), 0);
+  const pendingTotal = pending.reduce((sum, line) => sum + (line.kind === "heal" ? 0 : finalDeLinea(line).final), 0);
 
   return {
     active: st.active,
@@ -373,6 +405,8 @@ export function getDamageLedgerView() {
     canApply: pending.length > 0,
     lines: lines.slice(0, 80).map((line) => ({
       ...line,
+      ...finalDeLinea(line),
+      isHeal: line.kind === "heal",
       statusClass: lineStatus(line),
       statusText: lineStatusText(line),
       sourceName: line.source?.name || "Origen",
@@ -386,6 +420,48 @@ export function getDamageLedgerView() {
       canApplyLine: !line.deleted && line.status !== "applied"
     }))
   };
+}
+
+/** Cifra que de verdad se aplicará (× % del golpe, reacción, resistencias…), no la tirada en bruto. */
+function finalDeLinea(line) {
+  const bruto = Math.floor(safeNum(line.amount, 0));
+  if (line.kind === "heal" || line.systemMode !== "impacto") return { final: bruto, bruto, cambia: false };
+  try {
+    const tokDoc = line.target?.tokenUuid ? fromUuidSync(line.target.tokenUuid) : null;
+    const actor = tokDoc?.actor ?? (line.target?.actorUuid ? fromUuidSync(line.target.actorUuid) : null);
+    if (!actor) return { final: bruto, bruto, cambia: false };
+    const F = line.impacto?.objetivos && tokDoc ? factorPara(line.impacto, tokDoc) : safeNum(line.factor, 1);
+    const final = previaImpacto(actor, line.parts || [], F, line.attackTags || [], line.reaccion || {}).applied;
+    return { final, bruto, cambia: final !== bruto };
+  } catch (_) { return { final: bruto, bruto, cambia: false }; }
+}
+
+/** Reacción elegida en la tarjeta (Escudo, Esquiva asombrosa…): la línea pendiente la usa al aplicar. */
+export async function reaccionEnLedger({ messageId, tokenUuid, F = null, reaccion = {} } = {}) {
+  if (!game.user?.isGM) return;
+  const line = getState().lines.find((l) => !l.deleted && l.status !== "applied" && l.messageId === messageId && l.target?.tokenUuid === tokenUuid);
+  if (!line) return;
+  line.reaccion = reaccion;
+  if (F != null) {
+    line.factor = F;
+    const ev = line.impacto?.objetivos?.[claveObjetivo(tokenUuid)];
+    if (ev) ev.F = F;
+  }
+  await saveState();
+  renderTrackers();
+}
+
+/** Líneas pendientes (para el aviso de fin de ronda). */
+export function lineasPendientes() {
+  return getState().lines.filter((l) => !l.deleted && l.status !== "applied").map((l) => ({ ...l, ...finalDeLinea(l) }));
+}
+
+/** Descarta (borra) todas las pendientes. */
+export async function descartarPendientes() {
+  const st = getState();
+  st.lines = st.lines.filter((l) => l.deleted || l.status === "applied");
+  await saveState();
+  renderTrackers();
 }
 
 export async function toggleDamageLedgerActive() {
@@ -511,10 +587,16 @@ export async function applyDamageLedgerLine(lineId) {
   let totalApplied = 0;
   const isHomebrew = line.systemMode === "homebrew";
 
-  if (line.systemMode === "impacto") {
+  if (line.kind === "heal") {
+    for (const part of line.parts || []) {
+      const res = await applyHealingToActor(actor, safeNum(part.amount, 0), part.type || "healing", { applyCurrent: !!part.applyCurrent });
+      totalApplied += safeNum(res?.applied, 0);
+      details.push(`+${safeNum(part.amount, 0)} ${part.type || "healing"}`);
+    }
+  } else if (line.systemMode === "impacto") {
     const tokDoc = line.target?.tokenUuid ? fromUuidSync(line.target.tokenUuid) : null;
     const F = line.impacto?.objetivos && tokDoc ? factorPara(line.impacto, tokDoc) : safeNum(line.factor, 1);
-    const res = await aplicarImpacto(actor, line.parts || [], F, Array.isArray(line.attackTags) ? line.attackTags : []);
+    const res = await aplicarImpacto(actor, line.parts || [], F, Array.isArray(line.attackTags) ? line.attackTags : [], line.reaccion || {});
     totalApplied = res.applied;
     details.push(`${res.original}->${res.applied}${res.label ? ` (${res.label})` : ""}`);
   } else for (const [index, part] of (line.parts || []).entries()) {
@@ -545,6 +627,7 @@ export async function applyDamageLedgerLine(lineId) {
     target: line.target?.name || actor.name,
     amount: line.amount,
     applied: totalApplied,
+    heal: line.kind === "heal",
     details
   };
 }
@@ -564,7 +647,7 @@ export async function applyAllPendingDamageLedger() {
   }
   const ok = results.filter((r) => r?.ok).length;
   const failed = results.length - ok;
-  if (ok) ui.notifications?.info?.(`Daño pendiente aplicado: ${ok} línea(s).`);
+  if (ok) ui.notifications?.info?.(`<strong>${game.i18n.localize("OLATTACK.Ledger.AppliedAll")}</strong><br>${results.filter((r) => r?.ok).map((r) => `${r.target}: ${r.heal ? "+" : ""}${r.applied}`).join("<br>")}`);
   if (failed) ui.notifications?.warn?.(`${failed} línea(s) no se pudieron aplicar.`);
   return results;
 }

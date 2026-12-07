@@ -1,6 +1,7 @@
 import { SOCKET_NS } from "../shared/constants.js";
 import { datosTarjeta, guardarTarjeta } from "../lib/flags.js";
 import { updateSavesBlock } from "../chat/chat-handlers.js";
+import { procesarOperacion } from "../chat/reacciones.js";
 import { addPendingDamageLines, adjustPendingDamageForSave, markPendingDamageApplied } from "../lib/damage-ledger.js";
 
 export function registerSocket() {
@@ -73,6 +74,12 @@ export function registerSocket() {
       if (payload.type === "damageLedgerApplied") {
         if (!game.user?.isGM) return;
         await markPendingDamageApplied(payload.payload || {}, { remote: true });
+        return;
+      }
+
+      if (payload.type === "tarjetaOp") {
+        if (!game.user?.isActiveGM) return;
+        await procesarOperacion(payload.op);
         return;
       }
 

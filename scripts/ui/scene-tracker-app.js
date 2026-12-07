@@ -9,7 +9,7 @@ import { openOlContextMenu, closeOlContextMenu } from "../lib/context-menu.js";
 import { getActorHpData, updateActorHpData } from "../shared/system-data.js";
 import {
   norm, clamp, defaultVisualSettings, defaultPlayerViewConfig, sortTokensByName, buildRow, buildCombatMeta,
-  resolvePortraitChoice, collectAvailablePortraitOptions, imageModeLabel, isGenericPortrait
+  resolvePortraitChoice, collectAvailablePortraitOptions, imageModeLabel, isGenericPortrait, unirVinculados
 } from "../lib/scene-rows.js";
 import {
   applyAllPendingDamageLedger,
@@ -546,7 +546,7 @@ export class OLSceneTrackerApp extends OLApp {
     const targetToken = Array.from(game.user?.targets || [])[0] || null;
     const targetedTokenId = String(targetToken?.id || "");
 
-    const rows = selectedIds
+    let rows = selectedIds
       .map((tokenId) => {
         const token = tokenMap.get(String(tokenId));
         if (!token?.actor) return null;
@@ -575,6 +575,7 @@ export class OLSceneTrackerApp extends OLApp {
       return a.tokenName.localeCompare(b.tokenName, game.i18n.lang);
     });
 
+    rows = unirVinculados(rows);
     // El turno activo aparece primero.
     const activeIndex = rows.findIndex((row) => row.isActiveTurn);
     return activeIndex > 0 ? rows.slice(activeIndex).concat(rows.slice(0, activeIndex)) : rows;
@@ -599,7 +600,7 @@ export class OLSceneTrackerApp extends OLApp {
       displayMode: this.displayMode,
       sceneId: canvas?.scene?.id || null,
       sceneName: canvas?.scene?.name || t("OLATTACK.Scene.CurrentScene"),
-      orderedTokenIds: combatRows.map((r) => String(r.tokenId)),
+      orderedTokenIds: combatRows.flatMap((r) => [r.tokenId, r.gemelo?.tokenId].filter(Boolean).map(String)),
       combatTokenIds: this._getEffectiveCombatIds(tokens).map(String),
       gmHandledTokenId: String(this.gmHandledTokenId || ""),
       combatMeta: this._buildCombatMeta(combatRows),
@@ -736,7 +737,11 @@ export class OLSceneTrackerApp extends OLApp {
     });
     ledger("toggle-damage-ledger", () => toggleDamageLedgerActive());
     ledger("apply-damage-ledger-all", () => applyAllPendingDamageLedger());
-    ledger("apply-damage-ledger-line", (ev) => { const id = String(ev.currentTarget.dataset.lineId || ""); return id && applyDamageLedgerLine(id); });
+    ledger("apply-damage-ledger-line", async (ev) => {
+      const id = String(ev.currentTarget.dataset.lineId || "");
+      const r = id ? await applyDamageLedgerLine(id) : null;
+      if (r?.ok) ui.notifications?.info?.(`${r.target}: ${r.heal ? "+" : ""}${r.applied}`);
+    });
     ledger("delete-damage-ledger-line", (ev) => { const id = String(ev.currentTarget.dataset.lineId || ""); return id && deleteDamageLedgerLine(id); });
     ledger("restore-damage-ledger-line", (ev) => { const id = String(ev.currentTarget.dataset.lineId || ""); return id && restoreDamageLedgerLine(id); });
     ledger("clear-damage-ledger-applied", () => clearDamageLedgerApplied());

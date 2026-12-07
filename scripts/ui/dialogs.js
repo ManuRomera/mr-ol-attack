@@ -27,7 +27,8 @@ class OLDialog extends ConMemoria(DialogV2) {
 export function olDialog({ title, icon = "fa-solid fa-burst", content, buttons, width = 480, classes = [], memoria, render, ...resto } = {}) {
   return OLDialog.wait({
     window: { title: game.i18n.localize(title), icon },
-    classes: ["ol-attack", "ol-window", "ol-dialog", ...classes],
+    // Toda ventana nueva del módulo se resalta al salir: pide atención.
+    classes: ["ol-attack", "ol-window", "ol-dialog", "ol-llamada", ...classes],
     position: { width },
     content,
     memoria: memoria ?? String(title),
@@ -35,6 +36,7 @@ export function olDialog({ title, icon = "fa-solid fa-burst", content, buttons, 
     rejectClose: false,
     render: (event, dialog) => {
       anadirBotonAccesibilidad(dialog);
+      dialog.bringToFront?.();
       render?.(event, dialog);
     },
     ...resto

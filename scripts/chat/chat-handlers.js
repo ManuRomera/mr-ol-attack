@@ -11,7 +11,8 @@ import { getItemUses, consumeItemUse } from "../lib/uses.js";
 import { shouldConsumeItemUseForProfile, shouldConsumeSpellSlotForProfile, shouldAutoApplyDamageOnFailedSave, shouldAutoApplyStatusOnFailedSave, getFailedSaveStatusId } from "../lib/action-profiles.js";
 import { consumeSpellSlot } from "../lib/spells.js";
 import { setStatusOnSubject } from "../lib/statuses.js";
-import { factorPara, previaImpacto, aplicarImpacto } from "../lib/impacto.js";
+import { factorPara, previaImpacto, aplicarImpacto, claveObjetivo } from "../lib/impacto.js";
+import { engancharBotonesObjetivo } from "./reacciones.js";
 
 const tr = (key, data) => game.i18n.format(key, data ?? {});
 
@@ -103,6 +104,7 @@ async function applyDamage(btn, message, data) {
         actDetails.push(`${safeNum(dmg.amount, 0)}→${res.applied} ${dmg.type}${res.modified ? ` (${escapeHtml(res.modifier || "")})` : ""}`);
       }
       await markPendingDamageApplied({
+        messageId: message.id,
         actorUuid: entry.tActor?.uuid || null,
         tokenUuid: entry.tokDoc?.uuid || entry.uuid || null,
         originalAmount,
@@ -124,6 +126,8 @@ async function applyDamage(btn, message, data) {
       return;
     }
 
+    // Reacción ya usada desde la tarjeta (botón Reacción): viene marcada.
+    const rs = (uuid) => data.reacciones?.[claveObjetivo(uuid)] || {};
     const content = `
       <div class="ol-prev">
         <p class="ol-nota">${tr("OLATTACK.Impact.RulesNote")}</p>
@@ -141,10 +145,10 @@ async function applyDamage(btn, message, data) {
               ${esAtaque ? `<span class="ol-prev-reac">
                 <select class="ol-input ol-pre-reac" data-uuid="${escapeHtml(p.uuid)}" aria-label="${tr("OLATTACK.Apply.Reaction")}">
                   <option value="">${tr("OLATTACK.Apply.NoReaction")}</option>
-                  <option value="mitad">${tr("OLATTACK.Apply.Half")}</option>
-                  <option value="menos">${tr("OLATTACK.Apply.Minus")}</option>
+                  <option value="mitad" ${rs(p.uuid).mitad ? "selected" : ""}>${tr("OLATTACK.Apply.Half")}</option>
+                  <option value="menos" ${rs(p.uuid).menos ? "selected" : ""}>${tr("OLATTACK.Apply.Minus")}</option>
                 </select>
-                <input type="number" min="0" class="ol-input ol-pre-menos" data-uuid="${escapeHtml(p.uuid)}" placeholder="0" aria-label="${tr("OLATTACK.Apply.Minus")}">
+                <input type="number" min="0" class="ol-input ol-pre-menos" data-uuid="${escapeHtml(p.uuid)}" placeholder="0" value="${safeNum(rs(p.uuid).menos, 0) || ""}" aria-label="${tr("OLATTACK.Apply.Minus")}">
               </span>` : ""}
             </span>
           </label>`).join("")}
@@ -214,6 +218,8 @@ async function applyHeal(btn, message, data) {
         else if (t === "tempmax") out.details.push(`PG máx temp: +${amt}${h.applyCurrent ? " (y +PG actuales)" : ""}`);
         else out.details.push(`Curación: +${amt}`);
       }
+      // Curado desde el chat: deja de estar pendiente en el monitor.
+      await markPendingDamageApplied({ kind: "heal", messageId: message.id, actorUuid: entry.tActor?.uuid || null, tokenUuid: entry.tokDoc?.uuid || entry.uuid || null, originalAmount: totalHeal, appliedTotal: out.applied, source: "chat" });
       return out;
     };
 
@@ -606,6 +612,7 @@ export function registerChatHandlers() {
     html.find("button.ol-roll-save").off("click").on("click", async (ev) => handleSaveRoll(ev.currentTarget, message, data, ev));
     html.find("button.ol-roll-save-gm").off("click").on("click", async (ev) => handleSaveRoll(ev.currentTarget, message, data, ev));
     html.find("button.ol-divine-spark-choice").off("click").on("click", async (ev) => handleChoiceMode(ev.currentTarget, message, data));
+    engancharBotonesObjetivo(el, message);
   });
 }
 

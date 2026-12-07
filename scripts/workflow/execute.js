@@ -14,7 +14,8 @@ import { resolveActionProfile, getActionExecutionPlan, getWorkflowConfigFromProf
 import { setStatusOnSubject } from "../lib/statuses.js";
 import { olChoose } from "../ui/dialogs.js";
 import { getActorHpData, getActorAbilityMod, getActorProfValue } from "../shared/system-data.js";
-import { esTiradaDeAtaque, actividadDeAtaque, claveObjetivo, bonoAtaque, baseDeAtaque, evaluarObjetivo, avisosRequisitos, previaImpacto, fmtF, fmtM, fmtPct } from "../lib/impacto.js";
+import { esTiradaDeAtaque, actividadDeAtaque, claveObjetivo, bonoAtaque, baseDeAtaque, evaluarObjetivo, avisosRequisitos, previaImpacto, fmtF, fmtM, fmtPct, maestriaContra, debilitadoPor } from "../lib/impacto.js";
+import { botonesObjetivo, borrarMaestria, operar } from "../chat/reacciones.js";
 
 
 
@@ -673,6 +674,10 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
         dadoAtaque, dadoAtaqueFormula: fDado, cobertura: opts.cover, sit: opts.situacion
       });
       const b = impacto.base;
+      // CD de las maestrías (Derribar): 8 + característica del ataque + competencia.
+      impacto.maestriaCd = 8 + safeNum(getActorAbilityMod(actor, isOffhand ? "dex" : ab), 0) + pb;
+      // Debilitar puesto por otro: este ataque ya lo sufre (desventaja) y se gasta.
+      const sapper = token ? debilitadoPor(token.object ?? token) : null;
       // Daño del ataque (× F) y daño que no se multiplica (salvación).
       const totalAtaque = appData.filter((d) => !d.sinF).reduce((n, d) => n + safeNum(d.amount, 0), 0);
       const totalSinF = total - totalAtaque;
@@ -698,6 +703,8 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
         const ev = evaluarObjetivo(b, tg);
         const clave = claveObjetivo(tg.document.uuid);
         impacto.objetivos[clave] = ev;
+        // Hostigar: la ventaja se gasta en este ataque.
+        if (tg.actor && maestriaContra(actor, tg) === "vex") await borrarMaestria(actor, clave);
         const dano = tg.actor ? previaImpacto(tg.actor, appData, ev.F, attackTags) : null;
         ev.final = dano?.applied ?? Math.floor(totalAtaque * ev.F + totalSinF);
         const mods = dano ? [...new Set(dano.partes.filter((x) => x.label).map((x) => x.label))].join(" · ") : "";
@@ -708,14 +715,16 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
           estudiados[clave] = { ronda: combate?.round ?? 0, propio: !!combate && combate.combatant?.actor?.id === actor.id };
           estudiadosCambian = true;
         }
-        filas.push(`<li class="ol-impacto-fila ${ev.nulo ? "is-nulo" : ev.solido ? "is-solido" : "is-flojo"}">
+        filas.push(`<li class="ol-impacto-fila ${ev.nulo ? "is-nulo" : ev.solido ? "is-solido" : "is-flojo"}" data-clave="${clave}" data-uuid="${escapeHtml(tg.document.uuid)}">
           <span class="ol-impacto-nombre">${escapeHtml(ev.nombre)}</span>
           <b class="ol-impacto-final">${ev.final}</b>
           <span class="ol-impacto-cuenta">${ev.nulo ? escapeHtml(ev.nulo) : `${totalAtaque} × ${fmtPct(ev.F)}${totalSinF ? ` + ${totalSinF}` : ""}${mods ? ` · ${escapeHtml(mods)}` : ""} · <em>${tt(ev.solido ? "OLATTACK.Impact.Solid" : "OLATTACK.Impact.Weak")}</em>`}</span>
           <small>${tt("OLATTACK.Impact.Row", { g: golpeMedio(ev), ca: ev.critico ? `0 (${tt("OLATTACK.Impact.AutoCrit")})` : ev.ca, m: fmtM(ev.M), f: fmtPct(ev.F) })}${ev.ventaja ? ` · ${escapeHtml(ventajaTxt(ev))}` : ""}</small>
           <div class="ol-hidden-details">${desgloseM(ev)}</div>
+          ${botonesObjetivo({ actor, item, tg, ev })}
         </li>`);
       }
+      if (sapper?.actor) await operar({ type: "borrarMaestria", actorUuid: sapper.actor.uuid, clave: claveObjetivo((token.document ?? token).uuid) });
       if (estudiadosCambian) {
         try { await borrarFlag(actor, FLAG_ESTUDIADOS); if (Object.keys(estudiados).length) await escribirFlag(actor, FLAG_ESTUDIADOS, estudiados); } catch {}
       }
@@ -813,6 +822,7 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
           targetsMeta,
           strictTargets: false,
           itemName: opts.itemName,
+          actorUuid: actor?.uuid || null,
           systemMode: isImpacto ? "impacto" : isHomebrew ? "homebrew" : "normal",
           impacto,
           attackTags,
@@ -827,12 +837,13 @@ const mod = ab ? safeNum(getActorAbilityMod(actor, ab), 0) : 0;
         })
   });
 
-  if (cardKind === "damage" && appData.length && targets.length) {
+  if (["damage", "heal"].includes(cardKind) && appData.length && targets.length) {
     const sourceTokenDoc = token?.document || token || null;
     await addPendingDamageLines({
+      kind: cardKind === "heal" ? "heal" : "damage",
       messageId: msg.id,
       itemName: opts.itemName || rollTitle || item?.name || "Daño",
-      label: opts.itemName || rollTitle || item?.name || "Daño",
+      label: opts.itemName || rollTitle || item?.name || (cardKind === "heal" ? "Curación" : "Daño"),
       source: {
         name: sourceTokenDoc?.name || actor?.name || "Origen",
         img: sourceTokenDoc?.texture?.src || actor?.img || "icons/svg/mystery-man.svg",

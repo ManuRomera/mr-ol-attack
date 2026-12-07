@@ -7,7 +7,8 @@
  * Los jugadores pueden escribir flags de sus combatientes, así que no hace falta pasar por el GM.
  * Todo se repone al empezar el turno de ese combatiente (lo hace el GM activo).
  */
-import { MODULE_ID, FLAG_TEMERARIO, FLAG_ESTUDIADOS } from "../shared/constants.js";
+import { MODULE_ID, FLAG_TEMERARIO, FLAG_ESTUDIADOS, FLAG_PREPARADO, FLAG_RAGE_ACTIVE, FLAG_MAESTRIA } from "../shared/constants.js";
+import { fichaVinculada } from "./vinculo.js";
 import { leerFlag, borrarFlag, escribirFlag } from "./flags.js";
 
 const FLAG = "acciones";
@@ -53,15 +54,56 @@ export function leerAcciones(combatant) {
   return { action: !!f.action, bonus: !!f.bonus, reaction: !!f.reaction, move: Number(f.move) || 0, ultimo: f.ultimo || null };
 }
 
+/** Combatiente de la ficha vinculada (la otra personalidad) en el mismo combate. */
+export function combatienteGemelo(combatant) {
+  const otra = fichaVinculada(combatant?.actor);
+  return otra ? combatant.combat?.combatants.find((c) => c.actor?.id === otra.id) ?? null : null;
+}
+
 async function escribir(combatant, cambios) {
   if (!combatant?.isOwner) return;
   await combatant.setFlag(MODULE_ID, FLAG, { ...leerAcciones(combatant), ...cambios });
+  // Fichas vinculadas: son la misma persona, así que comparten acciones y movimiento.
+  const gemelo = combatienteGemelo(combatant);
+  if (gemelo?.isOwner) await gemelo.setFlag(MODULE_ID, FLAG, { ...leerAcciones(gemelo), ...cambios, ultimo: leerAcciones(gemelo).ultimo });
 }
 
 /** Marcar o desmarcar a mano (monitor). */
 export async function alternarAccion(combatant, tipo) {
   if (!TIPOS_ACCION.includes(tipo)) return;
   await escribir(combatant, { [tipo]: !leerAcciones(combatant)[tipo] });
+}
+
+/**
+ * Gasta una acción (action, bonus o reaction) del actor si está en combate. Si ya estaba gastada
+ * pregunta antes (p. ej. Furia con la adicional ya usada). Devuelve false si se cancela.
+ */
+export async function gastarAccion(actor, tipo, { token = null, preguntar = true } = {}) {
+  if (!TIPOS_ACCION.includes(tipo)) return true;
+  const combatant = combatienteDe(actor, token);
+  if (!combatant) return true;
+  if (leerAcciones(combatant)[tipo] && preguntar && !(await confirmarRepetida(actor, tipo))) return false;
+  await escribir(combatant, { [tipo]: true });
+  return true;
+}
+
+/** ¿Ya gastó esa acción este turno? Pregunta si seguir igualmente. */
+export async function confirmarRepetida(actor, tipo) {
+  return !!(await foundry.applications.api.DialogV2.confirm({
+    window: { title: "OLATTACK.Eco.AlreadyTitle", icon: "fa-solid fa-hourglass-end" },
+    content: `<p>${game.i18n.format("OLATTACK.Eco.Already", { name: actor?.name ?? "", tipo: game.i18n.localize(`OLATTACK.Eco.${tipo}`) })}</p>`,
+    rejectClose: false
+  }));
+}
+
+/** Antes de tirar: si la acción de este objeto ya se gastó, pregunta. Atacar con armas no (Ataque extra). */
+export async function puedeUsar(actor, item, { token = null, isOffhand = false } = {}) {
+  const combatant = combatienteDe(actor, token);
+  if (!combatant) return true;
+  const tipo = isOffhand ? "bonus" : tipoDeActivacion(item);
+  if (!tipo || !leerAcciones(combatant)[tipo]) return true;
+  if (tipo === "action" && item?.type === "weapon") return true;
+  return confirmarRepetida(actor, tipo);
 }
 
 export async function reponerMovimiento(combatant) {
@@ -101,7 +143,31 @@ export function movimientoMaximo(actor) {
   return Math.max(Number(m.walk) || 0, Number(m.fly) || 0, Number(m.swim) || 0, Number(m.climb) || 0, Number(m.burrow) || 0);
 }
 
+/** Al acabar el combate no queda nada de él: Temerario, Furia, estudiados, maestrías y rasgos preparados. */
+export async function limpiarFinDeCombate(combat) {
+  for (const c of combat?.combatants ?? []) {
+    const actor = c.actor;
+    if (!actor) continue;
+    for (const f of [FLAG_TEMERARIO, FLAG_ESTUDIADOS, FLAG_PREPARADO, FLAG_MAESTRIA]) if (leerFlag(actor, f)) await borrarFlag(actor, f);
+    if (leerFlag(actor, FLAG_RAGE_ACTIVE) === true) {
+      await escribirFlag(actor, FLAG_RAGE_ACTIVE, false);
+      ui.notifications.info(game.i18n.format("OLATTACK.Eco.RageEnds", { name: actor.name }));
+    }
+  }
+}
+
 export function registrarAcciones() {
+  Hooks.on("deleteCombat", (combat) => { if (game.user.isActiveGM) limpiarFinDeCombate(combat); });
+
+  // Lo que se usa por el camino de dnd5e (Mayús, invocaciones, pruebas…) también gasta su acción.
+  Hooks.on("dnd5e.postUseActivity", (activity) => {
+    const actor = activity?.item?.actor;
+    const tipo = activity?.activation?.type;
+    if (!actor?.isOwner || !TIPOS_ACCION.includes(tipo)) return;
+    const combatant = combatienteDe(actor);
+    if (combatant) escribir(combatant, { [tipo]: true });
+  });
+
   // Al empezar el turno de alguien, sus acciones y su movimiento vuelven a estar disponibles.
   Hooks.on("combatTurnChange", async (combat, previo, actual) => {
     if (!game.user.isActiveGM) return;
@@ -115,12 +181,15 @@ export function registrarAcciones() {
       if (Object.keys(quedan).length) await escribirFlag(fin, FLAG_ESTUDIADOS, quedan);
     }
     const c = combat.combatants.get(actual?.combatantId);
-    // Impacto automático: el Ataque temerario dura hasta el inicio de su siguiente turno.
+    // Impacto automático: el Ataque temerario dura hasta el inicio de su siguiente turno, y las
+    // maestrías que da (Debilitar, Hostigar) hasta el final del siguiente o el inicio, igual.
     if (c?.actor && leerFlag(c.actor, FLAG_TEMERARIO)) await borrarFlag(c.actor, FLAG_TEMERARIO);
-    if (c?.getFlag(MODULE_ID, FLAG)) {
-      const { ultimo } = leerAcciones(c);
-      await c.setFlag(MODULE_ID, FLAG, { action: false, bonus: false, reaction: false, move: 0, ultimo });
-    }
+    if (c?.actor && leerFlag(c.actor, FLAG_MAESTRIA)) await borrarFlag(c.actor, FLAG_MAESTRIA);
+    // Fichas vinculadas: un solo turno. Si le toca a la segunda, se pasa (la primera ya jugó).
+    const gemelo = c ? combatienteGemelo(c) : null;
+    if (gemelo && combat.turns.indexOf(gemelo) < combat.turns.indexOf(c)) return combat.nextTurn();
+    // Se repone también en la ficha vinculada (escribir la copia).
+    if (c) await escribir(c, { action: false, bonus: false, reaction: false, move: 0 });
   });
 
   // Movimiento: suma lo recorrido arrastrando el token (lo apunta quien lo mueve).

@@ -40,3 +40,5 @@ export const FLAG_TEMERARIO = "ol-impacto-temerario";
 export const FLAG_PREPARADO = "ol-impacto-preparado";
 /** Ataques estudiados (Guerrero): {claveObjetivo: {ronda, propio}} tras un golpe flojo. */
 export const FLAG_ESTUDIADOS = "ol-impacto-estudiados";
+/** Maestrías activas que da este actor: { [clave del objetivo]: { tipo: "sap"|"vex", ronda } }. */
+export const FLAG_MAESTRIA = "ol-impacto-maestria";

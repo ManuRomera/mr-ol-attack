@@ -45,8 +45,8 @@
     <div class="ol-ledger-list">
       {{#if damageLedger.hasLines}}
         {{#each damageLedger.lines}}
-          <div class="ol-ledger-line {{statusClass}}">
-            <div class="ol-ledger-amount" data-tooltip="{{amount}} {{damageTypeLabel}}"><b>{{amount}}</b><span>{{damageTypeLabel}}</span></div>
+          <div class="ol-ledger-line {{statusClass}} {{#if isHeal}}is-heal{{/if}}">
+            <div class="ol-ledger-amount" data-tooltip="{{#if cambia}}{{localize 'OLATTACK.Ledger.RawHint' bruto=bruto final=final}}{{else}}{{final}} {{damageTypeLabel}}{{/if}}"><b>{{#if isHeal}}+{{/if}}{{final}}</b><span>{{#if isHeal}}{{localize "OLATTACK.Ledger.Heal"}}{{else}}{{damageTypeLabel}}{{/if}}</span></div>
             <div class="ol-ledger-route">
               <div class="ol-ledger-names" data-tooltip="{{sourceName}} → {{targetName}}">
                 <img src="{{sourceImg}}" alt=""><span>{{sourceName}}</span><i class="fa-solid fa-arrow-right"></i><img src="{{targetImg}}" alt=""><strong>{{targetName}}</strong>

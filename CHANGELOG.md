@@ -1,5 +1,35 @@
 # Cambios
 
+## 0.9.0
+
+Cambios tras una partida de prueba.
+
+- **Reacciones en la tarjeta del ataque.** Cada objetivo con reacciones en su ficha tiene un botón **Reacción**: eliges cuál (Escudo, Esquiva asombrosa, Desviar ataques, Aguante de piedra, Parada…) y la tarjeta cambia su número. Escudo suma +5 a la CA y recalcula el %; Esquiva asombrosa deja la mitad; Desviar ataques y Aguante de piedra tiran su fórmula y la restan. Gasta la reacción, el espacio de conjuro o el uso. El daño pendiente del monitor se actualiza y la ventana de aplicar daño ya trae la reacción marcada.
+- **Maestría al conseguir un golpe sólido.** La fila del objetivo muestra **Maestría: …** si el atacante domina el arma, o «sin maestría». Derribar tira la salvación de Constitución (CD 8 + característica + competencia) y tumba al que falla; Debilitar e Hostigar dejan la desventaja o la ventaja para el siguiente ataque y se gastan al usarla; el resto se anota en la tarjeta.
+- **Ataque temerario ya no se queda puesto.** Solo vale si se marca al atacar, dura hasta el inicio del siguiente turno del bárbaro y no se repite en el siguiente ataque sin volver a marcarlo. Lo mismo con Frenesí y Ataque furtivo.
+- **Fin de combate:** se quitan Temerario, Furia, ataques estudiados, maestrías y acciones preparadas.
+- **La Furia gasta la acción adicional** (también los rasgos y objetos usados desde la ficha de dnd5e gastan su acción). Si ya estaba gastada, pregunta antes.
+- **Monitor:** las fichas vinculadas salen como **una sola tarjeta y un solo turno**, con un botón ⇄ para ver la otra ficha. Los efectos de OL (Furia, Temerario, acción preparada, Debilitado, Hostigado) se ven en la tarjeta del personaje. Pulsar **Acción, Adicional o Reacción** abre un menú con lo que se puede usar de ese tipo y «marcar como gastada». El jugador tiene las mismas acciones, iconos y consumo que el máster. La reacción se repone al empezar su turno, también en la ficha vinculada. En vertical ya no se cortan botones ni textos.
+- **Daño pendiente:** muestra el daño final (tras %, resistencias y reacciones), no el de la tirada. Lo aplicado desde la tarjeta del chat no se vuelve a aplicar con «Aplicar todo». **Curaciones** también quedan pendientes. Al acabar cada ronda, si queda algo por aplicar, sale un aviso con **Aplicar todo / Descartar / Más tarde**.
+- **Ventanas que piden atención** (aviso de ronda, panel de ataque) aparecen delante y resaltadas.
+- **Áreas:** se marca a todo lo que **toca** el área, no solo a quien tiene el centro dentro; la tirada va contra cada uno.
+- **Corregido: tirada doble con ataques de monstruo** (p. ej. Raíz prensil). Las tiradas sueltas de dnd5e (botón de ataque o daño de la ficha de PNJ, de su tarjeta o de un enlace de la descripción) se cortan y abren el panel de OL. Mayús = tirada de dnd5e.
+
+---
+
+Changes after a playtest.
+
+- **Reactions on the attack card.** Each target with reactions on its sheet gets a **Reaction** button: pick one (Shield, Uncanny Dodge, Deflect Attacks, Stone's Endurance, Parry…) and the card changes its number. Shield adds +5 AC and recalculates the %; Uncanny Dodge halves; Deflect Attacks and Stone's Endurance roll their formula and subtract it. It spends the reaction, the spell slot or the use. The monitor's pending damage updates and the apply-damage window comes with the reaction already set.
+- **Mastery on a solid hit.** The target's row shows **Mastery: …** if the attacker has mastery of the weapon, or "no mastery". Topple rolls the Constitution save (DC 8 + ability + proficiency) and knocks prone on a failure; Sap and Vex leave the disadvantage or advantage for the next attack and are spent when used; the rest is noted on the card.
+- **Reckless Attack no longer sticks.** It only counts when ticked for that attack, lasts until the start of the barbarian's next turn and isn't repeated on the next attack unless ticked again. Same for Frenzy and Sneak Attack.
+- **End of combat:** Reckless, Rage, studied attacks, masteries and readied actions are cleared.
+- **Rage spends the bonus action** (features and items used from the dnd5e sheet also spend theirs). If it was already spent, it asks first.
+- **Monitor:** linked sheets show as **one card and one turn**, with a ⇄ button to see the other sheet. OL effects (Rage, Reckless, readied action, Sapped, Vexed) show on the character's card. Clicking **Action, Bonus or Reaction** opens a menu with what can be used of that kind and "mark as spent". Players get the same actions, icons and tracking as the GM. The reaction refreshes at the start of their turn, also on the linked sheet. In vertical mode buttons and text are no longer cut off.
+- **Pending damage:** shows the final damage (after %, resistances and reactions), not the rolled amount. What was applied from the chat card is not applied again with "Apply all". **Healing** is tracked too. At the end of each round, if something is left, a prompt offers **Apply all / Discard / Later**.
+- **Windows that need attention** (round prompt, attack panel) come to the front, highlighted.
+- **Areas:** everything the area **touches** is targeted, not only tokens whose centre is inside; the roll goes against each one.
+- **Fixed: double roll with monster attacks** (e.g. Grasping Root). Stray dnd5e rolls (attack or damage button on the NPC sheet, its chat card or a link in the description) are stopped and open the OL panel. Shift = dnd5e roll.
+
 ## 0.8.1
 
 - **Corregido: algunas armas no hacían daño con tokens en el mapa.** La distancia se medía de centro a centro, así que contra una criatura grande pegada a ti (un ogro de 2×2) el arma cuerpo a cuerpo salía «fuera de alcance». Ahora se mide de borde a borde, como en la mesa.

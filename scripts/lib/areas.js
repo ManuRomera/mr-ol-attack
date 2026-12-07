@@ -1,7 +1,7 @@
 /**
  * Áreas de conjuros y rasgos (Bola de fuego, Ola atronadora…): dnd5e las dibuja, pero no marca a
  * quién queda dentro. Aquí: colocar el área desde el panel y, al soltarla, marcar como objetivos
- * los tokens que quedan dentro, para que la tarjeta pida las salvaciones y aplique el daño.
+ * los tokens que toca, para que la tarjeta pida las salvaciones y aplique el daño.
  */
 
 /** Primera actividad del objeto con área (cono, esfera, cubo, línea…). */
@@ -24,13 +24,17 @@ export async function colocarArea(item) {
   return hechas;
 }
 
-/** Tokens visibles cuyo centro queda dentro del área. */
-// ponytail: solo el centro del token; con criaturas grandes al borde del área, marcar a mano.
+/** Tokens visibles que el área toca: centro, esquinas y mitad de cada lado (un poco hacia dentro). */
+// ponytail: 9 puntos por token; una línea muy fina que cruce un token enorme sin tocar ninguno se escapa.
 export function tokensEnArea(doc) {
   const forma = doc?.object?.shape;
   if (!forma || !canvas?.tokens) return [];
-  return canvas.tokens.placeables.filter((t) => t.visible && t.actor
-    && forma.contains(t.center.x - doc.x, t.center.y - doc.y));
+  return canvas.tokens.placeables.filter((t) => {
+    if (!t.visible || !t.actor) return false;
+    const { x, y, width: w, height: h } = t.bounds;
+    const m = Math.min(w, h) * 0.1;
+    return [m, w / 2, w - m].some((dx) => [m, h / 2, h - m].some((dy) => forma.contains(x + dx - doc.x, y + dy - doc.y)));
+  });
 }
 
 /** Al soltar un área de dnd5e (quien la coloca), marca como objetivos los tokens de dentro. */

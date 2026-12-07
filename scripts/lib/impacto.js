@@ -13,7 +13,7 @@
  * panel un selector «Automático / Sí / No»: en automático se lee de los tokens; si no hay mapa,
  * tokens o el módulo se equivoca, quien tira lo elige. Ver `SITUACION_POR_DEFECTO`.
  */
-import { FLAG_TEMERARIO, FLAG_ESTUDIADOS } from "../shared/constants.js";
+import { FLAG_TEMERARIO, FLAG_ESTUDIADOS, FLAG_MAESTRIA } from "../shared/constants.js";
 import { calcularMF, ventajaNeta, danoFinal, esSolido, punteriaSinPar } from "./impacto-formula.js";
 import { getActorAcValue, getActorHpData, updateActorHpData } from "../shared/system-data.js";
 import { getExhaustionInfo } from "./exhaustion.js";
@@ -127,13 +127,29 @@ function aliadoJunto(atacanteTok, objetivo) {
 }
 
 /** El objetivo usó Ataque temerario: hasta el inicio de su siguiente turno le atacan con ventaja. */
-export const esTemerario = (actor) => !!leerFlag(actor, FLAG_TEMERARIO);
+export function esTemerario(actor) {
+  const v = leerFlag(actor, FLAG_TEMERARIO);
+  if (!v || typeof v !== "object") return false; // `true` de versiones anteriores: no caduca, se ignora
+  if (v.combatId) return !!game.combats?.get(v.combatId)?.started;
+  // ponytail: fuera de combate dura un minuto (no hay turnos que lo quiten).
+  return Date.now() - Number(v.t || 0) < 60000;
+}
 
 /** Clave de objetivo para los flags: sin puntos (Foundry convierte «a.b» en objetos anidados). */
 export const claveObjetivo = (uuid) => String(uuid ?? "").replace(/\./g, "_");
 
 /** Ataques estudiados del atacante pendientes contra ese objetivo (golpe flojo antes). */
 export const estudiadoContra = (atacante, objetivo) => !!(leerFlag(atacante, FLAG_ESTUDIADOS) || {})[claveObjetivo(objetivo?.document?.uuid ?? objetivo?.uuid)];
+
+/** Maestría que este atacante tiene puesta sobre el objetivo ("vex", "sap"…) o null. */
+export const maestriaContra = (atacante, objetivo) => (leerFlag(atacante, FLAG_MAESTRIA) || {})[claveObjetivo(objetivo?.document?.uuid ?? objetivo?.uuid)]?.tipo ?? null;
+
+/** Token que debilitó (maestría Debilitar) a este, o null: su siguiente ataque va con desventaja. */
+export function debilitadoPor(tok) {
+  const clave = claveObjetivo(tok?.document?.uuid);
+  if (!clave || !canvas?.tokens) return null;
+  return canvas.tokens.placeables.find((o) => o.actor && (leerFlag(o.actor, FLAG_MAESTRIA) || {})[clave]?.tipo === "sap") ?? null;
+}
 
 /**
  * Datos del ataque que no dependen del objetivo. `modo` es el botón pulsado: normal, adv o dis.
@@ -253,6 +269,9 @@ export function evaluarObjetivo(base, objetivo) {
   if (eo.has("prone")) (cerca ? ventajas : desventajas).push(enObjetivo("prone"));
   if (tActor && esTemerario(tActor)) ventajas.push(t("OLATTACK.Impact.SrcTargetReckless"));
   if (atacante && objetivo && estudiadoContra(atacante, objetivo)) ventajas.push(t("OLATTACK.Sit.Studied"));
+  // Maestrías: Hostigar (ventaja tuya contra él) y Debilitar (desventaja suya, puesta por otro).
+  if (atacante && objetivo && maestriaContra(atacante, objetivo) === "vex") ventajas.push(t("OLATTACK.Mastery.vex"));
+  if (atk && debilitadoPor(atk)) desventajas.push(t("OLATTACK.State.Sap", { n: debilitadoPor(atk).name }));
 
   // Crítico automático: Paralizado o Inconsciente a 1,5 m con cuerpo a cuerpo → CA 0, con la ventaja del estado.
   const critico = decide(sit.critico, base.melee && cerca && (eo.has("paralyzed") || eo.has("unconscious")));
@@ -302,6 +321,15 @@ export function avisosRequisitos({ base, ev, item, sneak = false, frenzy = false
   return avisos;
 }
 
+/** F de un objetivo con su CA más `caExtra` (Escudo, Parada…). Un crítico no mira la CA. */
+export function factorConCa(impacto, ev, caExtra = 0) {
+  const b = impacto?.base;
+  if (!b || ev?.nulo) return ev?.F ?? 1;
+  if (ev.critico) return ev.F;
+  const F = calcularMF({ A: b.A, ca: safeNum(ev.ca, 10) + caExtra, ventaja: ev.ventaja, dadoAtaque: b.dadoAtaque, agotamiento: b.agotamiento, cobertura: b.cobertura, ajuste: b.ajuste, roce: b.roce }).F;
+  return b.sit?.punteria ? punteriaSinPar(F) : F;
+}
+
 /** F guardada en la tarjeta para ese token o, si no estaba entre los objetivos, calculada ahora. */
 export function factorPara(impacto, tokenDoc) {
   if (!impacto?.ataque) return 1;
@@ -309,11 +337,10 @@ export function factorPara(impacto, tokenDoc) {
   const tok = tokenDoc?.object ?? null;
   if (guardado) {
     // Si la CA cambió después de tirar (Escudo como reacción, un escudo que se pone…), se recalcula F.
+    // La reacción de la tarjeta (caExtra) ya está en guardado.F; aquí solo cuenta lo que cambió en la ficha.
     const caAhora = safeNum(getActorAcValue(tok?.actor ?? tokenDoc?.actor), guardado.ca);
     if (guardado.nulo || guardado.critico || caAhora === guardado.ca || !impacto.base) return guardado.F;
-    const b = impacto.base;
-    const F = calcularMF({ A: b.A, ca: caAhora, ventaja: guardado.ventaja, dadoAtaque: b.dadoAtaque, agotamiento: b.agotamiento, cobertura: b.cobertura, ajuste: b.ajuste, roce: b.roce }).F;
-    return b.sit?.punteria ? punteriaSinPar(F) : F;
+    return factorConCa(impacto, { ...guardado, ca: caAhora }, safeNum(guardado.caExtra, 0));
   }
   return tok && impacto.base ? evaluarObjetivo(impacto.base, tok).F : 1;
 }
